@@ -46,3 +46,15 @@ progress { width:7rem; vertical-align:middle; accent-color:var(--marca); }
 .linha > span { flex:1; align-self:center; }
 .linha input { flex:1; margin-top:0; }
 details > summary { list-style-position:outside; }
+/* Cofre (ADR 0025) */
+.cofre-lista { list-style:none; padding:0; margin:0; columns:2 14rem; }
+.cofre-lista li { padding:.3rem 0; break-inside:avoid; }
+.busca { display:flex; gap:.5rem; } .busca input { margin-top:0; }
+[data-cofre-entrada] p { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+[data-cofre-valor] { font-family:ui-monospace, monospace; word-break:break-all; }
+pre.notas { min-height:0; }
+main button.link { color:var(--marca); text-decoration:underline; font-weight:600; }
+.abas { display:flex; gap:1rem; margin:0 0 1rem; border-bottom:1px solid var(--borda); }
+.abas a { padding:.4rem 0; text-decoration:none; color:var(--calmo); font-weight:600; }
+.abas a[aria-current="page"] { color:var(--marca); border-bottom:3px solid var(--marca); }
+ul.guardar { padding-left:0; list-style:none; } ul.guardar li { padding:.35rem 0; border-bottom:1px solid var(--borda); }
