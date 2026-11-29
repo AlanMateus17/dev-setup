@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.62.0] - 2026-11-28
+
+### Adicionado
+- **Cofre na Central** (`/cofre`, ADR 0025): buscar, ver e copiar senhas, tokens e códigos 2FA do cofre KeePassXC que já existe.
+  - A Central não guarda nada: lê o `.kdbx` pelo `keepassxc-cli`, com a senha mestra pela entrada padrão;
+  - desbloqueio por sessão e com prazo (5 a 60 min); sair, trancar ou reiniciar fecha o cofre;
+  - a senha e as notas (onde ficam os códigos de recuperação) só saem do servidor no clique; pelo celular, cada uma pede a senha mestra de novo;
+  - só o dono; 5 senhas mestras erradas trancam por 15 min; cada leitura vai para a auditoria, sem o valor.
+- `tools/central/test_cofre.py`: 11 testes (keepassxc-cli falso e de verdade, notebook e celular, papel leitor, auditoria sem segredo).
+
 ## [2.61.1] - 2026-11-27
 
 ### Segurança

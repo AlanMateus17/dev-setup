@@ -13,7 +13,7 @@ import re
 import secrets
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
@@ -22,6 +22,7 @@ from starlette.concurrency import run_in_threadpool
 
 import allowlist
 import banco
+import cofre as cofre_mod
 import prompt
 import telas
 from executor import Executor
@@ -38,11 +39,13 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 e = html.escape
 
 
-def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, executor: Executor | None = None) -> FastAPI:
+def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, executor: Executor | None = None,
+              cofre: cofre_mod.Cofre | None = None) -> FastAPI:
     banco.migrar(caminho_banco)
     dados = allowlist.carregar(raiz)
     hosts = {"127.0.0.1", "localhost", *(hosts or set())}
     ex = executor or Executor(raiz, caminho_banco)
+    cf = cofre or cofre_mod.Cofre()
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
@@ -135,6 +138,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
                 return erro(s, str(err), 403)
             c = con()
             try:
+                cf.trancar(request.cookies.get(COOKIE, ""))
                 banco.encerrar_sessao(c, request.cookies.get(COOKIE, ""))
                 banco.auditar(c, "logout", organizacao_id=s["organizacao_id"], usuario_id=s["usuario_id"])
             finally:
@@ -421,6 +425,113 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
     @app.get("/ajuda")
     async def tela_ajuda(request: Request):
         return tela_simples(request, "Ajuda", lambda s: telas.AJUDA)
+
+    # ------------------------------------------------------------------ cofre (ADR 0025): ver e copiar do .kdbx, sem guardar nada
+    def no_notebook(request: Request) -> bool:
+        return (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]").lower() in ("127.0.0.1", "localhost")
+
+    def so_dono(request: Request):
+        s = sessao_de(request)
+        if not s:
+            return None, ir("/login")
+        if s["papel"] != "dono":
+            return s, erro(s, "Só o dono abre o cofre.", 403)
+        return s, None
+
+    def auditar_cofre(s: dict, acao: str, alvo: str = "", resultado: str = "") -> None:
+        c = con()
+        try:
+            banco.auditar(c, acao, organizacao_id=s["organizacao_id"], usuario_id=s["usuario_id"], alvo=alvo[:200],
+                          resultado=resultado[:60], nivel="avisa")
+        finally:
+            c.close()
+
+    @app.get("/cofre")
+    async def tela_cofre(request: Request, q: str = ""):
+        s, resp = so_dono(request)
+        if resp:
+            return resp
+        token = request.cookies.get(COOKIE, "")
+        motivo = cf.indisponivel()
+        if motivo:
+            corpo = f'<p class="erro">{e(motivo)}</p>'
+        elif not cf.aberto(token):
+            corpo = tela_cofre_trancado(s["csrf"], cf.bloqueado_por(), no_notebook(request))
+        else:
+            lista = await run_in_threadpool(cf.entradas, token, q[:80])
+            corpo = tela_cofre_lista(s["csrf"], q[:80], lista, cf.minutos_restantes(token), cf.caminho())
+        return HTMLResponse(pagina("Cofre", corpo, s))
+
+    @app.post("/cofre/abrir")
+    async def cofre_abrir(request: Request):
+        s, resp = so_dono(request)
+        if resp:
+            return resp
+        try:
+            form = await form_com_csrf(request, s)
+        except PermissionError as err:
+            return erro(s, str(err), 403)
+        minutos = str(form.get("minutos", "15"))
+        try:
+            await run_in_threadpool(cf.abrir, request.cookies.get(COOKIE, ""), str(form.get("mestre", ""))[:400],
+                                    int(minutos) if minutos.isdigit() else 0)
+        except ValueError as err:
+            auditar_cofre(s, "cofre.abrir", resultado="recusado")
+            return HTMLResponse(pagina("Cofre", f'<p class="erro">{e(str(err))}</p>'
+                                       + tela_cofre_trancado(s["csrf"], cf.bloqueado_por(), no_notebook(request)), s), status_code=401)
+        auditar_cofre(s, "cofre.abrir", resultado=f"{minutos} min" + ("" if no_notebook(request) else " (celular)"))
+        return ir("/cofre")
+
+    @app.post("/cofre/trancar")
+    async def cofre_trancar(request: Request):
+        s, resp = so_dono(request)
+        if resp:
+            return resp
+        try:
+            await form_com_csrf(request, s)
+        except PermissionError as err:
+            return erro(s, str(err), 403)
+        cf.trancar(request.cookies.get(COOKIE, ""))
+        auditar_cofre(s, "cofre.trancar")
+        return ir("/cofre")
+
+    @app.get("/cofre/ver")
+    async def cofre_ver(request: Request):
+        s, resp = so_dono(request)
+        if resp:
+            return resp
+        token = request.cookies.get(COOKIE, "")
+        nome = request.query_params.get("e", "")[:300]
+        if not cf.aberto(token):
+            return ir("/cofre")
+        try:
+            d = await run_in_threadpool(cf.detalhe, token, nome)
+        except (KeyError, PermissionError) as err:
+            return erro(s, str(err).strip("'"), 404)
+        return HTMLResponse(pagina(nome.rsplit("/", 1)[-1] or "Entrada", tela_cofre_entrada(s["csrf"], d, no_notebook(request)), s))
+
+    @app.post("/cofre/revelar")
+    async def cofre_revelar(request: Request):
+        s = sessao_de(request)
+        if not s or s["papel"] != "dono":
+            return JSONResponse({"erro": "Sem permissão."}, status_code=403)
+        try:
+            form = await form_com_csrf(request, s)
+        except PermissionError as err:
+            return JSONResponse({"erro": str(err)}, status_code=403)
+        token = request.cookies.get(COOKIE, "")
+        nome, campo = str(form.get("e", ""))[:300], str(form.get("campo", ""))
+        if not cf.aberto(token):
+            return JSONResponse({"erro": "O cofre trancou. Recarregue a página e desbloqueie de novo."}, status_code=401)
+        if not no_notebook(request) and not cf.confirmar(token, str(form.get("mestre", ""))[:400]):
+            auditar_cofre(s, "cofre.revelar", alvo=nome, resultado=f"{campo}: senha mestra errada (celular)")
+            return JSONResponse({"erro": "Senha mestra errada."}, status_code=401)
+        try:
+            valor = await run_in_threadpool(cf.segredo, token, nome, campo)
+        except (KeyError, PermissionError) as err:
+            return JSONResponse({"erro": str(err).strip("'")}, status_code=404)
+        auditar_cofre(s, "cofre.revelar", alvo=nome, resultado=campo + ("" if no_notebook(request) else " (celular)"))
+        return JSONResponse({"valor": valor}, headers={"Cache-Control": "no-store"})
 
     async def acao_nucleo(request: Request, acao: str, fazer, voltar: str):
         s = sessao_de(request)
@@ -751,7 +862,7 @@ def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None
     if s:
         badge = f' <span class="badge">{pendentes}</span>' if pendentes else ""
         nav = ('<nav><a href="/">Hoje</a><a href="/roteiro">Roteiro</a><a href="/estudo">Estudo</a>'
-               '<a href="/empresas">Empresas</a><a href="/servicos">Serviços</a><a href="/nucleo">Núcleo</a>'
+               '<a href="/empresas">Empresas</a><a href="/servicos">Serviços</a><a href="/nucleo">Núcleo</a><a href="/cofre">Cofre</a>'
                f'<a href="/comandos">Comandos</a><a href="/aprovar">Aprovar{badge}</a><a href="/auditoria">Auditoria</a>'
                '<a href="/ajuda">Ajuda</a>'
                f'<form method="post" action="/sair"><input type="hidden" name="csrf" value="{e(s["csrf"])}">'
@@ -762,6 +873,59 @@ def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None
             '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/icone.svg">'
             '<meta name="theme-color" content="#1f4e79"><script src="/static/central.js" defer></script></head>'
             f'<body><header><strong>Central AMtech</strong>{nav}</header><main><h1>{e(titulo)}</h1>{corpo}</main></body></html>')
+
+
+# ---------------------------------------------------------------------- cofre
+def tela_cofre_trancado(csrf: str, bloqueado_s: int, notebook: bool) -> str:
+    if bloqueado_s:
+        return f'<p class="erro">Muitas senhas mestras erradas. O cofre libera em {bloqueado_s // 60 + 1} min.</p>'
+    celular = "" if notebook else ('<p class="calmo">Pelo celular, cada senha pede a senha mestra de novo antes de aparecer.</p>')
+    return ('<form method="post" action="/cofre/abrir" class="cartao">'
+            f'<input type="hidden" name="csrf" value="{e(csrf)}">'
+            '<p>O cofre é o seu arquivo do KeePassXC. A Central só lê dele e não guarda nenhuma senha.</p>'
+            '<label>Senha mestra do cofre<input name="mestre" type="password" autocomplete="off" required autofocus></label>'
+            '<label>Ficar aberto por<select name="minutos"><option value="5">5 min</option>'
+            '<option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></label>'
+            f'<button>Desbloquear</button></form>{celular}')
+
+
+def tela_cofre_lista(csrf: str, q: str, lista: list[str], minutos: int, caminho: str) -> str:
+    grupos: dict[str, list[str]] = {}
+    for n in lista[:300]:
+        g, _, t = n.rpartition("/")
+        grupos.setdefault(g or "(sem grupo)", []).append(n)
+    blocos = "".join(
+        f'<section><h2>{e(g)}</h2><ul class="cofre-lista">'
+        + "".join(f'<li><a href="/cofre/ver?e={quote(n, safe="")}">{e(n.rsplit("/", 1)[-1])}</a></li>' for n in itens)
+        + '</ul></section>' for g, itens in grupos.items())
+    vazio = '<p class="calmo">Nada encontrado.</p>' if not lista else ""
+    mais = f'<p class="calmo">Mostrando 300 de {len(lista)}. Refine a busca.</p>' if len(lista) > 300 else ""
+    return (f'<p class="calmo">Aberto por mais {minutos} min · {e(caminho)}</p>'
+            '<form method="get" action="/cofre" class="busca">'
+            f'<input name="q" value="{e(q)}" placeholder="Buscar: github, banco, token..." autofocus>'
+            '<button>Buscar</button></form>'
+            f'<form method="post" action="/cofre/trancar"><input type="hidden" name="csrf" value="{e(csrf)}">'
+            f'<button class="secundario">Trancar agora</button></form>{vazio}{blocos}{mais}')
+
+
+def tela_cofre_entrada(csrf: str, d: dict, notebook: bool) -> str:
+    nome = d["nome"]
+    mestre = "" if notebook else ('<label>Senha mestra (pedida no celular)'
+                                  '<input type="password" data-cofre-mestre autocomplete="off"></label>')
+    botoes = (f'<button type="button" data-cofre="copiar" data-campo="senha">Copiar senha</button>'
+              f'<button type="button" class="secundario" data-cofre="mostrar" data-campo="senha">Mostrar por 20 s</button>')
+    if d["tem_totp"]:
+        botoes += '<button type="button" data-cofre="copiar" data-campo="totp">Copiar código 2FA</button>'
+    usuario = (f'<p>Usuário: <code>{e(d["usuario"])}</code> '
+               f'<button type="button" class="link" data-copiar-texto="{e(d["usuario"])}">copiar</button></p>') if d["usuario"] else ""
+    url = f'<p>Site: <code>{e(d["url"])}</code></p>' if d["url"] else ""
+    notas = ('<p>Notas: <button type="button" class="secundario" data-cofre="mostrar" data-campo="notas">Mostrar notas por 60 s</button></p>'
+             '<pre class="notas" data-cofre-alvo="notas" hidden></pre>') if d["tem_notas"] else ""
+    return (f'<p class="calmo">{e(nome)}</p>{usuario}{url}'
+            f'<div class="cartao" data-cofre-entrada="{e(nome)}" data-csrf="{e(csrf)}">'
+            f'<p>Senha: <span data-cofre-valor>••••••••••••</span></p>{mestre}<p>{botoes}</p>{notas}'
+            '<p class="calmo" data-cofre-estado></p></div>'
+            '<p><a href="/cofre">Voltar ao cofre</a></p>')
 
 
 def tela_login(pre: str, msg: str = "") -> str:
