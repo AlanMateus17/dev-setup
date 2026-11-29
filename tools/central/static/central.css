@@ -54,3 +54,7 @@ details > summary { list-style-position:outside; }
 [data-cofre-valor] { font-family:ui-monospace, monospace; word-break:break-all; }
 pre.notas { min-height:0; }
 main button.link { color:var(--marca); text-decoration:underline; font-weight:600; }
+.abas { display:flex; gap:1rem; margin:0 0 1rem; border-bottom:1px solid var(--borda); }
+.abas a { padding:.4rem 0; text-decoration:none; color:var(--calmo); font-weight:600; }
+.abas a[aria-current="page"] { color:var(--marca); border-bottom:3px solid var(--marca); }
+ul.guardar { padding-left:0; list-style:none; } ul.guardar li { padding:.35rem 0; border-bottom:1px solid var(--borda); }

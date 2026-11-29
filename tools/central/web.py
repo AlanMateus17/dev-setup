@@ -447,19 +447,22 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             c.close()
 
     @app.get("/cofre")
-    async def tela_cofre(request: Request, q: str = ""):
+    async def tela_cofre(request: Request, q: str = "", aba: str = ""):
         s, resp = so_dono(request)
         if resp:
             return resp
         token = request.cookies.get(COOKIE, "")
         motivo = cf.indisponivel()
-        if motivo:
-            corpo = f'<p class="erro">{e(motivo)}</p>'
+        if aba == "guardar":
+            itens = await run_in_threadpool(cf.o_que_guardar, token)
+            corpo = abas_cofre("guardar") + tela_cofre_guardar(itens, cf.aberto(token))
+        elif motivo:
+            corpo = abas_cofre("") + f'<p class="erro">{e(motivo)}</p>'
         elif not cf.aberto(token):
-            corpo = tela_cofre_trancado(s["csrf"], cf.bloqueado_por(), no_notebook(request))
+            corpo = abas_cofre("") + tela_cofre_trancado(s["csrf"], cf.bloqueado_por(), no_notebook(request))
         else:
             lista = await run_in_threadpool(cf.entradas, token, q[:80])
-            corpo = tela_cofre_lista(s["csrf"], q[:80], lista, cf.minutos_restantes(token), cf.caminho())
+            corpo = abas_cofre("") + tela_cofre_lista(s["csrf"], q[:80], lista, cf.minutos_restantes(token), cf.caminho())
         return HTMLResponse(pagina("Cofre", corpo, s))
 
     @app.post("/cofre/abrir")
@@ -926,6 +929,63 @@ def tela_cofre_entrada(csrf: str, d: dict, notebook: bool) -> str:
             f'<p>Senha: <span data-cofre-valor>••••••••••••</span></p>{mestre}<p>{botoes}</p>{notas}'
             '<p class="calmo" data-cofre-estado></p></div>'
             '<p><a href="/cofre">Voltar ao cofre</a></p>')
+
+
+TIPO_COFRE = {"conta": "login", "gerar": "o setup gera", "externa": "chave de provedor", "chave": "token", "ssh": "chave SSH",
+              "anotacao": "anotação", "memoria": "fora do cofre"}
+
+
+def abas_cofre(atual: str) -> str:
+    def aba(valor: str, rotulo: str) -> str:
+        url = "/cofre" + (f"?aba={valor}" if valor else "")
+        atributo = ' aria-current="page"' if atual == valor else ""
+        return f'<a href="{url}"{atributo}>{rotulo}</a>'
+    return f'<nav class="abas">{aba("", "Minhas entradas")}{aba("guardar", "O que guardar")}</nav>'
+
+
+def nome_sugerido(i: dict) -> str:
+    """Título da entrada que a Central reconhece: o mesmo texto que ela procura (a 'chave' do inventário)."""
+    if i.get("entrada"):
+        return i["entrada"].rsplit("/", 1)[-1]
+    c = i["chave"]
+    return c if "." in c else c[:1].upper() + c[1:]
+
+
+def tela_cofre_guardar(itens: list[dict], aberto: bool) -> str:
+    """Inventário do setup (docs/senhas.md) com o que já está no cofre. Nenhuma senha aqui: só nomes."""
+    fora = [i for i in itens if i["tipo"] == "memoria"]
+    conta = [i for i in itens if i["tipo"] != "memoria"]
+    tem = [i for i in conta if i["no_cofre"]]
+    if aberto:
+        topo = (f'<p><strong>{len(tem)} de {len(conta)}</strong> já estão no cofre. Faltam {len(conta) - len(tem)}. '
+                '<progress max="' + str(len(conta)) + f'" value="{len(tem)}"></progress></p>')
+    else:
+        topo = (f'<p>{len(conta)} itens para guardar no cofre e {len(fora)} fora dele. '
+                '<a href="/cofre">Desbloqueie o cofre</a> para ver o que já está lá.</p>')
+    topo += ('<p class="calmo">A lista vem do próprio setup (contas, serviços, chaves e o que estava no caderno). '
+             'Para guardar um item, crie no KeePassXC uma entrada com o nome sugerido, no grupo indicado.</p>')
+    grupos: dict[str, list[dict]] = {}
+    for i in conta:
+        grupos.setdefault(i["grupo"], []).append(i)
+    blocos = []
+    for g, its in grupos.items():
+        faltam = sum(1 for i in its if not i["no_cofre"])
+        resumo = f"faltam {faltam} de {len(its)}" if aberto else f"{len(its)} itens"
+        linhas = []
+        for i in its:
+            if i["no_cofre"]:
+                marca = f'✅ <a href="/cofre/ver?e={quote(i["no_cofre"], safe="")}">{e(i["nome"])}</a>'
+            else:
+                marca = ("⬜ " if aberto else "") + e(i["nome"])
+            sugestao = "" if i["no_cofre"] else f' <span class="calmo">· no cofre: grupo <b>{e(g)}</b>, título <b>{e(nome_sugerido(i))}</b></span>'
+            obs = f'<br><span class="calmo">{e(i["obs"])}</span>' if i.get("obs") else ""
+            linhas.append(f'<li>{marca} <span class="nivel">{e(TIPO_COFRE.get(i["tipo"], i["tipo"]))}</span>{sugestao}{obs}</li>')
+        aberto_det = " open" if aberto and faltam and g.startswith(("00", "20")) else ""
+        blocos.append(f'<details class="cartao"{aberto_det}><summary><strong>{e(g)}</strong> · {resumo}</summary>'
+                      f'<ul class="guardar">{"".join(linhas)}</ul></details>')
+    extra = "".join(f'<li>🔒 {e(i["nome"])}<br><span class="calmo">{e(i.get("obs", ""))}</span></li>' for i in fora)
+    fora_html = f'<section><h2>Fora do cofre, de propósito</h2><ul class="guardar">{extra}</ul></section>' if fora else ""
+    return topo + "".join(blocos) + fora_html
 
 
 def tela_login(pre: str, msg: str = "") -> str:

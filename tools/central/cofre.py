@@ -172,3 +172,14 @@ class Cofre:
         if r.returncode != 0:
             raise KeyError("não consegui ler essa entrada")
         return r.stdout.rstrip("\n")
+
+    # ---------------------------------------------------------------- o que guardar (inventário do setup, sem senha)
+    def o_que_guardar(self, token: str) -> list[dict]:
+        """Os itens de docs/senhas.md (contas, segredos dos serviços, chaves, anotações), com onde estão no cofre.
+        Com o cofre trancado, 'no_cofre' fica None (não dá para saber)."""
+        itens = senhas.inventario()
+        x = self._sessao(token)
+        for i in itens:
+            i["no_cofre"] = senhas.no_cofre(i, x["lista"]) if x else None
+        return itens
+

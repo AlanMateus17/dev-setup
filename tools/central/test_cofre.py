@@ -210,9 +210,32 @@ class TestCofreNaWeb(unittest.TestCase):
         csrf = self.entrar(self.local)
         self.assertIn("Senha mestra do cofre", self.local.get("/cofre").text)
 
+    def test_o_que_guardar(self):
+        csrf = self.entrar(self.local)
+        trancado = self.local.get("/cofre", params={"aba": "guardar"}).text
+        self.assertIn("Gmail pessoal", trancado)
+        self.assertIn("Senha do backup (restic)", trancado)
+        self.assertIn("Fora do cofre, de propósito", trancado)
+        self.assertIn("Desbloqueie o cofre", trancado)
+        self.abrir(self.local, csrf)
+        aberto = self.local.get("/cofre", params={"aba": "guardar"}).text
+        self.assertRegex(aberto, r"<strong>\d+ de \d+</strong> já estão no cofre")
+        self.assertIn("✅", aberto, "o GitHub do cofre de teste aparece como guardado")
+        self.assertNotIn("s3nh@", aberto)
+
+    def test_nome_sugerido_e_reconhecido(self):
+        """Quem cria a entrada com o título sugerido vê o item marcado como guardado."""
+        import senhas
+        from web import nome_sugerido
+        for i in senhas.inventario():
+            if i["tipo"] != "memoria":
+                entrada = i.get("entrada") or f'{i["grupo"]}/{nome_sugerido(i)}'
+                self.assertTrue(senhas.no_cofre(i, [entrada]), i["nome"])
+
     def test_leitor_nao_abre(self):
         csrf = self.entrar(self.local, "visita")
         self.assertEqual(self.local.get("/cofre").status_code, 403)
+        self.assertEqual(self.local.get("/cofre", params={"aba": "guardar"}).status_code, 403)
         self.assertEqual(self.abrir(self.local, csrf).status_code, 403)
         r = self.local.post("/cofre/revelar", data={"csrf": csrf, "e": "01 Bancos e dinheiro/Nubank", "campo": "senha"})
         self.assertEqual(r.status_code, 403)
