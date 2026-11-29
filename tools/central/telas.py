@@ -289,6 +289,7 @@ sem gastar IA, usa a IA local (de graça) quando precisa, e tudo o que muda algu
 <tr><td><a href="/empresas">Empresas</a></td><td>Rendas da onda 0 e 1 com o próximo passo, e as 6 empresas</td></tr>
 <tr><td><a href="/servicos">Serviços</a></td><td>O que está no ar, links das ferramentas e ligar/desligar perfis</td></tr>
 <tr><td><a href="/nucleo">Núcleo</a></td><td>Buscar e guardar conhecimento, tarefas</td></tr>
+<tr><td><a href="/cofre">Cofre</a></td><td>Buscar, ver e copiar senhas, tokens e códigos 2FA do seu KeePassXC (só o dono; a Central não guarda nada)</td></tr>
 <tr><td><a href="/comandos">Comandos</a></td><td>Todas as receitas do just que a Central pode rodar</td></tr>
 <tr><td><a href="/aprovar">Aprovar</a></td><td>O que espera o seu ✅ (vale 30 min, uma vez só)</td></tr>
 <tr><td><a href="/auditoria">Auditoria</a></td><td>Quem fez o quê; avisa se alguém mexeu no registro</td></tr>
@@ -302,6 +303,7 @@ sem gastar IA, usa a IA local (de graça) quando precisa, e tudo o que muda algu
 <li>Esqueceu a senha ou bloqueou: <code>just central-usuario alan</code> (troca a senha e desbloqueia).</li>
 <li>“IA local desligada”: <code>just ligar</code> sobe o Ollama.</li>
 <li>Algo travou: registre com <code>just atrito "o que travou"</code> ou pela tela Estudo.</li></ul></section>
-<section><h2>O que a Central nunca faz</h2><p>Não lê nem mostra senhas, não roda comando livre, não publica, paga nem envia nada em seu
-nome sem aprovação, e não manda dado de aluno para IA online. Só escuta em 127.0.0.1.</p></section>
+<section><h2>O que a Central nunca faz</h2><p>Não guarda senhas (o Cofre só lê do seu KeePassXC depois que você digita a senha
+mestra, e cada leitura fica na Auditoria), não roda comando livre, não publica, paga nem envia nada em seu nome sem aprovação, e não
+manda dado de aluno para IA online. Só escuta em 127.0.0.1; o celular chega pelo Tailscale.</p></section>
 """

@@ -131,7 +131,7 @@ flowchart LR
 3. **Allowlist de receitas.** A Central roda só receitas do `justfile`, com argumentos passados como lista (nunca `shell=True` com texto do usuário). Argumento validado por receita (ids com regex, texto livre só em `pedir`, `lembrar`, `erro`, `atrito`, `triagem`, `motor`).
 4. **Confirmação** nas receitas que mudam o sistema ou gastam: `instalar`, `ligar`, `desligar`, `backup`, `os-instalar`, `vitrine`, `arquiteto-claude`, `lab-abrir`, `coerencia --corrigir`, e em todo merge, publicação e compra (degrau 5).
 5. **Tudo auditado** na tabela `auditoria` do `nucleo.db`: quem, quando, o quê, nível.
-6. **Nunca segredo na tela nem no Git.** Chaves de widgets (Homepage) vêm de variáveis de ambiente cifradas com sops/age ou do cofre. A Central não recebe nem mostra senha.
+6. **Nunca segredo na tela nem no Git.** Chaves de widgets (Homepage) vêm de variáveis de ambiente cifradas com sops/age ou do cofre. A Central não guarda senha: a tela Cofre (ADR 0025) só lê do KeePassXC depois da senha mestra, no clique, com auditoria.
 7. **Sem dado de aluno**, nunca. O que vier do DED+ passa pela limpeza antes de aparecer em qualquer tela.
 8. **Não roda como root.** Usuário comum, serviço `systemd --user`, igual à fila.
 

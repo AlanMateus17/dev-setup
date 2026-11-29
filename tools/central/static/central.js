@@ -30,4 +30,54 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     fonte.onerror = () => { if (estado) estado.textContent = "conexão perdida; recarregue a página"; fonte.close(); };
   });
+  // Cofre (ADR 0025): a senha só vem do servidor quando você clica, nunca fica na página.
+  document.querySelectorAll("[data-copiar-texto]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copiarTexto); b.textContent = "copiado"; } catch { b.textContent = "não deu"; }
+    });
+  });
+  document.querySelectorAll("[data-cofre-entrada]").forEach((caixa) => {
+    const valor = caixa.querySelector("[data-cofre-valor]");
+    const estado = caixa.querySelector("[data-cofre-estado]");
+    const mestre = caixa.querySelector("[data-cofre-mestre]");
+    const MASCARA = "••••••••••••";
+    let timer = null;
+    caixa.querySelectorAll("[data-cofre]").forEach((botao) => {
+      botao.addEventListener("click", async () => {
+        if (mestre && !mestre.value) { estado.textContent = "Digite a senha mestra primeiro."; mestre.focus(); return; }
+        const dados = new FormData();
+        dados.append("csrf", caixa.dataset.csrf);
+        dados.append("e", caixa.dataset.cofreEntrada);
+        dados.append("campo", botao.dataset.campo);
+        if (mestre) dados.append("mestre", mestre.value);
+        botao.disabled = true;
+        estado.textContent = "Abrindo...";
+        try {
+          const r = await fetch("/cofre/revelar", { method: "POST", body: dados, cache: "no-store", credentials: "same-origin" });
+          const j = await r.json();
+          if (!r.ok) { estado.textContent = j.erro || "Não deu certo."; return; }
+          clearTimeout(timer);
+          if (botao.dataset.cofre === "copiar") {
+            await navigator.clipboard.writeText(j.valor);
+            estado.textContent = "Copiado. Cole onde precisa; a área de transferência é limpa em 30 s.";
+            timer = setTimeout(async () => {
+              try { await navigator.clipboard.writeText(""); } catch { /* aba fora de foco: o navegador não deixa limpar */ }
+              estado.textContent = "Área de transferência limpa.";
+            }, 30000);
+          } else if (botao.dataset.campo === "notas") {
+            const alvo = caixa.querySelector('[data-cofre-alvo="notas"]');
+            alvo.textContent = j.valor;
+            alvo.hidden = false;
+            estado.textContent = "As notas somem em 60 s.";
+            timer = setTimeout(() => { alvo.textContent = ""; alvo.hidden = true; estado.textContent = ""; }, 60000);
+          } else {
+            valor.textContent = j.valor;
+            estado.textContent = "Some em 20 s.";
+            timer = setTimeout(() => { valor.textContent = MASCARA; estado.textContent = ""; }, 20000);
+          }
+        } catch { estado.textContent = "Não consegui falar com a Central."; }
+        finally { botao.disabled = false; if (mestre) mestre.value = ""; }
+      });
+    });
+  });
 });
