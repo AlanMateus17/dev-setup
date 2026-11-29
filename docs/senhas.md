@@ -2,7 +2,7 @@
 
 # Senhas do setup: o que guardar e como cada uma é preenchida
 
-263 itens: 227 contas em sites, 20 segredos que o setup gera, 5 chaves de provedores, 4 chaves e tokens, 6 anotações e 1 que fica só na memória. Nenhuma senha aparece aqui.
+267 itens: 230 contas em sites, 20 segredos que o setup gera, 5 chaves de provedores, 4 chaves e tokens, 7 anotações e 1 que fica só na memória. Nenhuma senha aparece aqui.
 
 Para ver o que já está no cofre e o que falta: `just senhas`. Para pegar uma senha: `just senha NOME`.
 
@@ -20,6 +20,8 @@ Para ver o que já está no cofre e o que falta: `just senhas`. Para pegar uma s
 
 | Item | Tipo | Observação |
 |---|---|---|
+| Gmail de trabalho (conta do setup, Tailscale e Claude) | conta | Segunda conta-mãe. 2FA no celular e códigos de backup na mesma entrada. |
+| Gmail pessoal (conta Google principal) | conta | Conta-mãe: recupera quase todas as outras. 2FA no celular, códigos de backup na mesma entrada. |
 | Microsoft (Azure) | conta | Conta de estudo com alerta de orçamento. Use e-mail da empresa. |
 | Celular (conta Google ou Apple e PIN) | anotacao | PIN e conta do aparelho. |
 | Chave de recuperação do BitLocker | anotacao | Sem ela, um problema no Windows pode trancar o disco para sempre. |
@@ -191,6 +193,7 @@ Para ver o que já está no cofre e o que falta: `just senhas`. Para pegar uma s
 | Vercel | conta | Frontends de estudo e portfólio. Confira os termos antes de usar para venda. |
 | VM sempre ligada (Oracle grátis) | conta |  |
 | Chave SSH do GitHub (login e assinatura) | ssh | O KeePassXC entrega a chave ao agente SSH quando o cofre abre. |
+| Códigos de recuperação do GitHub | anotacao | Na entrada do GitHub, campo Notas. Devolvem o acesso se o celular sumir. |
 
 ## 07 IA
 
@@ -314,12 +317,13 @@ Para ver o que já está no cofre e o que falta: `just senhas`. Para pegar uma s
 
 | Item | Tipo | Observação |
 |---|---|---|
+| Central AMtech (usuário alan) | conta | Login da Central no notebook e no celular. Trocar: just central-usuario alan. |
 | Wi-Fi de casa e roteador (admin) | conta | O roteador sai do usuário e senha de fábrica. |
 | automacao · GRAFANA_DB_SENHA | gerar | `20 Setup técnico/automacao/GRAFANA_DB_SENHA` |
 | automacao · GRAFANA_SENHA | gerar | `20 Setup técnico/automacao/GRAFANA_SENHA` |
 | automacao · METRICAS_SENHA | gerar | `20 Setup técnico/automacao/METRICAS_SENHA` |
 | automacao · N8N_CHAVE | gerar | `20 Setup técnico/automacao/N8N_CHAVE` |
-| Bot do Telegram (token do @BotFather) | chave | Usado pelo amtech-bot da fila de pedidos. |
+| Bot do Telegram (token do @BotFather) | chave | Fora por enquanto: o número do Alan está banido no Telegram; os avisos vão para o ntfy. |
 | casa · PAPERLESS_SECRET | gerar | `20 Setup técnico/casa/PAPERLESS_SECRET` |
 | Chave do age (arquivos cifrados) | anotacao |  |
 | ia · ANTHROPIC_API_KEY | externa | `20 Setup técnico/ia/ANTHROPIC_API_KEY` |

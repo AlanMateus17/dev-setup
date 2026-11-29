@@ -2,10 +2,27 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
-## [2.61.3] - 2026-11-29
+## [2.62.2] - 2026-11-29
 
 ### Corrigido
 - `ferramentas.py --estado` dava n8n, Grafana, Uptime Kuma, Postgres de métricas e LiteLLM como não instalados, com os containers rodando: procurava o projeto pela pasta (`automacao`, `ia`), mas os compose.yaml usam `name: amtech` e `name: amtech-ia`. Agora lê o `name:` de cada compose.yaml (sem ele, vale a pasta, como no Compose). Vale também para casa, dados, jarvis e rede. Afetava o item 8 do `just validar` e o `just instalar`.
+
+## [2.62.0] - 2026-11-28
+
+### Adicionado
+- **Cofre na Central** (`/cofre`, ADR 0025): buscar, ver e copiar senhas, tokens e códigos 2FA do cofre KeePassXC que já existe.
+  - A Central não guarda nada: lê o `.kdbx` pelo `keepassxc-cli`, com a senha mestra pela entrada padrão;
+  - desbloqueio por sessão e com prazo (5 a 60 min); sair, trancar ou reiniciar fecha o cofre;
+  - a senha e as notas (onde ficam os códigos de recuperação) só saem do servidor no clique; pelo celular, cada uma pede a senha mestra de novo;
+  - só o dono; 5 senhas mestras erradas trancam por 15 min; cada leitura vai para a auditoria, sem o valor;
+  - aba **O que guardar**: os 266 itens do inventário do setup (contas, segredos dos serviços, chaves, anotações e o que estava no
+    caderno), com ✅ para o que já está no cofre e o grupo e o título sugeridos para o que falta.
+- `data/senhas.json`: Gmail pessoal e de trabalho, Central AMtech e códigos de recuperação do GitHub no inventário; palavras de busca
+  próprias para BitLocker, restic, age, gocryptfs, WhatsApp e códigos de backup (antes "chave" e "senha" achavam entradas erradas).
+
+### Corrigido
+- O Gmail principal sumia do inventário: o Google Ads usava a mesma palavra de busca ("google") e o item era descartado como repetido.
+- `tools/central/test_cofre.py`: 13 testes (keepassxc-cli falso e de verdade, notebook e celular, papel leitor, auditoria sem segredo).
 
 ## [2.61.1] - 2026-11-27
 
