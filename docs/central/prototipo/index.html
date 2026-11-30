@@ -209,6 +209,11 @@ body.sem-menu main{padding-bottom:24px}
 @media (max-width:768px){.arquivo{grid-template-columns:1fr}#rotulo-menu{display:none}}
 
 /* Camadas, jornadas, comandos e requisitos (ADR 0028) */
+.selo-estado{display:inline-block;margin:0 0 20px;font-size:13px;color:var(--texto-2);text-decoration:none;border:1px solid var(--borda);border-radius:999px;padding:4px 12px;background:var(--superficie)}
+.selo-estado:hover{border-color:var(--acao);color:var(--acao)}
+.bolinha{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px;vertical-align:middle}
+.bolinha.pronto{background:var(--sucesso)}.bolinha.parcial{background:var(--alerta)}.bolinha.falta{background:transparent;border:2px solid var(--neutro);width:9px;height:9px;box-sizing:border-box}
+.trilho{overflow-y:auto}
 .blocos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:8px 0 24px}
 .bloco{border:1px solid var(--borda);border-radius:var(--r);padding:12px;background:var(--superficie)}
 .bloco h3{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
@@ -264,7 +269,7 @@ details.jornada li{padding:4px 0}
       <span style="flex:1"></span>
       <button class="btn pq" id="alternar-menu" type="button" aria-pressed="true" title="Ligar ou desligar o menu fixo neste aparelho"><svg class="i i16" data-i="sidebar"></svg><span id="rotulo-menu">Menu fixo</span></button>
       <button class="icone-btn" id="abrir-decidir" type="button" aria-label="Para você decidir"><svg class="i" data-i="bell"></svg><span class="ponto" id="ponto-decidir"></span></button>
-      <span class="avatar" aria-label="Alan">AM</span>
+      <a class="avatar" href="#configuracoes" aria-label="Configurações de Alan" title="Configurações" style="text-decoration:none">AM</a>
     </header>
     <main id="conteudo" tabindex="-1"></main>
   </div>

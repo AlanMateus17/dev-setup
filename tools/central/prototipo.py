@@ -103,6 +103,10 @@ def montar(raiz: Path = RAIZ) -> dict:
                    for f in eco["fluxos"]],
         "telas": telas["destinos"],
         "papeis": telas["papeis"],
+        "transversais": telas["transversais"],
+        "rf": telas["requisitos_funcionais"],
+        "rnf": telas["requisitos_nao_funcionais"],
+        "elementos_comuns": telas["elementos_comuns"],
         "livros": [{"id": l["id"], "titulo": l["titulo"], "subtitulo": l.get("subtitulo", "")} for l in livros["livros"]],
         "livros_estado": livros["estado"],
         "custos": [{"item": i["item"], "hoje": i.get("hoje", ""), "decisao": i.get("decisao", ""), "motivo": i.get("motivo", "")}
@@ -133,6 +137,17 @@ def requisitos(d: dict) -> str:
         receitas = ", ".join(f"`{r}`" for r in t["receitas"]) or "—"
         fluxos = "<br>".join(flx[f] for f in t["fluxos"]) or "—"
         linhas.append(f"| **{t['nome']}** | {t['trabalho']} | {camadas} | {receitas} | {fluxos} |")
+    marca = {"pronto": "✅", "parcial": "◐", "falta": "○"}
+    linhas += ["", "## Páginas e elementos", "", "✅ pronto (v1 ou protótipo) · ◐ parcial · ○ falta", "", "| Página | Elementos |", "|---|---|"]
+    for t in d["telas"] + d["transversais"]:
+        linhas.append(f"| **{t['nome']}** | " + "<br>".join(f"{marca[e['estado']]} {e['nome']}" for e in t["elementos"]) + " |")
+    linhas += ["", "Elementos comuns a todas as páginas: " + "; ".join(d["elementos_comuns"]) + ".",
+               "", "## Requisitos funcionais", "", "| ID | Grupo | Requisito | Estado | Fase |", "|---|---|---|---|---|"]
+    for r in d["rf"]:
+        linhas.append(f"| {r['id']} | {r['grupo']} | {r['texto']} | {marca[r['estado']]} {r['estado']} | {r['fase']} |")
+    linhas += ["", "## Requisitos não funcionais", "", "| ID | Tipo | Requisito | Meta | Estado |", "|---|---|---|---|---|"]
+    for r in d["rnf"]:
+        linhas.append(f"| {r['id']} | {r['tipo']} | {r['requisito']} | {r['meta']} | {marca[r['estado']]} {r['estado']} |")
     linhas += ["", "## O que cada papel exige da Central", "", "| Papel | Requisito | No protótipo | O que falta |", "|---|---|---|---|"]
     for p in d["papeis"]:
         linhas.append(f"| {p['papel']} | {p['requisito']} | {p['prototipo']} | {p['falta']} |")

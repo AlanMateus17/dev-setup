@@ -9,11 +9,13 @@ Confere: nenhum erro de JavaScript, nada mais largo que a tela, e os fluxos de c
 """
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
 
-PAGINA = (Path(__file__).resolve().parents[2] / "docs" / "central" / "prototipo" / "index.html").as_uri()
+RAIZ = Path(__file__).resolve().parents[2]
+PAGINA = (RAIZ / "docs" / "central" / "prototipo" / "index.html").as_uri()
 FOTOS = Path("/tmp/amtech-prototipo")
 
 
@@ -53,7 +55,7 @@ def rodar(fotos: bool) -> list[str]:
             assert pg.evaluate(f"document.querySelector('{seletor}').innerHTML.length") > 200
 
             # Toda tela abre, inclusive rotas antigas
-            for rota in ("delegar", "estudar", "criar", "negocios", "sistemas", "setup", "guardar", "aula/0.2", "trilha/1", "lab/lab-seguranca"):
+            for rota in ("delegar", "estudar", "criar", "negocios", "sistemas", "setup", "guardar", "perguntar", "auditoria", "configuracoes", "aula/0.2", "trilha/1", "lab/lab-seguranca"):
                 ir(rota)
             for antiga, nova in (("ensinar", "criar"), ("rendas", "negocios"), ("tecnico", "setup")):
                 pg.goto(f"{PAGINA}#{antiga}")
@@ -77,7 +79,20 @@ def rodar(fotos: bool) -> list[str]:
             pg.click('[data-receita="backup"]')
             assert "decidir" in pg.inner_text("#toast").lower()
             pg.click('[data-aba="setup:requisitos"]')
-            assert pg.locator(".tabela tbody tr").count() == 15
+            tabelas = pg.locator(".tabela")
+            assert tabelas.nth(0).locator("tbody tr").count() == 15, "papéis"
+            assert tabelas.nth(1).locator("tbody tr").count() == 25, "requisitos funcionais"
+            pg.click('[data-filtro-req="falta"]')
+            assert all("falta" in t for t in pg.locator(".tabela").nth(1).locator("tbody tr").all_inner_texts())
+
+            # Páginas transversais e o selo de estado de cada tela
+            for rota in ("perguntar", "auditoria", "configuracoes"):
+                ir(rota)
+                assert pg.locator(".selo-estado").count() == 1, rota
+            ir("criar")
+            pg.click(".selo-estado")
+            pg.wait_for_timeout(150)
+            assert pg.url.endswith("#setup") and pg.locator('[data-aba="setup:requisitos"][aria-selected="true"]').count() == 1
 
             # Procura: um bloco do ecossistema abre a tela certa já filtrada
             pg.keyboard.press("Control+k")
@@ -108,7 +123,8 @@ def rodar(fotos: bool) -> list[str]:
             # Varredura automática e garimpo (ADR 0029)
             ir("guardar")
             pg.click('[data-aba="guardar:varredura"]')
-            assert pg.locator(".etiqueta", has_text="só leitura").count() == 6
+            fontes = len(json.loads((RAIZ / "data/materiais.json").read_text(encoding="utf-8"))["varredura"]["fontes"])
+            assert pg.locator(".etiqueta", has_text="só leitura").count() == fontes
             assert "Google Drive" in pg.inner_text("main")
             ir("sistemas")
             pg.click('[data-aba="sistemas:garimpo"]')

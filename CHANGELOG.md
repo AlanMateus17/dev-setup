@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.66.0] - 2026-11-30
+
+### Adicionado
+- **Requisitos completos da Central** em `data/central-telas.json` (fonte única), cada item com estado (pronto, parcial ou falta) e fase do plano:
+  - **elementos de cada página**: os 7 destinos e 4 páginas transversais (Guardar e varredura, Busca e perguntar, Auditoria, Configurações);
+  - **25 requisitos funcionais** (RF01 a RF25), em núcleo, conteúdo, estudo, negócios, desenvolvimento e operação;
+  - **12 requisitos não funcionais** com meta (segurança, LGPD, desempenho, disponibilidade, usabilidade, acessibilidade, backup, manutenção, testes, custo, observabilidade, portabilidade);
+  - os elementos comuns a todas as páginas.
+- `docs/central/requisitos.md` gerado com páginas, RF e RNF; o teste cobra IDs em sequência, estado e fase de cada um.
+- Protótipo: aba Requisitos do Setup com RF, RNF e elementos, filtrável por estado; selo "prontos · parciais · faltam" em cada tela; páginas **Perguntar**, **Auditoria** e **Configurações**. O teste de navegador cobre as três.
+
 ## [2.65.0] - 2026-11-30
 
 ### Adicionado

@@ -18,6 +18,73 @@ Cada uma das 23 camadas, 59 receitas permitidas e 22 fluxos do setup tem uma tel
 | **Sistemas** | Construir e entregar: AM Gestão, repositórios, CI, containers, nuvem e observabilidade. | Aplicação: AM Gestão e as suítes AM (26)<br>Nuvem, código e entrega (32)<br>Containers, Kubernetes e infra como código (16)<br>Observabilidade (10)<br>Dados e treino de IA (22) | `aprovar`, `repos-visibilidade`, `ci-local`, `check`, `coerencia`, `docs` | — |
 | **Setup** | Operar o setup no mínimo de tempo: serviços, backup, cofre, segurança, máquina, casa e custos. | Hardware (26)<br>Segurança e cofre (25)<br>Windows 11, apps e máquinas virtuais (32)<br>Linux (Ubuntu no WSL2, Arch no 2º disco) (30) | `backup`, `backup-externo`, `bootstrap-simular`, `validar`, `verificar`, `ligar`, `desligar`, `ligado`, `servico`, `instalar`, `extensoes-wsl`, `lab-fechar`, `os-simular`, `vault-espelho`, `senhas`, `senhas-lista`, `cofre-fechar`, `default` | Um comando de voz até a tomada |
 
+## Páginas e elementos
+
+✅ pronto (v1 ou protótipo) · ◐ parcial · ○ falta
+
+| Página | Elementos |
+|---|---|
+| **Início** | ✅ Caixa de pedido<br>✅ Para você decidir<br>✅ Continuar o estudo<br>○ Saúde dos serviços<br>○ Agenda do dia real<br>◐ Avisos da noite |
+| **Delegar** | ✅ Conversa<br>✅ Degrau usado (regra, IA local, decisão)<br>○ Passos, diff, testes e custo de cada pedido<br>○ Parar e refazer<br>◐ Histórico de pedidos |
+| **Estudar** | ✅ Jornada e trilhas<br>✅ Aula com videoaula, artigo e laboratório<br>✅ Modo foco<br>◐ Revisões (Anki)<br>✅ Certificações<br>○ Agenda da Licenciatura<br>◐ Recrutador (respostas de entrevista) |
+| **Criar** | ✅ Aulas para liberar<br>○ Calendário de publicação<br>○ Portão de qualidade antes de publicar<br>◐ Livros por capítulo<br>◐ Produtos e ofertas<br>○ Banco de mídia |
+| **Negócios** | ✅ Rendas por estágio<br>○ Clientes: funil, proposta, contrato, entrega, NPS<br>○ Vendas e cobrança<br>○ Marketing e campanhas<br>○ Sites dos clientes no ar<br>○ Finanças e carnê-leão<br>○ Revisão da semana |
+| **Sistemas** | ✅ Projetos<br>○ Nota de qualidade de cada repositório<br>◐ PRs e fila<br>◐ Garimpo<br>○ Deploys<br>○ Erros em produção<br>○ Modelos de projeto novo |
+| **Setup** | ✅ Visão geral<br>◐ Serviços liga e desliga<br>◐ Backup e teste de restauração<br>✅ Cofre<br>✅ Custos<br>✅ Requisitos<br>○ Segurança e laboratório de pentest<br>○ Casa (Jarvis)<br>○ Máquina e disco |
+| **Guardar e varredura** | ✅ Guardar manual<br>◐ Lotes da varredura<br>◐ Fontes (pastas, Drive, e-mails, GitHub)<br>✅ Destinos e regras |
+| **Busca e perguntar** | ✅ Ctrl K<br>○ Perguntar aos seus materiais com citação |
+| **Auditoria** | ✅ Trilha assinada<br>◐ Filtro por área e pessoa<br>○ Exportar |
+| **Configurações** | ✅ Menu fixo<br>◐ Silêncio (22h30 às 6h30)<br>◐ Usuários, papéis e organizações<br>○ Aparelhos e sessões<br>○ Conexões (Google, GitHub)<br>○ Login forte (código de 6 dígitos ou passkey) |
+
+Elementos comuns a todas as páginas: Barra de pedido e Ctrl K; Selo de nível em todo botão (roda direto, avisa, pede seu ok); Cartão de decisão com prazo; Aviso curto em vez de janela; Esqueleto enquanto carrega; Estado vazio com o próximo passo; Marca "exemplo" em dado que não é real; Confirmação digitada para o que não tem volta.
+
+## Requisitos funcionais
+
+| ID | Grupo | Requisito | Estado | Fase |
+|---|---|---|---|---|
+| RF01 | Núcleo | Todo comando do setup roda pela Central, sempre pela allowlist | ✅ pronto | v1 |
+| RF02 | Núcleo | Pedido em português com a escada regra → IA local → decisão sua | ✅ pronto | v1 |
+| RF03 | Núcleo | Toda ação que pede seu ok vai para "Para você decidir", com prazo e uso único | ✅ pronto | v1 |
+| RF04 | Núcleo | Toda ação vai para a auditoria assinada | ✅ pronto | v1 |
+| RF05 | Núcleo | Toda camada, comando e jornada do setup tem tela, conferido por teste | ✅ pronto | ADR 0028 |
+| RF06 | Conteúdo | Guardar material com sugestão de destino e regra de IA | ◐ parcial | M1 |
+| RF07 | Conteúdo | Varredura noturna das pastas, do Drive, dos e-mails e do GitHub, em lotes | ○ falta | M1-M4 |
+| RF08 | Conteúdo | Perguntar aos seus materiais, com resposta citando arquivo e página | ○ falta | P0 |
+| RF09 | Conteúdo | Portão de qualidade antes de publicar: citações, ortografia, licença de imagem, sem dado de aluno, acessibilidade e seu ok | ○ falta | P0 |
+| RF10 | Conteúdo | Calendário de publicação ligado às ofertas | ○ falta | A4 |
+| RF11 | Estudo | Progresso pelos 5 níveis, com protocolo de fim de bloco | ◐ parcial | A3 |
+| RF12 | Estudo | Laboratórios no navegador e no notebook | ◐ parcial | A3 |
+| RF13 | Estudo | Gerar e liberar aula para o Instituto por PR, nunca com dado de aluno | ◐ parcial | A5 |
+| RF14 | Negócios | Jornada do cliente: contato, orçamento, contrato, entrega, cobrança e NPS | ○ falta | A4 |
+| RF15 | Negócios | Horas × renda por oferta, com portão de 3 meses e hora mínima | ○ falta | A4 |
+| RF16 | Negócios | Revisão da semana com os números, sem você digitar | ○ falta | A4 |
+| RF17 | Desenvolvimento | Ver passos, mudanças e custo do agente, com parar e refazer | ○ falta | P0 |
+| RF18 | Desenvolvimento | Garimpo de código com licença e vulnerabilidades conferidas | ○ falta | G1-G2 |
+| RF19 | Desenvolvimento | Nota de qualidade de cada repositório e modelos de projeto | ○ falta | A5 |
+| RF20 | Operação | Saúde ao vivo dos serviços e alerta quando algo cai | ◐ parcial | A1 |
+| RF21 | Operação | Backup com teste de restauração visível | ◐ parcial | A1 |
+| RF22 | Operação | Cofre só no notebook, com prazo de desbloqueio | ✅ pronto | v1 |
+| RF23 | Operação | Custo do mês contra o teto | ◐ parcial | A1 |
+| RF24 | Operação | Abrir a Central com o notebook desligado (caixa postal só lê e enfileira) | ○ falta | caixa postal |
+| RF25 | Operação | Usuários, papéis e organizações, para clientes e professores depois | ◐ parcial | A1 |
+
+## Requisitos não funcionais
+
+| ID | Tipo | Requisito | Meta | Estado |
+|---|---|---|---|---|
+| RNF01 | Segurança | Só 127.0.0.1 ou Tailscale; CSRF, sessão de 12 h e bloqueio após 5 erros; nenhum segredo no Git | login forte (senha + código de 6 dígitos ou passkey) antes da caixa postal | ◐ parcial |
+| RNF02 | Privacidade e LGPD | Dado de aluno nunca aparece nem vai para IA; e-mail, cliente e material pessoal só no notebook | IA na nuvem só com o que for público | ◐ parcial |
+| RNF03 | Desempenho | Telas e comandos rápidos no notebook e no celular | tela < 1 s no notebook e < 2 s no celular; comando aprovado começa em < 5 s | ○ falta |
+| RNF04 | Disponibilidade | A caixa postal fica no ar com o notebook desligado; nada se perde se o notebook desligar no meio de um comando | 24 h por dia na caixa postal | ○ falta |
+| RNF05 | Usabilidade (TDAH) | Uma ação principal por tela; erro diz o que fazer; textos em português | ver o que espera em 1 minuto | ✅ pronto |
+| RNF06 | Acessibilidade | 390 px sem rolagem lateral, foco visível, alvos de 44 px | contraste ≥ 4,5:1 | ✅ pronto |
+| RNF07 | Dados e backup | Banco no backup diário, migrações numeradas | restauração testada a cada 35 dias | ✅ pronto |
+| RNF08 | Manutenção | Fonte única em data/*.json, templates Jinja2, sem build, um PR e uma versão por mudança | nenhum arquivo gerado editado à mão | ◐ parcial |
+| RNF09 | Testes | Toda tela com teste ponta a ponta; cobertura de comandos e camadas no just check | 100% das telas no e2e | ◐ parcial |
+| RNF10 | Custo | Infraestrutura grátis até a primeira renda; IA com teto mensal | R$ 0 de infraestrutura; custo de cada pedido visível | ◐ parcial |
+| RNF11 | Observabilidade | Erros e lentidão da própria Central no GlitchTip e no Uptime Kuma, e aviso de manhã | toda falha avisada até o resumo das 6h10 | ○ falta |
+| RNF12 | Portabilidade | Exportar dados, auditoria e materiais sem depender de nenhuma empresa | exportação completa por um comando | ○ falta |
+
 ## O que cada papel exige da Central
 
 | Papel | Requisito | No protótipo | O que falta |
