@@ -33,6 +33,11 @@
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     focus: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    video: '<path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    artigo: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/>',
+    lab: '<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>',
+    terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+    fora: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   };
   const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
   const pintarIcones = (r = document) => r.querySelectorAll("svg[data-i]").forEach((s) => { s.innerHTML = ICONES[s.dataset.i] || ""; s.setAttribute("aria-hidden", "true"); s.setAttribute("viewBox", "0 0 24 24"); s.removeAttribute("data-i"); });
@@ -75,7 +80,7 @@
   ];
   function montarMenu(rota) {
     const base = rota.split("/")[0];
-    const grupo = ["trilha", "aula"].includes(base) ? "estudar" : base;
+    const grupo = ["trilha", "aula", "lab"].includes(base) ? "estudar" : base;
     $("#nav-principal").innerHTML = MENU.map((m) => `<a class="nav" href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("")
       + `<a class="nav" href="#decidir" data-decidir>${ic("bell")}Para você decidir<span class="cont">${decisoes.length}</span></a>`;
     $("#nav-rodape").innerHTML = `<a class="nav" href="#tecnico" ${grupo === "tecnico" ? 'aria-current="page"' : ""}>${ic("wrench")}Modo técnico</a>`;
@@ -118,12 +123,12 @@
   };
 
   // Estudar: o coração inspirado nas plataformas de ensino
-  let abaEstudo = "jornada";
+  let abaEstudo = "jornada"; let filtroConteudo = "todos";
   telas.estudar = () => {
-    const abas = [["jornada", "Minha jornada"], ["trilhas", "Trilhas"], ["revisoes", "Revisões"], ["certificacoes", "Certificações"], ["agenda", "Agenda"]];
+    const abas = [["jornada", "Minha jornada"], ["trilhas", "Trilhas"], ["conteudos", "Conteúdos"], ["revisoes", "Revisões"], ["certificacoes", "Certificações"], ["agenda", "Agenda"]];
     return `<h1>Estudar</h1><p class="sub">${D.trilhas.length} trilhas e ${Object.keys(assuntos).length} assuntos do seu mapa de estudo. Uma porta só: o próximo bloco.</p>
       <div class="abas" role="tablist">${abas.map(([id, n]) => `<button class="aba" role="tab" type="button" data-aba="${id}" aria-selected="${id === abaEstudo}">${n}</button>`).join("")}</div>
-      <div role="tabpanel">${({ jornada, trilhas, revisoes, certificacoes, agenda })[abaEstudo]()}</div>`;
+      <div role="tabpanel">${({ jornada, trilhas, conteudos, revisoes, certificacoes, agenda })[abaEstudo]()}</div>`;
 
     function jornada() {
       const a = assuntos[atual]; const nv = nivel[atual] || 0;
@@ -146,6 +151,17 @@
           <h3>${esc(t.assuntos[0].titulo)}${t.assuntos.length > 1 ? " e mais " + (t.assuntos.length - 1) : ""}</h3>
           <p style="margin:4px 0 12px;color:var(--texto-2);font-size:13px">${t.assuntos.length} assuntos · ${esc_} com aula escrita</p>
           <div class="progresso"><i style="width:${p}%"></i></div><small style="color:var(--texto-2)">${p}% concluído</small></a>`; }).join("")}</div>`;
+    }
+    function conteudos() {
+      const filtros = [["todos", "Todos"], ["video", "Videoaulas"], ["artigo", "Artigos"], ["lab", "Laboratórios"]];
+      const videos = D.modulos.flatMap((m) => m.leituras.filter((x) => x.video).map((x) => ({ tipo: "video", titulo: x.titulo, sub: "Akitando · " + m.etapa + " · abre fora", href: x.url, fora: true })));
+      const artigos = Object.values(assuntos).filter((a) => a.escrito || D.docs[a.id]).map((a) => ({ tipo: "artigo", titulo: a.id + " · " + a.titulo, sub: (a.escrito ? "seu texto escrito" : "por escrever") + (D.docs[a.id] ? " · " + D.docs[a.id].length + " fonte(s) oficial(is)" : ""), href: "#aula/" + a.id, passo: 2 }));
+      const labs = D.laboratorios.map((l) => ({ tipo: "lab", titulo: l.titulo, sub: (l.tipo === "navegador" ? "no navegador" : "no notebook") + " · " + NIVEL_TXT[l.nivel] + " · " + l.assuntos.join(", "), href: "#lab/" + l.id }));
+      const itens = [].concat(videos, artigos, labs).filter((x) => filtroConteudo === "todos" || x.tipo === filtroConteudo);
+      const nomes = { video: "Videoaula", artigo: "Artigo", lab: "Laboratório" };
+      return `<div class="chips" role="group" aria-label="Tipo de conteúdo" style="margin:0 0 16px">${filtros.map(([id, n]) => `<button class="chip" type="button" data-filtro="${id}" aria-pressed="${id === filtroConteudo}">${n}</button>`).join("")}</div>
+        ${filtroConteudo === "video" || filtroConteudo === "todos" ? `<div class="cartao" style="margin-bottom:16px"><div class="linha">${ic("video")}<div class="cresce"><strong>Suas videoaulas: 0</strong><br><small style="color:var(--texto-2)">Gravadas por você, guardadas no notebook e no backup, nunca no Git nem em IA. Aparecem aqui e no passo Videoaula de cada assunto.</small></div></div></div>` : ""}
+        <div class="grade g-cards">${itens.map((x) => `<a class="cartao link" href="${esc(x.href)}" ${x.fora ? 'target="_blank" rel="noopener noreferrer"' : (x.passo !== undefined ? `data-ir-passo="${x.passo}"` : "")}><div class="topo-c"><span class="etiqueta ${x.tipo === "lab" ? "ok" : x.tipo === "video" ? "ac" : "ne"}">${ic(x.tipo, "i16")}${nomes[x.tipo]}</span>${x.fora ? ic("fora", "i16") : ""}</div><h3>${esc(x.titulo)}</h3><small style="color:var(--texto-2)">${esc(x.sub)}</small></a>`).join("")}</div>`;
     }
     function revisoes() {
       return `<div class="grade g3"><section class="cartao"><span class="rotulo">Cartões vencidos</span><p class="num" style="font-size:32px;margin:4px 0">12</p><span class="exemplo">exemplo · Anki</span></section>
@@ -178,14 +194,17 @@
   // Player da aula (padrão Udemy + método do Professor)
   let passoAtual = 0;
   const PASSOS = [
-    { n: "Diagnóstico", min: 5, tipo: "diag" }, { n: "Bloco 1 · a ideia", min: 25, tipo: "bloco" }, { n: "Bloco 2 · no seu setup", min: 25, tipo: "bloco" },
-    { n: "Exercícios N1 a N4", min: 30, tipo: "exe" }, { n: "Ficha sem consulta", min: 15, tipo: "ficha" }, { n: "Prova do assunto", min: 20, tipo: "prova" }, { n: "Colher (vira aula e cartões)", min: 5, tipo: "colher" },
+    { n: "Diagnóstico", min: 5, tipo: "diag", ic: "help" }, { n: "Videoaula", min: 25, tipo: "video", ic: "video" }, { n: "Artigo do assunto", min: 25, tipo: "artigo", ic: "artigo" },
+    { n: "Laboratório", min: 30, tipo: "lab", ic: "lab" }, { n: "Exercícios N1 a N4", min: 30, tipo: "exe", ic: "target" }, { n: "Ficha sem consulta", min: 15, tipo: "ficha", ic: "pencil" },
+    { n: "Prova do assunto", min: 20, tipo: "prova", ic: "award" }, { n: "Colher (vira aula e cartões)", min: 5, tipo: "colher", ic: "rotate" },
   ];
+  const labsDe = (id) => D.laboratorios.filter((l) => l.assuntos.includes(id));
+  const NIVEL_TXT = { automatico: "roda direto", avisa: "roda e avisa", "pede-ok": "pede seu ok" };
   telas.aula = (id) => {
     const a = assuntos[id]; if (!a) return telas.estudar();
     if (situacao(a) === "trancado") return `<div class="migalha"><a href="#estudar">Estudar</a>${ic("chev", "i16")}<a href="#trilha/${esc(a.trilha)}">${esc(nomeTrilha(a.trilha))}</a></div><div class="cartao"><span class="estado trancado">${ic("lock", "i16")}</span><h1 style="margin-top:12px">${esc(a.id)} · ${esc(a.titulo)}</h1><p>${esc(MOTIVO_TRANCADO(a))}.</p><a class="btn p" href="#aula/${esc(atual)}">Voltar ao assunto atual</a></div>`;
     const m = moduloDe(id); const p = PASSOS[passoAtual]; const nv = nivel[id] || 0;
-    const feitoAte = nv >= 3 ? PASSOS.length : nv >= 2 ? 4 : nv >= 1 ? 3 : 0;
+    const feitoAte = nv >= 3 ? PASSOS.length : nv >= 2 ? 5 : nv >= 1 ? 3 : 0;
     return `<div class="migalha"><a href="#estudar">Estudar</a>${ic("chev", "i16")}<a href="#trilha/${esc(a.trilha)}">${esc(nomeTrilha(a.trilha))}</a>${ic("chev", "i16")}<span>${esc(a.id)}</span></div>
     <div class="player">
       <div>
@@ -204,21 +223,107 @@
       </div>
       <aside class="cartao sumario" aria-label="Conteúdo do assunto"><h2>Conteúdo do assunto</h2>
         <div style="padding:0 16px 12px"><div class="progresso"><i style="width:${(100 * feitoAte) / PASSOS.length}%"></i></div><small style="color:var(--texto-2)">${feitoAte} de ${PASSOS.length} passos · ${PASSOS.reduce((s, x) => s + x.min, 0)} min</small></div>
-        ${PASSOS.map((x, i) => `<button class="passo" type="button" data-passo="${i}" ${i === passoAtual ? 'aria-current="step"' : ""}><span class="estado ${i < feitoAte ? "feito" : i === passoAtual ? "agora" : "livre"}">${i < feitoAte ? ic("check", "i16") : i + 1}</span><span>${esc(x.n)}<small>${x.min} min</small></span></button>`).join("")}
+        ${PASSOS.map((x, i) => `<button class="passo" type="button" data-passo="${i}" ${i === passoAtual ? 'aria-current="step"' : ""}><span class="estado ${i < feitoAte ? "feito" : i === passoAtual ? "agora" : "livre"}">${i < feitoAte ? ic("check", "i16") : ic(x.ic, "i16")}</span><span>${esc(x.n)}<small>${x.min} min</small></span></button>`).join("")}
       </aside>
     </div>`;
   };
   function conteudoPasso(p, a, m) {
     const obj = m ? `<h3>Objetivos (no máximo 3)</h3><ul>${m.objetivos.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : `<p style="color:var(--texto-2)">Este assunto ainda não tem módulo no Professor${a.escrito ? "" : " nem aula escrita"}. No real, o botão abaixo pede a aula à fila.</p>`;
-    const fontes = m && m.fontes.length ? `<h3>Fontes oficiais</h3><ul>${m.fontes.map((f) => `<li><a href="${esc(f)}" target="_blank" rel="noopener noreferrer">${esc(f.replace(/^https?:\/\//, ""))}</a></li>`).join("")}</ul>` : "";
     switch (p.tipo) {
       case "diag": return `${obj}<div class="quadro"><b>Pare e responda</b>Sem consultar nada: o que você já sabe sobre “${esc(a.titulo)}”? Escreva em 3 linhas nas notas. O diagnóstico decide quanto tempo cada bloco leva.</div>`;
-      case "bloco": return `${obj}<div class="quadro erro"><b>Erro comum</b>Avançar sem conseguir explicar com as próprias palavras. O protocolo de fim de bloco existe para isso.</div>${fontes}<div class="quadro tenta"><b>Agora você tenta</b>${esc(m ? m.pratica : "A prática do assunto aparece aqui quando o módulo existir.")}</div>`;
+      case "video": return videoaula(a, m);
+      case "artigo": return artigo(a, m, obj);
+      case "lab": return laboratorio(a, m);
       case "exe": return `<p>Os quatro níveis do livro Lógica e Máquina, com gabarito comentado (o porquê de cada resposta).</p>${[["N1", "Reconhecimento"], ["N2", "Aplicação direta"], ["N3", "Combinada e “encontre o erro”"], ["N4", "Desafio ou mini-projeto real"]].map(([n, d]) => `<div class="exercicio"><span class="nivel">${n}</span><div class="cresce"><strong>${d}</strong><br><small style="color:var(--texto-2)">No real: questões do AM Mentor, corrigidas na hora</small></div><button class="btn pq" type="button" data-toast="No real: abre as questões ${n} de ${esc(a.id)}.">Fazer</button></div>`).join("")}`;
       case "ficha": return `<p>Feche tudo e escreva a ficha dupla: a ideia, o código, por que importa e a ligação com o próximo assunto. Ela vira material de aula e resposta de entrevista (Recrutador).</p><div class="quadro"><b>Pare e responda</b>Ensine em 3 a 5 frases, sem jargão.</div>`;
       case "prova": return `<p>A prova do assunto decide o nível “passou na prova” e abre os assuntos que dependem deste. Errou? Vira cartão e volta na revisão, como as avaliações da Estácio, mas sem nota para ninguém além de você.</p><button class="btn p" type="button" data-toast="No real: just professor prova ${esc(a.id)} (automático).">${ic("target")}Começar a prova</button>`;
       default: return `<p>Colher transforma as suas notas em aula, lista N1–N4 e cartões do Anki. Como gera material para a turma, pede o seu ok.</p><button class="btn a" type="button" data-toast="Foi para “Para você decidir”: colher ${esc(a.id)} (pede seu ok, vale 30 min).">Pedir para colher</button>`;
     }
+  }
+
+  // ---------- Videoaula: só vídeo seu (no notebook) ou indicado por link; curso pago nunca entra ----------
+  function videoaula(a, m) {
+    const indicados = (m ? m.leituras : []).filter((x) => x.video);
+    return `<p>Vídeos <strong>seus</strong> ficam no notebook (pasta de vídeos, fora do Git e fora de IA) e tocam aqui. Vídeo de outra pessoa abre no site dela.</p>
+      <div class="video-caixa" id="video-caixa">
+        <div class="video-vazio" id="video-vazio">${ic("video", "i28")}<strong>Ainda não há videoaula sua de ${esc(a.id)}</strong><span>Teste o player com um vídeo do seu computador: ele toca só neste navegador, nada é enviado.</span>
+          <label class="btn a">${ic("video", "i16")}Escolher vídeo<input type="file" accept="video/*" data-video hidden></label></div>
+        <video id="video" controls playsinline preload="metadata" hidden></video>
+      </div>
+      <div class="linha" style="margin-top:12px">
+        <label class="rotulo" for="velocidade">Velocidade</label><select id="velocidade" data-velocidade class="campo">${[0.75, 1, 1.25, 1.5, 2].map((v) => `<option value="${v}" ${v === 1 ? "selected" : ""}>${v}×</option>`).join("")}</select>
+        <button class="btn pq" type="button" data-marcar>${ic("pencil", "i16")}Marcar este momento nas notas</button>
+        <label class="btn pq">Legenda .vtt<input type="file" accept=".vtt,text/vtt" data-legenda hidden></label>
+      </div>
+      <h3 style="margin-top:20px">Indicados (abrem fora)</h3>
+      ${indicados.length ? `<ul class="lista">${indicados.map((x) => `<li>${ic("video", "i16")}<div class="cresce"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.titulo)}</a><br><small>Akitando · vídeo com transcrição no blog</small></div>${ic("fora", "i16")}</li>`).join("")}</ul>`
+        : `<p style="color:var(--texto-2)">Nenhum vídeo indicado para este assunto no currículo.</p>`}
+      <div class="quadro"><b>Curso que você assina (Alura)</b>A tela diz qual curso assistir antes e cobra depois, mas o vídeo e a transcrição nunca entram no setup (regra “Nunca”).</div>`;
+  }
+
+  // ---------- Artigo: o seu texto do mapa-de-estudo, com fontes oficiais e licença ----------
+  function artigo(a, m, obj) {
+    const docs = D.docs[a.id] || [];
+    const leituras = (m ? m.leituras : []).filter((x) => !x.video);
+    const secoes = [["ideia", "A ideia"], ["codigo", "O código"], ["importa", "Por que importa"], ["conexao", "Ligação com o próximo assunto"]];
+    const minutos = 8 + leituras.reduce((s, x) => s + x.min, 0);
+    return `<article class="artigo">
+      <div class="linha" style="color:var(--texto-2);font-size:13px">${ic("clock", "i16")}~${minutos} min de leitura · ${a.escrito ? "texto escrito no mapa-de-estudo" : "texto ainda não escrito"}</div>
+      <nav class="sumario-artigo" aria-label="Seções do artigo">${secoes.map(([id, n]) => `<a href="#aula/${esc(a.id)}" data-ancora="sec-${id}">${n}</a>`).join("")}</nav>
+      ${obj}
+      ${secoes.map(([id, n]) => `<h2 id="sec-${id}">${n}</h2><p class="por-escrever">${a.escrito ? "Aqui entra a sua seção “" + n + "” de mapa-de-estudo/assuntos/" + esc(a.id) + ".md, convertida de Markdown pela Central." : "Seção por escrever. O texto é seu, com trechos das fontes oficiais abaixo; não é gerado por IA."}</p>${id === "importa" ? `<div class="quadro erro"><b>Erro comum</b>Avançar sem conseguir explicar com as próprias palavras. O protocolo de fim de bloco existe para isso.</div>` : ""}`).join("")}
+      <div class="quadro tenta"><b>Agora você tenta</b>${esc(m ? m.pratica : "A prática aparece aqui quando o assunto tiver módulo no Professor.")}</div>
+      <h2>Fontes oficiais</h2>
+      <ul class="lista">${docs.map((d) => `<li>${ic("book", "i16")}<div class="cresce"><a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.titulo)}</a><br><small>licença: ${esc(d.licenca)}</small></div></li>`).join("")}
+        ${(m ? m.fontes : []).map((f) => `<li>${ic("fora", "i16")}<div class="cresce"><a href="${esc(f)}" target="_blank" rel="noopener noreferrer">${esc(f.replace(/^https?:\/\//, ""))}</a></div></li>`).join("")}</ul>
+      ${docs.length || (m && m.fontes.length) ? "" : `<p style="color:var(--texto-2)">Nenhuma fonte oficial ligada a ${esc(a.id)} ainda (data/fontes.json).</p>`}
+      ${leituras.length ? `<h2>Para ler antes (Akita)</h2><ul class="lista">${leituras.map((x) => `<li>${ic("artigo", "i16")}<div class="cresce"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.titulo)}</a><br><small>${x.min} min</small></div></li>`).join("")}</ul>` : ""}
+    </article>`;
+  }
+
+  // ---------- Laboratório: no navegador (Web Worker) ou no notebook (containers do repositório, pela allowlist) ----------
+  const EXEMPLO_JS = "// Exemplo de laboratório (os exercícios reais vêm do AM Mentor).\n// Escreva implica(p, q): verdadeiro, a não ser quando p é verdadeiro e q é falso.\nfunction implica(p, q) {\n  return !p || q;\n}\nconsole.log(implica(true, false));";
+  function laboratorio(a, m) {
+    const labs = labsDe(a.id);
+    if (!labs.length) return `<p>Nenhum laboratório ligado a ${esc(a.id)} em data/laboratorios.json.</p><h3>Laboratórios que existem</h3><ul class="lista">${D.laboratorios.map((l) => `<li>${ic(l.tipo === "navegador" ? "code" : "terminal", "i16")}<div class="cresce">${esc(l.titulo)}<br><small>${l.assuntos.map(esc).join(", ")}</small></div></li>`).join("")}</ul>`;
+    return labs.map((l) => labCartao(l, m)).join("");
+  }
+  function labCartao(l, m) {
+    return l.tipo === "navegador" ? `<section class="lab">
+        <div class="topo-c"><h3 style="margin:0">${ic("code", "i16")} ${esc(l.titulo)}</h3><span class="etiqueta ok">${NIVEL_TXT[l.nivel]}</span></div>
+        <p style="color:var(--texto-2);margin:4px 0 8px">${esc(l.onde)}</p>
+        <label class="rotulo" for="codigo">Seu código</label>
+        <textarea id="codigo" class="codigo" spellcheck="false">${esc(EXEMPLO_JS)}</textarea>
+        <div class="linha" style="margin-top:8px"><button class="btn p" type="button" data-rodar>${ic("play", "i16")}Rodar e testar</button><span class="exemplo">exercício de exemplo</span></div>
+        <pre class="saida" id="saida" aria-live="polite">A saída e os testes aparecem aqui.</pre></section>`
+      : `<section class="lab">
+        <div class="topo-c"><h3 style="margin:0">${ic("terminal", "i16")} ${esc(l.titulo)}</h3><span class="etiqueta ${l.nivel === "pede-ok" ? "al" : "ok"}">${NIVEL_TXT[l.nivel]}</span></div>
+        <p style="color:var(--texto-2);margin:4px 0 8px">${esc(l.onde)}</p>
+        <ol class="lista">
+          <li><span class="estado livre">1</span><div class="cresce"><strong>Subir</strong><br><code class="cmd">${esc(l.subir)}</code></div><button class="btn pq p" type="button" data-lab-subir="${esc(l.id)}">Subir</button></li>
+          <li><span class="estado livre">2</span><div class="cresce"><strong>Tarefa</strong><br><small>${esc(m ? m.pratica : "A tarefa vem do módulo do Professor deste assunto.")}</small></div></li>
+          <li><span class="estado livre">3</span><div class="cresce"><strong>Conferir</strong><br><small>${esc(l.conferir)}</small></div></li>
+          <li><span class="estado livre">4</span><div class="cresce"><strong>Limpar</strong><br><code class="cmd">${esc(l.limpar)}</code></div><button class="btn pq" type="button" data-toast="No real: ${esc(l.limpar)} (roda direto e vai para a auditoria).">Limpar</button></li>
+        </ol></section>`;
+  }
+  telas.lab = (id) => {
+    const l = D.laboratorios.find((x) => x.id === id); if (!l) return telas.estudar();
+    const m = moduloDe(l.assuntos[0]);
+    return `<div class="migalha"><a href="#estudar">Estudar</a>${ic("chev", "i16")}<span>Laboratório</span></div>
+      <h1>${esc(l.titulo)}</h1><p class="sub">Usado nos assuntos ${l.assuntos.map((a) => `<a href="#aula/${esc(a)}">${esc(a)}</a>`).join(", ")}.</p>
+      <div class="cartao" style="max-width:820px">${labCartao(l, m)}</div>`;
+  };
+  function rodarJs() {
+    const codigo = $("#codigo").value; const saida = $("#saida"); saida.textContent = "Rodando…";
+    const testes = "const __t=[[true,true,true],[true,false,false],[false,true,true],[false,false,true]];let __ok=0;" +
+      "if(typeof implica!=='function'){__log.push('✗ Não achei a função implica.');}else{for(const [p,q,e] of __t){const r=implica(p,q);if(r===e){__ok++;}else{__log.push('✗ implica('+p+', '+q+') deu '+r+', esperado '+e);}}__log.push(__ok+' de 4 testes passaram'+(__ok===4?' ✓':''));}";
+    const fonte = "self.onmessage=(e)=>{const __log=[];const console={log:(...x)=>__log.push(x.map(String).join(' '))};try{(new Function('console','__log',e.data+'\\n;'+" + JSON.stringify(testes) + "))(console,__log);}catch(err){__log.push('Erro: '+err.message);}postMessage(__log.join('\\n'));};";
+    let url, w;
+    try { url = URL.createObjectURL(new Blob([fonte], { type: "text/javascript" })); w = new Worker(url); }
+    catch (e) { saida.textContent = "Este navegador não deixou criar o Worker. Na Central, a CSP libera worker-src blob:."; return; }
+    const limite = setTimeout(() => { w.terminate(); URL.revokeObjectURL(url); saida.textContent = "Parei depois de 2 s: o código entrou em laço infinito?"; }, 2000);
+    w.onmessage = (e) => { clearTimeout(limite); w.terminate(); URL.revokeObjectURL(url); saida.textContent = e.data || "(sem saída)"; };
+    w.postMessage(codigo);
   }
 
   telas.delegar = () => `<h1>Delegar</h1><p class="sub">Escreva do seu jeito. A Central tenta a regra fixa (0 tokens), depois a IA local (R$ 0) e nunca chama IA paga sozinha.</p>
@@ -346,19 +451,21 @@
     if (rota === "decidir") { abrirGaveta(true); rota = "inicio"; history.replaceState(null, "", "#inicio"); }
     const [base, arg] = rota.split("/");
     if (base !== "aula") passoAtual = 0;
+    if (proximoPasso !== null) { passoAtual = proximoPasso; proximoPasso = null; }
     const tela = telas[base] || telas.inicio;
     $("#conteudo").innerHTML = tela(arg);
     montarMenu(rota); pintarIcones();
     const h = new Date().getHours() * 60 + new Date().getMinutes();
     $("#silencio").classList.toggle("ligado", h >= 22 * 60 + 30 || h < 6 * 60 + 30 || new Date().getDay() === 0);
-    document.title = (MENU.find((m) => m.id === base)?.nome || (base === "aula" ? "Aula" : base === "trilha" ? "Trilha" : "Minha AMtech")) + " · Minha AMtech";
+    document.title = (MENU.find((m) => m.id === base)?.nome || ({ aula: "Aula", trilha: "Trilha", lab: "Laboratório" }[base] || "Minha AMtech")) + " · Minha AMtech";
   }
-  let rotaAnterior = "";
+  let rotaAnterior = ""; let proximoPasso = null;
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-ir-passo]"); if (a) proximoPasso = Number(a.dataset.irPasso); }, true);
   window.addEventListener("hashchange", () => { render(); const r = location.hash.split("/")[0]; if (r !== rotaAnterior) { $("#conteudo").focus({ preventScroll: true }); window.scrollTo(0, 0); } rotaAnterior = r; });
 
   // Delegação de eventos: nada de onclick no HTML (CSP)
   document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir]");
+    const el = e.target.closest("[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
     if (!el) return;
     if (el.dataset.aba) { abaEstudo = el.dataset.aba; render(); $(`[data-aba="${abaEstudo}"]`).focus(); }
     else if (el.dataset.passo !== undefined) { passoAtual = Math.max(0, Math.min(PASSOS.length - 1, Number(el.dataset.passo))); render(); }
@@ -373,7 +480,38 @@
     else if (el.dataset.toast) toast(esc(el.dataset.toast).replace(/just [a-z-]+[^.(]*/g, (m) => `<code>${m.trim()}</code>`));
     else if (el.dataset.chip) { $("#pedido").value = el.dataset.chip; $("#form-pedido").requestSubmit(); }
     else if (el.dataset.ir) ir(el.dataset.ir);
+    else if (el.hasAttribute("data-marcar")) marcarMomento();
+    else if (el.hasAttribute("data-rodar")) rodarJs();
+    else if (el.dataset.labSubir) subirLab(el.dataset.labSubir);
+    else if (el.dataset.ancora) { e.preventDefault(); const alvo = document.getElementById(el.dataset.ancora); if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    else if (el.dataset.filtro) { filtroConteudo = el.dataset.filtro; render(); $(`[data-filtro="${filtroConteudo}"]`).focus(); }
   });
+  document.addEventListener("change", (e) => {
+    const v = $("#video");
+    if (e.target.dataset.video !== undefined && e.target.files[0]) {
+      if (v.src) URL.revokeObjectURL(v.src);
+      v.src = URL.createObjectURL(e.target.files[0]); v.hidden = false; $("#video-vazio").hidden = true;
+      toast("Tocando só neste navegador. Na Central, o vídeo vem da sua pasta de vídeos no notebook.");
+    } else if (e.target.dataset.legenda !== undefined && e.target.files[0]) {
+      if (!v.src) { toast("Escolha o vídeo antes da legenda."); return; }
+      v.querySelectorAll("track").forEach((t) => t.remove());
+      const t = document.createElement("track"); t.kind = "subtitles"; t.srclang = "pt"; t.label = "Português"; t.default = true;
+      t.src = URL.createObjectURL(e.target.files[0]); v.appendChild(t); toast("Legenda carregada.");
+    } else if (e.target.dataset.velocidade !== undefined && v) v.playbackRate = Number(e.target.value);
+  });
+  function marcarMomento() {
+    const v = $("#video"); const nota = $("#nota");
+    if (!v || !v.src) { toast("Escolha um vídeo primeiro."); return; }
+    const t = Math.floor(v.currentTime); const marca = `[${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}] `;
+    nota.value = (nota.value ? nota.value + "\n" : "") + marca; nota.dispatchEvent(new Event("input", { bubbles: true })); nota.focus();
+  }
+  function subirLab(id) {
+    const l = D.laboratorios.find((x) => x.id === id);
+    if (l.nivel === "pede-ok") {
+      if (!decisoes.some((d) => d.id === "lab-" + id)) decisoes.unshift({ id: "lab-" + id, titulo: "Subir o laboratório " + l.titulo, detalhe: l.subir + " · " + l.onde, nivel: "pede-ok", validade: 30 });
+      montarMenu(location.hash.slice(1) || "inicio"); toast("Foi para “Para você decidir”: sobe containers no notebook, então pede o seu ok (vale 30 min).");
+    } else toast(`No real: <code>${esc(l.subir)}</code> (roda direto e vai para a auditoria).`);
+  }
   document.addEventListener("submit", (e) => {
     if (e.target.id !== "form-pedido") return; e.preventDefault();
     const v = $("#pedido").value.trim(); if (!v) return;

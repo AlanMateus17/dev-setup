@@ -9,9 +9,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   - Início com "continue de onde parou", "Para você decidir", a semana contra a meta de 20 h e as rendas da onda 0;
   - Estudar com Minha jornada (5 níveis do Professor), 16 trilhas e 180 assuntos do mapa, que destravam pela prova do que dependem, mais Revisões, Certificações e Agenda;
   - aula no formato player (7 passos do método, notas por assunto) e **modo foco** de 25 min com o protocolo de fim de bloco;
+  - **videoaulas** (só suas, tocadas do notebook, com velocidade, legenda .vtt e marcação de momento nas notas; vídeos indicados do Akitando abrem fora), **artigos** (seu texto do mapa-de-estudo, com fontes oficiais, licenças e tempo de leitura) e **laboratórios virtuais** (código no navegador num Web Worker com limite de 2 s; Juice Shop/WebGoat, alvo isolado e terminal do WSL no notebook, subir containers pede o seu ok), juntos na aba Conteúdos;
   - Delegar (regra 0 tokens → IA local R$ 0 → decisão sua), Ensinar (sem nome de aluno), Rendas, Sistemas, Modo técnico e procura com Ctrl K;
   - tokens Aura, ícones Lucide, JavaScript só de arquivo (CSP), 390 px sem rolagem lateral; testado no Chrome no celular e no notebook.
-- `tools/central/prototipo.py` gera `dados.js` a partir de `data/*.json`; o `--check` entra no `just check` e no CI.
+- `data/laboratorios.json`: registro dos laboratórios virtuais (fonte única; o teste confere arquivos e assuntos).
+- `tools/central/prototipo.py` gera `dados.js` a partir de `data/*.json` (inclui fontes oficiais, leituras do Akita e laboratórios); o `--check` entra no `just check` e no CI.
 
 ### Mudado
 - ADR 0024 aceita para a Minha AMtech (o Instituto AMS continua proposta até a fase I0).

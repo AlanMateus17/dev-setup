@@ -1,0 +1,53 @@
+{
+  "_comment": "Laboratórios virtuais da Minha AMtech (ADR 0026). Escrito à mão. 'navegador' roda no próprio navegador, num Web Worker, sem acesso ao notebook; 'notebook' sobe containers que já existem no repositório, pela allowlist da Central. Todo 'arquivo' precisa existir (teste em tools/central/test_prototipo.py).",
+  "laboratorios": [
+    {
+      "id": "js-navegador",
+      "titulo": "JavaScript no navegador",
+      "tipo": "navegador",
+      "assuntos": ["0.2", "0.6", "2.1", "3.6"],
+      "onde": "No próprio navegador, num Web Worker com tempo limite de 2 s: não lê arquivo, não acessa a rede da casa nem o notebook.",
+      "nivel": "automatico",
+      "arquivo": null,
+      "subir": null,
+      "conferir": "Testes automáticos rodam a cada envio.",
+      "limpar": null
+    },
+    {
+      "id": "terminal-wsl",
+      "titulo": "Terminal Linux no WSL",
+      "tipo": "notebook",
+      "assuntos": ["1.3", "1.5", "1.9"],
+      "onde": "No Ubuntu do WSL, dentro de uma pasta de treino em ~/dev/treino, que pode ser apagada sem perder nada.",
+      "nivel": "automatico",
+      "arquivo": null,
+      "subir": "mkdir -p ~/dev/treino && cd ~/dev/treino",
+      "conferir": "A Central compara a sua resposta com a do gabarito (o comando é seu; a Central não roda o que você digitou).",
+      "limpar": "rm -rf ~/dev/treino"
+    },
+    {
+      "id": "lab-seguranca",
+      "titulo": "Juice Shop e WebGoat (OWASP)",
+      "tipo": "notebook",
+      "assuntos": ["4.11", "6.6", "H3.16"],
+      "onde": "Containers com portas presas em 127.0.0.1 (3100 e 8180), 512 MB e 1 GB de memória, sem reinício automático.",
+      "nivel": "pede-ok",
+      "arquivo": "infra/lab-seguranca/compose.yaml",
+      "subir": "docker compose -f infra/lab-seguranca/compose.yaml up -d",
+      "conferir": "Placar do próprio Juice Shop (127.0.0.1:3100/#/score-board).",
+      "limpar": "docker compose -f infra/lab-seguranca/compose.yaml down"
+    },
+    {
+      "id": "lab-alvo",
+      "titulo": "Alvo isolado com atacante",
+      "tipo": "notebook",
+      "assuntos": ["1.8", "H3.10", "H3.16"],
+      "onde": "Rede interna do Docker sem internet: o atacante só alcança o alvo; nada fica na rede de casa.",
+      "nivel": "pede-ok",
+      "arquivo": "infra/lab-alvo/compose.yaml",
+      "subir": "bash scripts/wsl/lab-alvo.sh subir",
+      "conferir": "bash scripts/wsl/lab-alvo.sh verificar",
+      "limpar": "bash scripts/wsl/lab-alvo.sh limpar"
+    }
+  ]
+}

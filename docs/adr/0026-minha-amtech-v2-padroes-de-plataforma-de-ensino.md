@@ -33,7 +33,8 @@ estuda, ensina, vende e constrói sozinho, com TDAH (uma porta só, uma ação p
 3. **Padrões recusados, de propósito:**
    - **Ranking e pontos (XP):** são para comparar pessoas; aqui só existe você, e pontos puxam para a quantidade, não para "passou na prova".
    - **Catálogo e vitrine de cursos:** o mapa já decide a ordem; um catálogo é mais uma escolha para fazer (TDAH).
-   - **Vídeo dentro da tela:** curso pago e transcrição nunca entram no setup (regra "Nunca"); a tela diz qual curso assistir e cobra depois.
+   - **Vídeo de curso pago dentro da tela:** curso pago e transcrição nunca entram no setup (regra "Nunca"); a tela diz qual curso assistir e cobra depois.
+     Vídeo **seu** entra pela decisão 7.
    - **Fórum:** as dúvidas vão para o Delegar (IA local, R$ 0) ou para as notas.
 4. **Três peças novas na casca** (o motor da v1 não muda):
    - **Modo foco:** tela cheia, 25 min, e o protocolo de fim de bloco com os 5 itens antes de fechar (vira `just professor fechar ID MIN`);
@@ -44,6 +45,22 @@ estuda, ensina, vende e constrói sozinho, com TDAH (uma porta só, uma ação p
    O protótipo v1 (254 KB copiados à mão em 21/11, desatualizado segundo a avaliação de 25/11) sai do repositório; continua no histórico do Git (commit `b5fe68a`, versão 2.62.0).
 6. **O protótipo já segue as regras da Central:** JavaScript só de arquivo (CSP sem script inline), nenhum `onclick` no HTML, só ícones
    Lucide, cores só dos tokens Aura, alvo de toque de 44 px, foco visível, 390 px sem rolagem lateral e sem dado de aluno.
+
+7. **Videoaulas, laboratórios virtuais e artigos** (pedido do Alan em 30/11, no mesmo PR). A aula passa a ter 8 passos: diagnóstico →
+   **videoaula** → **artigo** → **laboratório** → N1–N4 → ficha → prova → colher. A aba **Conteúdos** junta os três tipos, com filtro.
+   - **Videoaula:** só vídeo **seu**, gravado por você, guardado no notebook e no backup, nunca no Git nem em IA, tocado pelo `<video>` da Central
+     com velocidade, legenda `.vtt` e "marcar este momento" nas notas. Vídeo de outra pessoa (os episódios do Akitando indicados no currículo)
+     **abre no site dela**: nada de iframe de terceiros. Curso pago continua fora (decisão 3).
+   - **Artigo:** o **seu** texto de `mapa-de-estudo/assuntos/ID.md`, convertido de Markdown pela Central, nas seções da ficha dupla
+     (ideia, código, por que importa, ligação com o próximo), com as fontes oficiais e as licenças de `data/fontes.json` e as leituras do
+     Akita com tempo de leitura. O protótipo não traz texto gerado por IA: onde falta o seu texto, aparece "por escrever".
+   - **Laboratório:** fonte única em **`data/laboratorios.json`** (formato novo, por isso esta ADR). Dois tipos:
+     - `navegador`: o código roda num **Web Worker** com tempo limite de 2 s; não lê arquivo nem alcança o notebook (a CSP da Central precisa de `worker-src blob:`);
+     - `notebook`: só os containers e scripts que **já existem** no repositório (`infra/lab-seguranca`, `infra/lab-alvo`, `scripts/wsl/lab-alvo.sh`),
+       com portas em `127.0.0.1` ou rede interna, limite de memória e o nível da allowlist (`pede-ok` para subir containers). A Central nunca roda o que você digitou no terminal.
+
+     O teste confere que todo arquivo citado existe e que todo assunto está no mapa.
+   - Na Central de verdade, cada laboratório de notebook vira receita na allowlist (`data/central.json`) antes de ter botão: é a fase A3.
 
 ## Consequências
 

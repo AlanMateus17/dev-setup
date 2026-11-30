@@ -37,6 +37,9 @@ def montar(raiz: Path = RAIZ) -> dict:
         certs = _ler("data/certificacoes.json")["trilhas"]
         portfolio = _ler("data/portfolio.json")
         central = _ler("data/central.json")
+        fontes = _ler("data/fontes.json")["documentacoes"]
+        akita = {p["slug"]: p for p in _ler("data/akita/indice.json")}
+        labs = _ler("data/laboratorios.json")["laboratorios"]
     finally:
         RAIZ = antiga
 
@@ -48,8 +51,16 @@ def montar(raiz: Path = RAIZ) -> dict:
 
     modulos = [{"id": m["id"], "trilha": m["trilha"], "etapa": m.get("etapa", ""), "titulo": m["titulo"],
                 "objetivos": m.get("objetivos", [])[:3], "pratica": m.get("pratica", ""),
-                "fontes": m.get("fontes", [])[:3], "min": m.get("estimado_min", 0)}
+                "fontes": m.get("fontes", [])[:3], "min": m.get("estimado_min", 0),
+                "leituras": [{"titulo": akita[s]["titulo"], "url": akita[s]["url"], "video": akita[s]["video"],
+                              "min": max(1, round(akita[s].get("palavras", 0) / 200))}
+                             for s in m.get("akita_posts", []) if s in akita]}
                for m in curriculo["modulos"]]
+
+    docs: dict[str, list] = {}
+    for f in fontes:
+        for a in f.get("assuntos", []):
+            docs.setdefault(a, []).append({"titulo": f["titulo"], "licenca": f.get("licenca", ""), "url": f["repo"]})
 
     ofertas = [{"id": o["id"], "nome": o["nome"], "frente": o.get("frente", ""), "onda": o["onda"],
                 "estagio": o.get("estagio", ""), "proximo": o.get("proximo_passo", "")}
@@ -69,6 +80,9 @@ def montar(raiz: Path = RAIZ) -> dict:
                           for t in certs],
         "ofertas": ofertas,
         "frentes": portfolio["frentes"],
+        "docs": dict(sorted(docs.items())),
+        "laboratorios": [{k: lab[k] for k in ("id", "titulo", "tipo", "assuntos", "onde", "nivel", "subir", "conferir", "limpar")}
+                         for lab in labs],
         "receitas": {"total": len(central["receitas"]), "por_nivel": dict(sorted(niveis.items()))},
     }
 

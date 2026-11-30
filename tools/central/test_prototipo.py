@@ -28,6 +28,22 @@ class TestPrototipo(unittest.TestCase):
         for proibido in ("aluno", "senha", "token", "@"):
             self.assertNotIn(f'"{proibido}"', t)
 
+    def test_laboratorios_apontam_para_arquivos_que_existem(self):
+        labs = json.loads((prototipo.RAIZ / "data/laboratorios.json").read_text(encoding="utf-8"))["laboratorios"]
+        mapa = json.loads((prototipo.RAIZ / "data/professor/mapa-assuntos.json").read_text(encoding="utf-8"))["assuntos"]
+        for lab in labs:
+            self.assertIn(lab["tipo"], ("navegador", "notebook"), lab["id"])
+            self.assertIn(lab["nivel"], ("automatico", "avisa", "pede-ok"), lab["id"])
+            if lab["arquivo"]:
+                self.assertTrue((prototipo.RAIZ / lab["arquivo"]).exists(), lab["arquivo"])
+            for a in lab["assuntos"]:
+                self.assertIn(a, mapa, f"{lab['id']}: assunto {a} não existe no mapa")
+
+    def test_leituras_do_akita_tem_link_e_tempo(self):
+        leituras = [x for m in self.d["modulos"] for x in m["leituras"]]
+        self.assertTrue(leituras)
+        self.assertTrue(all(x["url"].startswith("https://") and x["min"] >= 1 for x in leituras))
+
     def test_check_passa_com_arquivo_em_dia(self):
         self.assertEqual(prototipo.SAIDA.read_text(encoding="utf-8"), prototipo.texto(self.d))
 
