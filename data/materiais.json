@@ -181,6 +181,24 @@
         "somente_leitura": true,
         "escopo": "drive.readonly",
         "fase": "M2"
+      },
+      {
+        "id": "gmail",
+        "nome": "E-mails pessoais (Gmail)",
+        "tipo": "email",
+        "caminho": "~/AMtech/email",
+        "somente_leitura": true,
+        "ferramenta": "mbsync + notmuch",
+        "fase": "M3"
+      },
+      {
+        "id": "github",
+        "nome": "Seus repositórios, issues e gists no GitHub",
+        "tipo": "github",
+        "caminho": "data/repos.json",
+        "somente_leitura": true,
+        "ferramenta": "gh (token só leitura)",
+        "fase": "M4"
       }
     ]
   }

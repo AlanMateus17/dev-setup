@@ -50,7 +50,8 @@ Ordem, em PRs pequenos, cada um com uma versão e merge do Alan: PR 4 (perfis no
 PR 6 (`just instalar`) → instalar e testar perfil por perfil (sempre, trabalho, laboratório) → ADR da arquitetura da Central e plano das
 telas (feito: ADRs 0026, 0027 e 0028). Depois: A0 (tokens da marca AMTECH e SVGs da logo, ADR 0028) → M1 (varredura das pastas + `just guardar` de estudo e editora, ADR 0029) →
 G1 (garimpo: buscar e julgar) → A1 (casca com menu opcional, em Jinja2) → M2 (Drive pelo rclone, só leitura) → G2 (garimpo: testar e propor) →
-caixa postal na Oracle (quando a conta existir). As regras de segurança, de Git e de versão abaixo continuam valendo.
+M3 (e-mails pessoais, mbsync + notmuch) → M4 (GitHub: repositórios, issues e gists) → caixa postal na Oracle (quando a conta existir).
+Lacunas P0 da avaliação de 30/11 (`docs/avaliacao/2026-11-30-central-mercado.md`) esperam a decisão do Alan. As regras de segurança, de Git e de versão abaixo continuam valendo.
 
 ## Git: só o Claude mexe, o merge é do Alan
 
