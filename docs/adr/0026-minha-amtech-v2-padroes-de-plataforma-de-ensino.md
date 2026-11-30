@@ -19,6 +19,7 @@ estuda, ensina, vende e constrói sozinho, com TDAH (uma porta só, uma ação p
 ## Decisões
 
 1. **A ADR 0024 vale para a Minha AMtech** (6 destinos, caixa "Para você decidir", Modo técnico, paleta Aura fixa, sem build).
+   *Atualizado pela [ADR 0028](0028-marca-amtech-e-mapa-de-requisitos-da-central.md): marca AMTECH no lugar da paleta Aura e 7 destinos (Criar, Negócios e Setup).*
    A parte do Instituto AMS continua proposta até a fase I0.
 2. **Padrões adotados, um por referência, sempre ligados a algo que o setup já tem:**
 

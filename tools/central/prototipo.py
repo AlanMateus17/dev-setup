@@ -16,6 +16,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 SAIDA = RAIZ / "docs" / "central" / "prototipo" / "dados.js"
+REQUISITOS = RAIZ / "docs" / "central" / "requisitos.md"
 CABECALHO = "// Gerado por tools/central/prototipo.py a partir de data/*.json. Não edite à mão.\n"
 
 
@@ -41,6 +42,10 @@ def montar(raiz: Path = RAIZ) -> dict:
         akita = {p["slug"]: p for p in _ler("data/akita/indice.json")}
         labs = _ler("data/laboratorios.json")["laboratorios"]
         materiais = _ler("data/materiais.json")
+        eco = _ler("data/ecossistema.json")
+        telas = _ler("data/central-telas.json")
+        livros = _ler("data/livros.json")
+        custos = _ler("data/custos.json")
     finally:
         RAIZ = antiga
 
@@ -64,7 +69,7 @@ def montar(raiz: Path = RAIZ) -> dict:
             docs.setdefault(a, []).append({"titulo": f["titulo"], "licenca": f.get("licenca", ""), "url": f["repo"]})
 
     ofertas = [{"id": o["id"], "nome": o["nome"], "frente": o.get("frente", ""), "onda": o["onda"],
-                "estagio": o.get("estagio", ""), "proximo": o.get("proximo_passo", "")}
+                "estagio": o.get("estagio", ""), "proximo": o.get("proximo_passo", ""), "metrica": o.get("metrica", "")}
                for o in portfolio["ofertas"] if o.get("onda") in (0, 1)]
     ofertas.sort(key=lambda o: (o["onda"], o["id"]))
 
@@ -87,7 +92,21 @@ def montar(raiz: Path = RAIZ) -> dict:
         "materiais": {"entrada_celular": materiais["entrada_celular"],
                       "destinos": [{k: d[k] for k in ("id", "nome", "pasta", "exemplos", "ia_nuvem", "regra", "sinais", "ordem")}
                                    for d in materiais["destinos"]]},
-        "receitas": {"total": len(central["receitas"]), "por_nivel": dict(sorted(niveis.items()))},
+        "receitas": {"total": len(central["receitas"]), "por_nivel": dict(sorted(niveis.items())),
+                     "lista": {n: {"area": r["area"], "nivel": r["nivel"], "descricao": r.get("descricao", ""),
+                                   "celular": bool(r.get("celular"))} for n, r in sorted(central["receitas"].items())
+                               if r["nivel"] != "proibido"}},
+        "camadas": [{"id": c["id"], "titulo": c["titulo"], "ponte": c.get("ponte", "")} for c in eco["camadas"]],
+        "blocos": [{"id": b["id"], "camada": b["camada"], "rotulo": b["rotulo"].replace("|", " "), "descricao": b.get("descricao", ""),
+                    "futuro": bool(b.get("futuro")), "conta": bool(b.get("conta"))} for b in eco["blocos"]],
+        "fluxos": [{"id": f["id"], "titulo": f["titulo"], "passos": [{"bloco": p["bloco"], "descricao": p["descricao"]} for p in f["passos"]]}
+                   for f in eco["fluxos"]],
+        "telas": telas["destinos"],
+        "papeis": telas["papeis"],
+        "livros": [{"id": l["id"], "titulo": l["titulo"], "subtitulo": l.get("subtitulo", "")} for l in livros["livros"]],
+        "livros_estado": livros["estado"],
+        "custos": [{"item": i["item"], "hoje": i.get("hoje", ""), "decisao": i.get("decisao", ""), "motivo": i.get("motivo", "")}
+                   for i in custos["itens"]],
     }
 
 
@@ -96,18 +115,49 @@ def texto(dados: dict) -> str:
                                                     separators=(",", ":")) + ";\n"
 
 
+def requisitos(d: dict) -> str:
+    """Matriz de requisitos da Central: tela × camadas × receitas × fluxos, e o que cada papel exige."""
+    cam = {c["id"]: c["titulo"] for c in d["camadas"]}
+    flx = {f["id"]: f["titulo"] for f in d["fluxos"]}
+    nblocos = {}
+    for b in d["blocos"]:
+        nblocos[b["camada"]] = nblocos.get(b["camada"], 0) + 1
+    rec = d["receitas"]["lista"]
+    linhas = ["<!-- Arquivo GERADO por tools/central/prototipo.py a partir de data/central-telas.json, data/ecossistema.json e data/central.json. Edite os dados, não este arquivo. -->",
+              "", "# Requisitos da Minha AMtech", "",
+              "[← Central](README.md) · Decisão: [ADR 0028](../adr/0028-marca-amtech-e-mapa-de-requisitos-da-central.md) · Protótipo: [prototipo/index.html](prototipo/index.html)", "",
+              f"Cada uma das {len(d['camadas'])} camadas, {len(rec)} receitas permitidas e {len(d['fluxos'])} fluxos do setup tem uma tela. O teste falha se algo ficar de fora.", "",
+              "## Telas", "", "| Tela | Trabalho que resolve | Camadas (blocos) | Receitas | Jornadas |", "|---|---|---|---|---|"]
+    for t in d["telas"]:
+        camadas = "<br>".join(f"{cam[c]} ({nblocos.get(c, 0)})" for c in t["camadas"]) or "resumo de todas"
+        receitas = ", ".join(f"`{r}`" for r in t["receitas"]) or "—"
+        fluxos = "<br>".join(flx[f] for f in t["fluxos"]) or "—"
+        linhas.append(f"| **{t['nome']}** | {t['trabalho']} | {camadas} | {receitas} | {fluxos} |")
+    linhas += ["", "## O que cada papel exige da Central", "", "| Papel | Requisito | No protótipo | O que falta |", "|---|---|---|---|"]
+    for p in d["papeis"]:
+        linhas.append(f"| {p['papel']} | {p['requisito']} | {p['prototipo']} | {p['falta']} |")
+    linhas += ["", "## Receitas por nível", "", "| Nível | Receitas |", "|---|---|"]
+    for nivel in ("automatico", "avisa", "pede-ok", "so-terminal"):
+        nomes = [n for n, r in rec.items() if r["nivel"] == nivel]
+        linhas.append(f"| {nivel} | {', '.join(f'`{n}`' for n in nomes)} |")
+    linhas.append(f"| proibido | {d['receitas']['por_nivel'].get('proibido', 0)} receitas, que não aparecem na Central nem nos dados do protótipo |")
+    return "\n".join(linhas) + "\n"
+
+
 def main(argv: list[str]) -> int:
-    novo = texto(montar())
+    d = montar()
+    saidas = {SAIDA: texto(d), REQUISITOS: requisitos(d)}
     if "--check" in argv:
-        atual = SAIDA.read_text(encoding="utf-8") if SAIDA.exists() else ""
-        if atual != novo:
-            print("docs/central/prototipo/dados.js desatualizado: rode python3 tools/central/prototipo.py")
+        velhos = [p for p, novo in saidas.items() if (p.read_text(encoding="utf-8") if p.exists() else "") != novo]
+        if velhos:
+            print("desatualizado: " + ", ".join(str(p.relative_to(RAIZ)) for p in velhos) + "; rode python3 tools/central/prototipo.py")
             return 1
-        print("protótipo da Minha AMtech: dados em dia")
+        print("protótipo e requisitos da Minha AMtech: em dia")
         return 0
-    SAIDA.parent.mkdir(parents=True, exist_ok=True)
-    SAIDA.write_text(novo, encoding="utf-8")
-    print(f"gravado {SAIDA.relative_to(RAIZ)} ({len(novo) // 1024} KB)")
+    for p, novo in saidas.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(novo, encoding="utf-8")
+        print(f"gravado {p.relative_to(RAIZ)} ({len(novo) // 1024} KB)")
     return 0
 
 

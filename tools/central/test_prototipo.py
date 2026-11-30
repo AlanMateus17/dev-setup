@@ -58,8 +58,28 @@ class TestPrototipo(unittest.TestCase):
         self.assertIn("~/AMtech/estudo", fontes)  # o destino estudo é a pasta que as fontes já usam
         self.assertIn("~/AMtech/estudo", ids and [d["pasta"] for d in m["destinos"]])
 
+    def test_toda_camada_receita_e_fluxo_tem_tela(self):
+        eco = json.loads((prototipo.RAIZ / "data/ecossistema.json").read_text(encoding="utf-8"))
+        central = json.loads((prototipo.RAIZ / "data/central.json").read_text(encoding="utf-8"))
+        telas = self.d["telas"]
+        camadas = [c for t in telas for c in t["camadas"]]
+        receitas = [r for t in telas for r in t["receitas"]]
+        fluxos = [f for t in telas for f in t["fluxos"]]
+        self.assertEqual(sorted(camadas), sorted(c["id"] for c in eco["camadas"]), "camada sem tela ou repetida")
+        self.assertEqual(len(fluxos), len(set(fluxos)))
+        self.assertEqual(set(fluxos), {f["id"] for f in eco["fluxos"]}, "fluxo sem tela")
+        permitidas = {n for n, r in central["receitas"].items() if r["nivel"] != "proibido"}
+        self.assertEqual(set(receitas), permitidas, "receita sem tela, proibida numa tela ou inventada")
+        self.assertEqual(sum(1 for t in telas if t["barra"]), 5, "a barra do celular tem 5 destinos")
+
+    def test_quinze_papeis_com_estado_honesto(self):
+        papeis = self.d["papeis"]
+        self.assertEqual(len(papeis), 15)
+        self.assertTrue(all(p["prototipo"] in ("atendido", "parcial", "falta") and p["falta"] for p in papeis))
+
     def test_check_passa_com_arquivo_em_dia(self):
         self.assertEqual(prototipo.SAIDA.read_text(encoding="utf-8"), prototipo.texto(self.d))
+        self.assertEqual(prototipo.REQUISITOS.read_text(encoding="utf-8"), prototipo.requisitos(self.d))
 
 
 if __name__ == "__main__":

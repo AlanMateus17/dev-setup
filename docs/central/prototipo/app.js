@@ -43,6 +43,12 @@
     fora: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   };
   const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+  // Logo AMTECH (conversa de 23/11/2026, rev. 04): símbolo neurônio + placas e ícone mínimo. Nunca esticar, girar, trocar cor ou usar gradiente.
+  const LOGO = {
+    simbolo: { vb: "0 0 120 124", svg: '<g stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"><line x1="60" y1="36" x2="60" y2="10"/><line x1="60" y1="36" x2="35" y2="15"/><line x1="60" y1="36" x2="85" y2="15"/><line x1="60" y1="100" x2="38" y2="113"/><line x1="60" y1="100" x2="82" y2="113"/><line x1="60" y1="100" x2="60" y2="114"/></g><g fill="currentColor"><circle cx="60" cy="9" r="7"/><circle cx="33" cy="14" r="7"/><circle cx="87" cy="14" r="7"/><circle cx="60" cy="36" r="13"/><rect x="56" y="44" width="8" height="52"/><rect x="16" y="54" width="88" height="8" rx="4"/><rect x="28" y="68" width="64" height="8" rx="4"/><rect x="40" y="82" width="40" height="8" rx="4"/><path d="M55 90 L65 90 L63 101 L57 101 Z"/><circle cx="37" cy="114" r="7"/><circle cx="83" cy="114" r="7"/><circle cx="60" cy="116" r="7"/></g><circle cx="60" cy="36" r="4.5" style="fill:var(--hole,#FFFFFF)"/>' },
+    icone: { vb: "0 0 64 64", svg: '<rect width="64" height="64" rx="14" fill="currentColor"/><g style="fill:var(--hole,#FFFFFF)"><rect x="10" y="12" width="44" height="7" rx="3.5"/><rect x="16" y="23" width="32" height="7" rx="3.5"/><rect x="22" y="34" width="20" height="7" rx="3.5"/><rect x="29" y="40" width="6" height="7"/><circle cx="19" cy="53" r="4.5"/><circle cx="45" cy="53" r="4.5"/></g><g style="stroke:var(--hole,#FFFFFF)" stroke-width="5" stroke-linecap="round"><line x1="32" y1="46" x2="20" y2="53"/><line x1="32" y1="46" x2="44" y2="53"/></g>' },
+  };
+  document.querySelectorAll("svg[data-logo]").forEach((s) => { const l = LOGO[s.dataset.logo]; s.setAttribute("viewBox", l.vb); s.innerHTML = l.svg; if (!s.hasAttribute("aria-label")) s.setAttribute("aria-hidden", "true"); });
   const pintarIcones = (r = document) => r.querySelectorAll("svg[data-i]").forEach((s) => { s.innerHTML = ICONES[s.dataset.i] || ""; s.setAttribute("aria-hidden", "true"); s.setAttribute("viewBox", "0 0 24 24"); s.removeAttribute("data-i"); });
 
   // ---------- Estado de EXEMPLO (no real vem do nucleo.db pela Central) ----------
@@ -74,21 +80,15 @@
   const MOTIVO_TRANCADO = (a) => "Abre quando você passar na prova de " + a.depende.filter((d) => (nivel[d] || 0) < 3).join(", ");
 
   // ---------- Navegação ----------
-  const MENU = [
-    { id: "inicio", nome: "Início", ic: "home" },
-    { id: "delegar", nome: "Delegar", ic: "send" },
-    { id: "estudar", nome: "Estudar", ic: "book" },
-    { id: "ensinar", nome: "Ensinar", ic: "cap" },
-    { id: "rendas", nome: "Rendas", ic: "trend" },
-    { id: "sistemas", nome: "Sistemas", ic: "code" },
-  ];
+  const MENU = D.telas.map((t) => ({ id: t.id, nome: t.nome, ic: t.icone, barra: t.barra }));
+  const ANTIGAS = { ensinar: "criar", rendas: "negocios", tecnico: "setup" };
   function montarMenu(rota) {
     const base = rota.split("/")[0];
     const grupo = ["trilha", "aula", "lab"].includes(base) ? "estudar" : base;
-    $("#nav-principal").innerHTML = MENU.map((m) => `<a class="nav" href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("")
-      + `<a class="nav" href="#decidir" data-decidir>${ic("bell")}Para você decidir<span class="cont">${decisoes.length}</span></a>`;
-    $("#nav-rodape").innerHTML = `<a class="nav" href="#tecnico" ${grupo === "tecnico" ? 'aria-current="page"' : ""}>${ic("wrench")}Modo técnico</a>`;
-    $("#barra").innerHTML = MENU.slice(0, 5).map((m) => `<a href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("");
+    $("#nav-principal").innerHTML = MENU.map((m) => `<a class="nav" href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("");
+    $("#nav-rodape").innerHTML = `<a class="nav" href="#decidir" data-decidir>${ic("bell")}Para você decidir<span class="cont">${decisoes.length}</span></a>`
+      + `<a class="nav" href="#guardar" ${grupo === "guardar" ? 'aria-current="page"' : ""}>${ic("caixa")}Guardar material</a>`;
+    $("#barra").innerHTML = MENU.filter((m) => m.barra).map((m) => `<a href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("");
     $("#ponto-decidir").style.display = decisoes.length ? "block" : "none";
   }
 
@@ -129,18 +129,16 @@
         <section class="cartao" aria-labelledby="t-hoje"><div class="topo-c"><h2 id="t-hoje" style="margin:0">Hoje</h2><span class="exemplo">sua rotina</span></div>
           <ul class="lista"><li>${ic("book", "i16")}<div class="cresce">6h30 · bloco de estudo</div></li><li>${ic("cap", "i16")}<div class="cresce">Escola · aulas do EMTI</div></li><li>${ic("moon", "i16")}<div class="cresce">22h30 · backup e silêncio</div></li></ul></section>
       </div>
-      <section class="cartao" aria-labelledby="t-rendas"><div class="topo-c"><h2 id="t-rendas" style="margin:0">Rendas da onda 0</h2><a href="#rendas" class="btn pq f">Ver todas ${ic("chev", "i16")}</a></div>
+      <section class="cartao" aria-labelledby="t-rendas"><div class="topo-c"><h2 id="t-rendas" style="margin:0">Rendas da onda 0</h2><a href="#negocios" class="btn pq f">Ver todas ${ic("chev", "i16")}</a></div>
         <div class="grade g4">${onda0.map((o) => `<div><span class="etiqueta ${o.estagio === "lancado" ? "ok" : "ne"}">${esc(estagio(o.estagio))}</span><h3 style="margin-top:8px">${esc(o.nome)}</h3><small style="color:var(--texto-2)">${esc(o.proximo).slice(0, 90)}</small></div>`).join("")}</div></section>
     </div>`;
   };
 
   // Estudar: o coração inspirado nas plataformas de ensino
-  let abaEstudo = "jornada"; let filtroConteudo = "todos";
+  let filtroConteudo = "todos";
   telas.estudar = () => {
-    const abas = [["jornada", "Minha jornada"], ["trilhas", "Trilhas"], ["conteudos", "Conteúdos"], ["revisoes", "Revisões"], ["certificacoes", "Certificações"], ["agenda", "Agenda"]];
-    return `<h1>Estudar</h1><p class="sub">${D.trilhas.length} trilhas e ${Object.keys(assuntos).length} assuntos do seu mapa de estudo. Uma porta só: o próximo bloco.</p>
-      <div class="abas" role="tablist">${abas.map(([id, n]) => `<button class="aba" role="tab" type="button" data-aba="${id}" aria-selected="${id === abaEstudo}">${n}</button>`).join("")}</div>
-      <div role="tabpanel">${({ jornada, trilhas, conteudos, revisoes, certificacoes, agenda })[abaEstudo]()}</div>`;
+    return `<h1>Estudar</h1><p class="sub">${D.trilhas.length} trilhas e ${Object.keys(assuntos).length} assuntos do seu mapa de estudo. Uma porta só: o próximo bloco.</p>`
+      + comAbas("estudar", [["jornada", "Minha jornada", jornada], ["trilhas", "Trilhas", trilhas], ["conteudos", "Conteúdos", conteudos], ["revisoes", "Revisões", revisoes], ["certificacoes", "Certificações", certificacoes], ["agenda", "Agenda", agenda]]);
 
     function jornada() {
       const a = assuntos[atual]; const nv = nivel[atual] || 0;
@@ -371,17 +369,17 @@
     arquivos = arquivos.concat(Array.from(lista).map((f) => Object.assign({ nome: f.name }, sugerir(f.name)))); pintarArquivos();
   }
 
-  telas.delegar = () => `<h1>Delegar</h1><p class="sub">Escreva do seu jeito. A Central tenta a regra fixa (0 tokens), depois a IA local (R$ 0) e nunca chama IA paga sozinha.</p>
+  telas.delegar = () => cabecalho("delegar", "Escreva do seu jeito. A Central tenta a regra fixa (0 tokens), depois a IA local (R$ 0) e nunca chama IA paga sozinha.") + comAbas("delegar", [["conversa", "Conversa", () => `
     <section class="cartao"><div class="conversa" id="conversa">
       <div class="msg">Oi, Alan. O que você quer que eu faça? Rodo sozinho só o que é automático; o resto pede um clique ou vai para “Para você decidir”.</div>
     </div>
     <form class="caixa-pedido" id="form-pedido"><input id="pedido" placeholder="Ex.: como está o backup?" aria-label="O que você quer fazer?" autocomplete="off"><button class="btn p" type="submit">${ic("send")}Pedir</button></form>
-    <div class="chips">${["o que estudo hoje?", "guardar um material", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"].map((c) => `<button class="chip" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div></section>`;
+    <div class="chips">${["o que estudo hoje?", "guardar um material", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"].map((c) => `<button class="chip" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div></section>`]]);
 
   function rotear(texto) {
     const t = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     if (/guardar|material|arquivo|upload|subir arquivo/.test(t)) return "#guardar";
-    const alvo = MENU.concat([{ id: "tecnico", nome: "modo tecnico" }]).find((m) => t.includes(m.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) && /abrir|ir para|ver|mostrar|tela/.test(t));
+    const alvo = MENU.concat([{ id: "setup", nome: "modo tecnico" }, { id: "negocios", nome: "rendas" }, { id: "criar", nome: "aulas" }]).find((m) => t.includes(m.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) && /abrir|ir para|ver|mostrar|tela/.test(t));
     return alvo ? "#" + alvo.id : null;
   }
   function responder(texto) {
@@ -392,40 +390,107 @@
     return `<div class="msg"><div class="degraus"><span class="etiqueta ${cls}">${degrau}</span></div>${esc(resposta)}${cls === "ac" ? `<div class="linha" style="margin-top:8px"><button class="btn pq p" type="button" data-toast="No real: o plano vai para a fila e aparece aqui com progresso ao vivo.">Executar plano</button></div>` : ""}</div>`;
   }
 
-  telas.ensinar = () => {
-    const comAula = Object.values(assuntos).filter((a) => a.escrito);
-    return `<h1>Ensinar</h1><p class="sub">Material da turma sai do que você estudou. Aqui não aparece nome de aluno, nunca.</p>
-    <div class="grade g2">
-      <section class="cartao"><h2>Pronto para virar aula</h2><ul class="lista">${comAula.map((a) => `<li><span class="estado feito">${ic("check", "i16")}</span><div class="cresce">${esc(a.id)} · ${esc(a.titulo)}<br><small>plano · slides · lista N1–N4 · gabarito · roteiro de 50 min</small></div><button class="btn pq" type="button" data-toast="Foi para “Para você decidir”: liberar ${esc(a.id)} no Instituto vira um PR em rascunho no repositório do Instituto.">Liberar</button></li>`).join("")}</ul></section>
-      <section class="cartao"><div class="topo-c"><h2 style="margin:0">Suas turmas</h2><span class="exemplo">exemplo</span></div><ul class="lista">
-        <li>${ic("cap", "i16")}<div class="cresce">Técnico em Desenvolvimento de Sistemas · 1º ano<br><small>próxima: Lógica de programação</small></div></li>
-        <li>${ic("cap", "i16")}<div class="cresce">Técnico em Informática · 2º ano<br><small>próxima: Arquitetura de computadores</small></div></li></ul>
-        <button class="btn" type="button" style="margin-top:12px" data-toast="No real: just documentos (fábrica de documentos da escola, modelo da escola).">Gerar documento da escola</button></section>
-    </div>`;
-  };
+  // ---------- Abas comuns a toda tela (ADR 0028): Comandos, Camadas e Jornadas cobrem 100% do setup ----------
+  const abaDe = {}; let filtroCamadas = "";
+  const TELA = (id) => D.telas.find((t) => t.id === id);
+  const NIVEL_ROT = { automatico: "roda direto", avisa: "roda e avisa", "pede-ok": "pede seu ok", "so-terminal": "só no terminal" };
+  const NIVEL_COR = { automatico: "ok", avisa: "ne", "pede-ok": "al", "so-terminal": "er" };
+  const blocosPorCamada = {};
+  D.blocos.forEach((b) => (blocosPorCamada[b.camada] = blocosPorCamada[b.camada] || []).push(b));
+  const blocoPorId = Object.fromEntries(D.blocos.map((b) => [b.id, b]));
+  const camadaPorId = Object.fromEntries(D.camadas.map((c) => [c.id, c]));
+  function comAbas(id, proprias) {
+    const t = TELA(id); const abas = proprias.slice();
+    if (t.receitas.length) abas.push(["comandos", `Comandos (${t.receitas.length})`, () => abaComandos(t)]);
+    if (t.camadas.length) abas.push(["camadas", `Camadas (${t.camadas.length})`, () => abaCamadas(t)]);
+    if (t.fluxos.length) abas.push(["jornadas", `Jornadas (${t.fluxos.length})`, () => abaJornadas(t)]);
+    const atualAba = abas.some((a) => a[0] === abaDe[id]) ? abaDe[id] : abas[0][0];
+    return `<div class="abas" role="tablist">${abas.map(([a, n]) => `<button class="aba" role="tab" type="button" data-aba="${id}:${a}" aria-selected="${a === atualAba}">${n}</button>`).join("")}</div>
+      <div role="tabpanel">${abas.find((a) => a[0] === atualAba)[2]()}</div>`;
+  }
+  function abaComandos(t) {
+    return `<p class="sub" style="margin-bottom:12px">Receitas da allowlist (data/central.json) desta tela. Nada fora daqui roda pela Central.</p>
+      <ul class="cartao lista" style="padding:4px 16px">${t.receitas.map((n) => { const r = D.receitas.lista[n];
+        return `<li>${ic("terminal", "i16")}<div class="cresce"><code class="cmd">just ${esc(n)}</code> <span class="etiqueta ${NIVEL_COR[r.nivel]}">${NIVEL_ROT[r.nivel]}</span>${r.celular ? ' <span class="etiqueta ne">no celular</span>' : ""}<br><small>${esc(r.descricao)}</small></div>
+          <button class="btn pq ${r.nivel === "so-terminal" ? "" : "p"}" type="button" data-receita="${esc(n)}">${r.nivel === "so-terminal" ? "Ver" : "Rodar"}</button></li>`; }).join("")}</ul>`;
+  }
+  function abaCamadas(t) {
+    const f = filtroCamadas.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const casa = (b) => !f || (b.rotulo + " " + b.descricao).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(f);
+    return `<input class="busca-campo" type="search" placeholder="Filtrar ferramentas e peças desta tela" value="${esc(filtroCamadas)}" data-filtro-camadas aria-label="Filtrar">
+      ${t.camadas.map((c) => { const bs = (blocosPorCamada[c] || []).filter(casa); if (!bs.length) return "";
+        return `<div class="camada-titulo"><h2 style="margin:0">${esc(camadaPorId[c].titulo)}</h2><small>${bs.length} de ${(blocosPorCamada[c] || []).length}</small></div>
+          <p style="margin:4px 0 0;color:var(--texto-2);font-size:13px">${esc(camadaPorId[c].ponte)}</p>
+          <div class="blocos">${bs.map((b) => `<div class="bloco" id="b-${esc(b.id)}"><h3>${esc(b.rotulo)}<span>${b.futuro ? '<span class="etiqueta ne">futuro</span>' : ""}${b.conta ? ' <span class="etiqueta ac">conta</span>' : ""}</span></h3><p>${esc(b.descricao)}</p></div>`).join("")}</div>`; }).join("") || `<p>Nada com “${esc(filtroCamadas)}” nesta tela.</p>`}`;
+  }
+  function abaJornadas(t) {
+    return `<p class="sub" style="margin-bottom:12px">Fluxos de ponta a ponta do setup (data/ecossistema.json). Abra um e peça ao Delegar o próximo passo.</p>
+      ${t.fluxos.map((fid) => { const fl = D.fluxos.find((x) => x.id === fid);
+        return `<details class="jornada"><summary>${ic("chev", "i16")}${esc(fl.titulo)}<small style="margin-left:auto;color:var(--texto-2)">${fl.passos.length} passos</small></summary>
+          <ol>${fl.passos.map((p) => `<li><strong>${esc((blocoPorId[p.bloco] || {}).rotulo || p.bloco)}</strong> · ${esc(p.descricao)}</li>`).join("")}</ol>
+          <div style="padding:0 16px 16px"><button class="btn pq p" type="button" data-jornada="${esc(fl.titulo)}">${ic("send", "i16")}Pedir o próximo passo</button></div></details>`; }).join("")}`;
+  }
+  function cabecalho(id, sub) { const t = TELA(id); return `<h1>${esc(t.nome)}</h1><p class="sub">${esc(sub || t.trabalho)}</p>`; }
 
-  telas.rendas = () => {
-    const estagios = ["construcao", "validacao", "lancado"]; const outros = D.ofertas.filter((o) => !estagios.includes(o.estagio));
-    const col = (titulo, lista) => `<div class="coluna"><h3>${titulo}<span class="num">${lista.length}</span></h3>${lista.map((o) => `<div class="cartao"><span class="etiqueta ${o.onda === 0 ? "ac" : "ne"}">onda ${o.onda}</span><h3 style="margin-top:8px">${esc(o.nome)}</h3><small style="color:var(--texto-2)">${esc(D.frentes[o.frente] || o.frente)}</small></div>`).join("")}</div>`;
-    return `<h1>Rendas</h1><p class="sub">Ondas 0 e 1 do portfólio. A pergunta da tela: estou ganhando mais com menos horas?</p>
-    <div class="grade g4" style="margin-bottom:24px">
-      <div class="cartao"><span class="rotulo">Hora mínima</span><p class="num" style="font-size:24px;margin:4px 0">R$ 45</p><small style="color:var(--texto-2)">regra do plano</small></div>
-      <div class="cartao"><span class="rotulo">Teto extra</span><p class="num" style="font-size:24px;margin:4px 0">7 h/sem</p><small style="color:var(--texto-2)">regra do plano</small></div>
-      <div class="cartao"><span class="rotulo">Horas em renda</span><p class="num" style="font-size:24px;margin:4px 0">—</p><small style="color:var(--texto-2)">ActivityWatch (fase A4)</small></div>
-      <div class="cartao"><span class="rotulo">Portão</span><p class="num" style="font-size:24px;margin:4px 0">3 meses</p><small style="color:var(--texto-2)">por oferta</small></div></div>
-    <div class="colunas">${col("Construção", D.ofertas.filter((o) => o.estagio === "construcao"))}${col("Validação", D.ofertas.filter((o) => o.estagio === "validacao"))}${col("Lançado", D.ofertas.filter((o) => o.estagio === "lancado"))}${col("Ideia e fila", outros)}</div>`;
-  };
+  telas.criar = () => cabecalho("criar") + comAbas("criar", [
+    ["aulas", "Aulas", () => { const comAula = Object.values(assuntos).filter((a) => a.escrito);
+      return `<div class="grade g2">
+        <section class="cartao"><h2>Pronto para virar aula</h2><ul class="lista">${comAula.map((a) => `<li><span class="estado feito">${ic("check", "i16")}</span><div class="cresce">${esc(a.id)} · ${esc(a.titulo)}<br><small>plano · slides · lista N1–N4 · gabarito · roteiro de 50 min</small></div><button class="btn pq" type="button" data-toast="Foi para “Para você decidir”: liberar ${esc(a.id)} no Instituto vira um PR em rascunho no repositório do Instituto.">Liberar</button></li>`).join("")}</ul></section>
+        <section class="cartao"><div class="topo-c"><h2 style="margin:0">Suas turmas</h2><span class="exemplo">exemplo</span></div><ul class="lista">
+          <li>${ic("cap", "i16")}<div class="cresce">Técnico em Desenvolvimento de Sistemas · 1º ano<br><small>próxima: Lógica de programação</small></div></li>
+          <li>${ic("cap", "i16")}<div class="cresce">Técnico em Informática · 2º ano<br><small>próxima: Arquitetura de computadores</small></div></li></ul>
+          <p style="font-size:13px;color:var(--texto-2)">Aqui nunca aparece nome, nota, foto ou voz de aluno.</p>
+          <button class="btn" type="button" data-toast="No real: just documentos (fábrica de documentos da escola, modelo da escola).">Gerar documento da escola</button></section></div>`; }],
+    ["conteudo", "Conteúdo", () => `<div class="grade g2">
+        <section class="cartao"><h2>${ic("video", "i16")} Videoaulas e posts</h2><p style="color:var(--texto-2)">Gravação (OBS), edição (DaVinci ou Kdenlive) e legenda (Whisper local) no notebook; o arquivo final vai para ~/AMtech/midia.</p><a class="btn" href="#guardar">${ic("caixa", "i16")}Guardar um conteúdo</a></section>
+        <section class="cartao"><h2>${ic("clock", "i16")} Pipeline de conteúdo</h2><span class="etiqueta al">parado por decisão</span><p style="color:var(--texto-2)">O timer precisa de chave de API paga, que você decidiu não criar (FinOps). Rever em 20/01/2027 (ADR 0022).</p></section></div>`],
+    ["livros", "Livros", () => `<section class="cartao"><span class="etiqueta al">${esc(D.livros_estado)}</span>${D.livros.map((l) => `<h2 style="margin:12px 0 4px">${esc(l.titulo)}</h2><p style="margin:0;color:var(--texto-2)">${esc(l.subtitulo)}</p>`).join("")}
+        <p style="font-size:13px;color:var(--texto-2);margin-top:12px">Referências e trechos citados ficam em ~/AMtech/editora (Guardar material); só trecho curto, sempre com a fonte.</p></section>`],
+  ]);
 
-  telas.sistemas = () => `<h1>Sistemas</h1><p class="sub">Construir sem lembrar comando: pedir, acompanhar a fila e conferir a prévia.</p>
-    <div class="grade g3">${[["AM Gestão", "Produto único: PDV, pedidos e financeiro", "construcao"], ["Minha AMtech", "Este painel (Central v2)", "protótipo"], ["Instituto AMS", "Portal do aluno, outro repositório", "fase I0"]].map(([n, d, e]) => `<section class="cartao"><span class="etiqueta ne">${e}</span><h2 style="margin:8px 0 4px">${n}</h2><p style="margin:0 0 12px;color:var(--texto-2)">${d}</p><a class="btn pq" href="#delegar">${ic("send", "i16")}Pedir código</a></section>`).join("")}</div>
-    <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Fila e PRs</h2><span class="exemplo">exemplo</span></div><ul class="lista">
-      <li><span class="estado agora">${ic("clock", "i16")}</span><div class="cresce">PR #53 · Minha AMtech v2 (protótipo)<br><small>CI verde · espera o seu merge</small></div><button class="btn pq" type="button" data-decidir>Decidir</button></li>
-      <li><span class="estado livre">${ic("code", "i16")}</span><div class="cresce">Fila vazia<br><small>o motor escolhe Claude, grátis ou local por tarefa</small></div></li></ul></section>`;
+  telas.negocios = () => cabecalho("negocios") + comAbas("negocios", [
+    ["rendas", "Rendas", () => {
+      const estagios = ["construcao", "validacao", "lancado"]; const outros = D.ofertas.filter((o) => !estagios.includes(o.estagio));
+      const col = (titulo, lista) => `<div class="coluna"><h3>${titulo}<span class="num">${lista.length}</span></h3>${lista.map((o) => `<div class="cartao"><span class="etiqueta ${o.onda === 0 ? "ac" : "ne"}">onda ${o.onda}</span><h3 style="margin-top:8px">${esc(o.nome)}</h3><small style="color:var(--texto-2)">${esc(D.frentes[o.frente] || o.frente)}</small>${o.metrica ? `<p style="margin:8px 0 0;font-size:12px">${ic("target", "i16")} ${esc(o.metrica)}</p>` : ""}</div>`).join("")}</div>`;
+      return `<div class="grade g4" style="margin-bottom:24px">
+        <div class="cartao"><span class="rotulo">Hora mínima</span><p class="num" style="font-size:24px;margin:4px 0">R$ 45</p><small style="color:var(--texto-2)">regra do plano</small></div>
+        <div class="cartao"><span class="rotulo">Teto extra</span><p class="num" style="font-size:24px;margin:4px 0">7 h/sem</p><small style="color:var(--texto-2)">regra do plano</small></div>
+        <div class="cartao"><span class="rotulo">Horas em renda</span><p class="num" style="font-size:24px;margin:4px 0">—</p><small style="color:var(--texto-2)">ActivityWatch (fase A4)</small></div>
+        <div class="cartao"><span class="rotulo">Portão</span><p class="num" style="font-size:24px;margin:4px 0">3 meses</p><small style="color:var(--texto-2)">por oferta</small></div></div>
+        <div class="colunas">${col("Construção", D.ofertas.filter((o) => o.estagio === "construcao"))}${col("Validação", D.ofertas.filter((o) => o.estagio === "validacao"))}${col("Lançado", D.ofertas.filter((o) => o.estagio === "lancado"))}${col("Ideia e fila", outros)}</div>`; }],
+    ["clientes", "Clientes", () => `<section class="cartao"><h2>Clientes</h2><p style="color:var(--texto-2)">Cada cliente tem a pasta ~/AMtech/clientes/&lt;cliente&gt; (briefing, contrato, entregas), acessos no KeePassXC e projeto no Plane. Nada de cliente vai para IA na nuvem sem termo assinado.</p>
+        <div class="linha"><button class="btn p" type="button" data-receita="site">${ic("code", "i16")}Novo site de cliente</button><a class="btn" href="#guardar">${ic("caixa", "i16")}Guardar material de cliente</a></div></section>`],
+  ]);
 
-  telas.tecnico = () => `<h1>Modo técnico</h1><p class="sub">As telas da Central v1 continuam aqui, para quando algo der errado.</p>
-    <div class="grade g4" style="margin-bottom:16px">${Object.entries(D.receitas.por_nivel).map(([k, v]) => `<div class="cartao"><span class="rotulo">${esc({ automatico: "roda direto", avisa: "roda e avisa", "pede-ok": "pede seu ok", "so-terminal": "só no terminal", proibido: "proibido" }[k] || k)}</span><p class="num" style="font-size:24px;margin:4px 0">${v}</p></div>`).join("")}</div>
-    <section class="cartao"><h2>Telas da v1</h2><ul class="lista">${["Comandos", "Serviços", "Auditoria", "Núcleo", "Roteiro", "Cofre", "Ajuda"].map((n) => `<li>${ic("wrench", "i16")}<div class="cresce">${n}</div>${ic("chev", "i16")}</li>`).join("")}</ul>
-    <p style="color:var(--texto-2);font-size:13px;margin:12px 0 0">${D.receitas.total} receitas na allowlist (data/central.json). Nada muda no motor: a v2 é uma casca nova.</p></section>`;
+  telas.sistemas = () => cabecalho("sistemas") + comAbas("sistemas", [
+    ["projetos", "Projetos", () => `<div class="grade g3">${[["AM Gestão", "Produto único: PDV, pedidos e financeiro", "construção"], ["Minha AMtech", "Este painel (Central v2)", "protótipo"], ["Instituto AMS", "Portal do aluno, outro repositório", "fase I0"]].map(([n, d, e]) => `<section class="cartao"><span class="etiqueta ne">${e}</span><h2 style="margin:8px 0 4px">${n}</h2><p style="margin:0 0 12px;color:var(--texto-2)">${d}</p><a class="btn pq" href="#delegar">${ic("send", "i16")}Pedir código</a></section>`).join("")}</div>
+      <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Fila e PRs</h2><span class="exemplo">exemplo</span></div><ul class="lista">
+        <li><span class="estado agora">${ic("clock", "i16")}</span><div class="cresce">PR #53 · Minha AMtech v2 (protótipo)<br><small>CI verde · espera o seu merge</small></div><button class="btn pq" type="button" data-decidir>Decidir</button></li>
+        <li><span class="estado livre">${ic("code", "i16")}</span><div class="cresce">Fila vazia<br><small>o motor escolhe Claude, grátis ou local por tarefa</small></div></li></ul></section>`],
+  ]);
+
+  telas.setup = () => cabecalho("setup") + comAbas("setup", [
+    ["hoje", "Visão geral", () => `<div class="grade g4">${Object.entries(D.receitas.por_nivel).map(([k, v]) => `<div class="cartao"><span class="rotulo">${esc(NIVEL_ROT[k] || "proibidas (não aparecem)")}</span><p class="num" style="font-size:24px;margin:4px 0">${v}</p></div>`).join("")}</div>
+      <div class="grade g3" style="margin-top:16px">
+        <section class="cartao"><h2>${ic("rotate", "i16")} Backup</h2><p style="color:var(--texto-2)">restic todo dia às 22h30; cópia no HD externo por <code class="cmd">just backup-externo</code>.</p><button class="btn pq p" type="button" data-receita="validar">Conferir agora</button></section>
+        <section class="cartao"><h2>${ic("terminal", "i16")} Serviços</h2><p style="color:var(--texto-2)">Perfis sempre, trabalho, sob demanda e laboratório; portas só em 127.0.0.1.</p><button class="btn pq p" type="button" data-receita="ligado">Ver o que está ligado</button></section>
+        <section class="cartao"><h2>${ic("wrench", "i16")} Modo técnico</h2><p style="color:var(--texto-2)">As telas da Central v1 (Comandos, Serviços, Auditoria, Núcleo, Roteiro, Ajuda) continuam para quando algo der errado.</p></section></div>`],
+    ["cofre", "Cofre", () => `<section class="cartao" style="max-width:640px"><h2>${ic("lock", "i16")} Cofre (KeePassXC)</h2>
+        <p style="color:var(--texto-2)">A Central lê o seu cofre .kdbx pelo keepassxc-cli e não guarda nada (ADR 0025). Desbloqueio por sessão, de 5 a 60 min; no celular, cada senha pede a senha mestra de novo; 5 erros trancam por 15 min. Nunca vai para a caixa postal.</p>
+        <button class="btn p" type="button" data-toast="No protótipo o cofre não abre. Na Central do notebook, o botão pede a senha mestra numa janela própria.">${ic("lock", "i16")}Abrir o cofre</button></section>`],
+    ["custos", "Custos", () => { const cont = {}; D.custos.forEach((c) => (cont[c.decisao] = (cont[c.decisao] || 0) + 1));
+      return `<p class="sub" style="margin-bottom:12px">${D.custos.length} itens de data/custos.json, com a decisão de cada um. O valor real de cada mês ainda falta medir (FinOps).</p>
+        <div class="chips" style="margin:0 0 12px">${Object.entries(cont).map(([k, v]) => `<span class="etiqueta ne">${esc(k)} · ${v}</span>`).join("")}</div>
+        <table class="tabela cartao"><thead><tr><th>Item</th><th>Hoje</th><th>Decisão</th><th>Motivo</th></tr></thead><tbody>${D.custos.map((c) => `<tr><td><strong>${esc(c.item)}</strong></td><td>${esc(c.hoje)}</td><td><span class="etiqueta ${c.decisao === "manter" ? "ok" : "ne"}">${esc(c.decisao)}</span></td><td><small>${esc(c.motivo)}</small></td></tr>`).join("")}</tbody></table>`; }],
+    ["requisitos", "Requisitos", () => { const n = { atendido: 0, parcial: 0, falta: 0 }; D.papeis.forEach((p) => n[p.prototipo]++);
+      return `<div class="grade g4" style="margin-bottom:16px">
+          <div class="cartao"><span class="rotulo">Camadas com tela</span><p class="num" style="font-size:24px;margin:4px 0">${D.camadas.length}/${D.camadas.length}</p></div>
+          <div class="cartao"><span class="rotulo">Receitas com tela</span><p class="num" style="font-size:24px;margin:4px 0">${Object.keys(D.receitas.lista).length}/${Object.keys(D.receitas.lista).length}</p></div>
+          <div class="cartao"><span class="rotulo">Jornadas com tela</span><p class="num" style="font-size:24px;margin:4px 0">${D.fluxos.length}/${D.fluxos.length}</p></div>
+          <div class="cartao"><span class="rotulo">Papéis</span><p class="num" style="font-size:24px;margin:4px 0">${n.atendido} · ${n.parcial} · ${n.falta}</p><small style="color:var(--texto-2)">atendido · parcial · falta</small></div></div>
+        <table class="tabela cartao"><thead><tr><th>Papel</th><th>Requisito</th><th>No protótipo</th><th>O que falta</th></tr></thead><tbody>${D.papeis.map((p) => `<tr><td><strong>${esc(p.papel)}</strong></td><td>${esc(p.requisito)}</td><td><span class="etiqueta ${{ atendido: "ok", parcial: "al", falta: "er" }[p.prototipo]}">${p.prototipo}</span></td><td><small>${esc(p.falta)}</small></td></tr>`).join("")}</tbody></table>
+        <p style="font-size:13px;color:var(--texto-2)">Matriz completa: docs/central/requisitos.md (gerada de data/central-telas.json; o teste falha se uma camada, receita ou jornada ficar sem tela).</p>`; }],
+  ]);
 
   // ---------- Gaveta "Para você decidir" ----------
   function pintarDecisoes() {
@@ -477,10 +542,11 @@
   }
   function filtrar(q) {
     const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); const b = n(q.trim());
-    const telasL = MENU.concat([{ id: "tecnico", nome: "Modo técnico", ic: "wrench" }]).map((m) => ({ rot: m.nome, dica: "tela", ir: "#" + m.id, ic: m.ic }));
+    const telasL = MENU.map((m) => ({ rot: m.nome, dica: "tela", ir: "#" + m.id, ic: m.ic }));
+    const blocosL = b.length >= 2 ? D.blocos.map((x) => ({ rot: x.rotulo, dica: camadaPorId[x.camada].titulo, ir: "#bloco/" + x.id, ic: "layers" })) : [];
     const acoes = [{ rot: "Guardar material", dica: "ação", ir: "#guardar", ic: "caixa" }, { rot: menuFixo ? "Desligar o menu fixo" : "Ligar o menu fixo", dica: "ação", ir: "#menu", ic: "sidebar" }, { rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
     const as = Object.values(assuntos).map((a) => ({ rot: `${a.id} · ${a.titulo}`, dica: nomeTrilha(a.trilha), ir: "#aula/" + a.id, ic: situacao(a) === "trancado" ? "lock" : "book" }));
-    resultados = telasL.concat(acoes, as).filter((r) => !b || n(r.rot + " " + r.dica).includes(b)).slice(0, 12); sel = 0; pintarPaleta();
+    resultados = telasL.concat(acoes, as, blocosL).filter((r) => !b || n(r.rot + " " + r.dica).includes(b)).slice(0, 12); sel = 0; pintarPaleta();
   }
   function pintarPaleta() {
     $("#paleta-lista").innerHTML = resultados.map((r, i) => `<li><button type="button" class="${i === sel ? "sel" : ""}" data-ir="${esc(r.ir)}">${ic(r.ic, "i16")}${esc(r.rot)}<small>${esc(r.dica)}</small></button></li>`).join("") || `<li style="padding:12px;color:var(--texto-2)">Nada encontrado. Tente outra palavra ou peça em Delegar.</li>`;
@@ -490,6 +556,8 @@
     if (destino === "#decidir") return abrirGaveta(true);
     if (destino === "#foco") return abrirFoco(atual);
     if (destino === "#menu") return alternarMenu();
+    if (destino.startsWith("#bloco/")) { const bl = blocoPorId[destino.slice(7)]; const t = D.telas.find((x) => x.camadas.includes(bl.camada));
+      abaDe[t.id] = "camadas"; filtroCamadas = bl.rotulo; location.hash = "#" + t.id; return; }
     location.hash = destino;
   }
 
@@ -506,7 +574,8 @@
   function render() {
     let rota = location.hash.slice(1) || "inicio";
     if (rota === "decidir") { abrirGaveta(true); rota = "inicio"; history.replaceState(null, "", "#inicio"); }
-    const [base, arg] = rota.split("/");
+    let [base, arg] = rota.split("/");
+    if (ANTIGAS[base]) { base = ANTIGAS[base]; history.replaceState(null, "", "#" + base); }
     if (base !== "aula") passoAtual = 0;
     if (proximoPasso !== null) { passoAtual = proximoPasso; proximoPasso = null; }
     const tela = telas[base] || telas.inicio;
@@ -522,11 +591,13 @@
 
   // Delegação de eventos: nada de onclick no HTML (CSP)
   document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
+    const el = e.target.closest("[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
     if (!el) return;
-    if (el.dataset.chipInicio) { $("#pedido-inicio").value = el.dataset.chipInicio; $("#form-inicio").requestSubmit(); }
+    if (el.dataset.receita) rodarReceita(el.dataset.receita);
+    else if (el.dataset.jornada) { abaDe.delegar = "conversa"; location.hash = "#delegar"; setTimeout(() => { $("#pedido").value = "Próximo passo da jornada: " + el.dataset.jornada; $("#pedido").focus(); }, 60); }
+    else if (el.dataset.chipInicio) { $("#pedido-inicio").value = el.dataset.chipInicio; $("#form-inicio").requestSubmit(); }
     else if (el.hasAttribute("data-guardar")) { const n = arquivos.length; const resumo = DESTINOS.filter((d) => arquivos.some((f) => f.destino === d.id)).map((d) => d.nome).join(", "); arquivos = []; pintarArquivos(); toast(`No real: <code>just guardar</code> move ${n} arquivo(s) para ${esc(resumo)}, registra no núcleo e vai para a auditoria.`); }
-    else if (el.dataset.aba) { abaEstudo = el.dataset.aba; render(); $(`[data-aba="${abaEstudo}"]`).focus(); }
+    else if (el.dataset.aba) { const [t, a] = el.dataset.aba.split(":"); abaDe[t] = a; render(); $(`[data-aba="${t}:${a}"]`).focus(); }
     else if (el.dataset.passo !== undefined) { passoAtual = Math.max(0, Math.min(PASSOS.length - 1, Number(el.dataset.passo))); render(); }
     else if (el.dataset.foco) abrirFoco(el.dataset.foco);
     else if (el.hasAttribute("data-decidir")) { e.preventDefault(); abrirGaveta(true); }
@@ -588,7 +659,17 @@
     const z = e.target.closest && e.target.closest("#soltar"); if (!z) return; e.preventDefault();
     z.classList.toggle("sobre", tipo === "dragover"); if (tipo === "drop") receberArquivos(e.dataTransfer.files);
   }));
-  document.addEventListener("input", (e) => { if (e.target.dataset.nota) { notas[e.target.dataset.nota] = e.target.value; guardar("notas", notas); } });
+  function rodarReceita(n) {
+    const r = D.receitas.lista[n]; if (!r) return;
+    if (r.nivel === "pede-ok") {
+      if (!decisoes.some((d) => d.id === "r-" + n)) decisoes.unshift({ id: "r-" + n, titulo: "Rodar just " + n, detalhe: r.descricao, nivel: "pede-ok", validade: 30 });
+      montarMenu(location.hash.slice(1) || "inicio"); toast(`Foi para “Para você decidir”: <code>just ${esc(n)}</code> pede o seu ok (vale 30 min).`);
+    } else if (r.nivel === "so-terminal") toast(`<code>just ${esc(n)}</code> roda só no terminal do Ubuntu, por decisão da allowlist.`);
+    else toast(`No real: <code>just ${esc(n)}</code> ${r.nivel === "avisa" ? "roda e avisa no celular" : "roda direto"}, com saída ao vivo, e vai para a auditoria.`);
+  }
+  let tempoFiltro;
+  document.addEventListener("input", (e) => {
+    if (e.target.dataset.filtroCamadas !== undefined) { filtroCamadas = e.target.value; clearTimeout(tempoFiltro); tempoFiltro = setTimeout(() => { const pos = e.target.selectionStart; render(); const c = $("[data-filtro-camadas]"); if (c) { c.focus(); c.setSelectionRange(pos, pos); } }, 180); return; } if (e.target.dataset.nota) { notas[e.target.dataset.nota] = e.target.value; guardar("notas", notas); } });
   function alternarMenu() { menuFixo = !menuFixo; guardar("menu-fixo", menuFixo); aplicarMenu(); render(); toast(menuFixo ? "Menu fixo ligado neste aparelho." : "Menu fixo desligado neste aparelho. Ele fica no botão ☰ e no Ctrl K."); }
   $("#alternar-menu").addEventListener("click", alternarMenu);
   $("#abrir-menu").addEventListener("click", () => abrirPaleta(true));

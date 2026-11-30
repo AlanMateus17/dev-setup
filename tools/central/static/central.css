@@ -1,5 +1,5 @@
 /* Central AMtech: funciona em 390 px, claro e escuro, contraste e foco visíveis. */
-:root { --fundo:#f6f7f9; --cartao:#fff; --texto:#1b1f24; --calmo:#59636e; --borda:#d0d7de; --marca:#1f4e79;
+:root { --fundo:#f6f7f9; --cartao:#fff; --texto:#1b1f24; --calmo:#59636e; --borda:#d0d7de; --marca:#0B1437;
   --ok:#1a7f37; --erro:#b42318; --aviso:#9a6700; }
 @media (prefers-color-scheme: dark) { :root { --fundo:#0f1419; --cartao:#171d24; --texto:#e6edf3; --calmo:#9aa7b4;
   --borda:#30363d; --marca:#6cb6ff; --ok:#3fb950; --erro:#ff7b72; --aviso:#d29922; } }

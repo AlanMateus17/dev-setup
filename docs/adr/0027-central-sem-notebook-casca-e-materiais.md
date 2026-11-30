@@ -91,7 +91,7 @@ ok. A pasta de origem nunca é alterada. Os destinos ficam em **`data/materiais.
 ## Consequências
 
 - O protótipo ganha o botão do menu fixo, o Início com a caixa de pedido no topo e a ação "Guardar material" lendo `data/materiais.json`.
-- Fases: **A0** (tokens Aura) → **guardar** (estudo e editora) → **A1** (casca com menu opcional, em Jinja2) → **caixa postal** (quando a conta da Oracle existir).
+- Fases: **A0** (tokens da marca AMTECH, pela [ADR 0028](0028-marca-amtech-e-mapa-de-requisitos-da-central.md)) → **guardar** (estudo e editora) → **A1** (casca com menu opcional, em Jinja2) → **caixa postal** (quando a conta da Oracle existir).
 - A ADR 0023 continua valendo no notebook; a caixa postal é uma peça nova, que só lê e enfileira.
 
 ## Alternativas descartadas

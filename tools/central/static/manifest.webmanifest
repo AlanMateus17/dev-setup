@@ -3,8 +3,8 @@
   "short_name": "Central",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1f4e79",
-  "theme_color": "#1f4e79",
+  "background_color": "#0B1437",
+  "theme_color": "#0B1437",
   "lang": "pt-BR",
   "icons": [{"src": "/static/icone.svg", "sizes": "any", "type": "image/svg+xml"}]
 }
