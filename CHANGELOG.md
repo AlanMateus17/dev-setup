@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.64.0] - 2026-11-30
+
+### Adicionado
+- **ADR 0029 · mineração:** o setup vasculha sozinho os seus arquivos e o Google Drive e garimpa código aberto no GitHub.
+  - Varredura toda noite depois do backup (23h15) e com `just minerar`: Documentos, Área de trabalho, Downloads, Entrada do celular, HD e pendrives, e o Drive pelo rclone **só leitura**; nunca altera, move ou apaga a origem; classifica por regra e IA local, nada vai para IA na nuvem; o resultado vira um lote em "Para você decidir" (partes de até 200).
+  - Garimpo em duas etapas: G1 busca e dá nota pelos 5 indicadores sem clonar; G2 testa num Podman sem internet, passa por Syft, ScanCode, OSV-Scanner, Trivy, Semgrep e gitleaks e abre PR em rascunho. GPL só para estudo.
+  - Ordem proposta: A0 → M1 (varredura local) → G1 → A1 → M2 (Drive) → G2 → caixa postal.
+- `data/materiais.json` → `varredura`: as 6 fontes, todas só leitura (o teste confere, e o Drive só com `drive.readonly`).
+- Ferramentas novas no registro e nos instaladores: `rclone`, `syft` e `osv-scanner` (mise), `semgrep` e `scancode-toolkit-mini` (uv).
+- Protótipo: aba **Varredura automática** em Guardar e aba **Garimpo** em Sistemas; o teste de navegador cobre as duas.
+
 ## [2.63.0] - 2026-11-30
 
 ### Adicionado

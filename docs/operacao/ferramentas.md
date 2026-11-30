@@ -4,14 +4,14 @@
 
 [← Índice da documentação](../README.md) · Fonte: [`data/ferramentas.json`](../../data/ferramentas.json) · Conferir no PC: `python3 tools/ferramentas/ferramentas.py --estado`
 
-**188 ferramentas.** Obrigatória = o setup conta com ela. Decisão *parada* ou *adiada* = escolha do Alan; não conta como falta no `just validar`.
+**193 ferramentas.** Obrigatória = o setup conta com ela. Decisão *parada* ou *adiada* = escolha do Alan; não conta como falta no `just validar`.
 
 | Tipo | Total | Obrigatórias | Paradas ou adiadas |
 |---|---|---|---|
 | Programas do Windows | 33 | 13 | 1 |
 | Extensões do VS Code | 16 | 2 | 0 |
 | Pacotes do Ubuntu (apt) | 45 | 27 | 0 |
-| CLIs do Ubuntu | 49 | 9 | 1 |
+| CLIs do Ubuntu | 54 | 9 | 1 |
 | Serviços do Ubuntu | 6 | 2 | 1 |
 | Serviços Docker | 39 | 0 | 0 |
 
@@ -162,12 +162,17 @@ Também no Ubuntu = instalada no VS Code do WSL por `just extensoes-wsl`.
 | stripe-cli | CLIs do mise | não | — | Testar pagamentos Stripe |  | `bash scripts/wsl/extras.sh` |
 | litestream | CLIs do mise | sim | — | Réplica contínua do SQLite |  | `bash scripts/wsl/extras.sh` |
 | pocketbase | CLIs do mise | sim | — | Backend em um binário |  | `bash scripts/wsl/extras.sh` |
+| rclone | CLIs do mise | sim | — | Lê o Google Drive só para leitura na varredura noturna (ADR 0029) |  | `bash scripts/wsl/extras.sh` |
+| syft | CLIs do mise | sim | — | SBOM do código garimpado (ADR 0029) |  | `bash scripts/wsl/extras.sh` |
+| osv-scanner | CLIs do mise | sim | — | Vulnerabilidades conhecidas no código garimpado (ADR 0029) |  | `bash scripts/wsl/extras.sh` |
 | posting | Ferramentas Python (uv) | sim | — | Testar APIs no terminal |  | `bash scripts/wsl/extras.sh` |
 | harlequin | Ferramentas Python (uv) | sim | — | Cliente SQL no terminal |  | `bash scripts/wsl/extras.sh` |
 | aider-chat | Ferramentas Python (uv) | sim | — | Agente de código com modelos locais |  | `bash scripts/wsl/extras.sh` |
 | llm | Ferramentas Python (uv) | sim | — | LLM pela linha de comando (plugin Ollama) |  | `bash scripts/wsl/extras.sh` |
 | beancount | Ferramentas Python (uv) | sim | — | Contabilidade em texto |  | `bash scripts/wsl/extras.sh` |
 | fava | Ferramentas Python (uv) | sim | — | Interface web do beancount |  | `bash scripts/wsl/extras.sh` |
+| semgrep | Ferramentas Python (uv) | sim | — | Análise estática do código garimpado (ADR 0029) |  | `bash scripts/wsl/extras.sh` |
+| scancode-toolkit-mini | Ferramentas Python (uv) | sim | — | Licença de cada arquivo garimpado: GPL só para estudo (ADR 0029) |  | `bash scripts/wsl/extras.sh` |
 | chezmoi | Extras | sim | — | Dotfiles versionados |  | `bash scripts/wsl/extras.sh` |
 | ghidra | Engenharia reversa | sim | — | Engenharia reversa com interface (WSLg) |  | `bash scripts/wsl/ferramentas-re.sh` |
 | ilspycmd | Engenharia reversa | sim | — | Descompilar .NET |  | `bash scripts/wsl/ferramentas-re.sh` |

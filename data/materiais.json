@@ -10,7 +10,17 @@
       "exemplos": "livros que você tem, faculdade, documentação oficial, transcrições",
       "ia_nuvem": "trecho",
       "regra": "Só trecho curto confirmado pelo fontes citar; livro inteiro nunca.",
-      "sinais": ["livro", "capitulo", "apostila", "licenciatura", "faculdade", "documentacao", "handbook", "manual", "transcricao"],
+      "sinais": [
+        "livro",
+        "capitulo",
+        "apostila",
+        "licenciatura",
+        "faculdade",
+        "documentacao",
+        "handbook",
+        "manual",
+        "transcricao"
+      ],
       "ordem": 1
     },
     {
@@ -20,7 +30,13 @@
       "exemplos": "referências, trechos citados, cursos que embasam cada livro",
       "ia_nuvem": "trecho",
       "regra": "Só trecho curto citado, sempre com a fonte.",
-      "sinais": ["referencia", "bibliografia", "logica-e-maquina", "editora", "volume"],
+      "sinais": [
+        "referencia",
+        "bibliografia",
+        "logica-e-maquina",
+        "editora",
+        "volume"
+      ],
       "ordem": 1
     },
     {
@@ -30,7 +46,14 @@
       "exemplos": "Alura, Udemy, Rocketseat, DIO: nome, módulo, link, certificado e as suas notas",
       "ia_nuvem": "nunca",
       "regra": "Vídeo e transcrição de curso pago nunca entram no setup; guarde só certificado e as suas notas.",
-      "sinais": ["alura", "udemy", "rocketseat", "dio", "certificado", "curso"],
+      "sinais": [
+        "alura",
+        "udemy",
+        "rocketseat",
+        "dio",
+        "certificado",
+        "curso"
+      ],
       "ordem": 2
     },
     {
@@ -40,7 +63,15 @@
       "exemplos": "planos, slides, provas, atividades",
       "ia_nuvem": "depois-da-limpeza",
       "regra": "Só depois da limpeza de dados de aluno; nome, nota, foto e voz de aluno nunca.",
-      "sinais": ["plano-de-aula", "aula", "prova", "atividade", "emti", "slides", "turma"],
+      "sinais": [
+        "plano-de-aula",
+        "aula",
+        "prova",
+        "atividade",
+        "emti",
+        "slides",
+        "turma"
+      ],
       "ordem": 2
     },
     {
@@ -50,7 +81,15 @@
       "exemplos": "videoaulas, artigos, posts, roteiros, fotos",
       "ia_nuvem": "sim",
       "regra": "É seu. Videoaula de um assunto vai para midia/videoaulas/ID.",
-      "sinais": ["videoaula", "roteiro", "post", "thumbnail", ".mp4", ".mov", ".vtt"],
+      "sinais": [
+        "videoaula",
+        "roteiro",
+        "post",
+        "thumbnail",
+        ".mp4",
+        ".mov",
+        ".vtt"
+      ],
       "ordem": 3
     },
     {
@@ -60,7 +99,14 @@
       "exemplos": "briefing, contrato, material do cliente, entregas (uma pasta por cliente)",
       "ia_nuvem": "com-termo",
       "regra": "Só com termo assinado que permita; senhas e acessos do cliente vão para o KeePassXC, nunca para a pasta.",
-      "sinais": ["cliente", "briefing", "contrato", "proposta", "orcamento", "entrega"],
+      "sinais": [
+        "cliente",
+        "briefing",
+        "contrato",
+        "proposta",
+        "orcamento",
+        "entrega"
+      ],
       "ordem": 3
     },
     {
@@ -70,8 +116,72 @@
       "exemplos": "documentos, contracheques, extratos, impostos",
       "ia_nuvem": "nunca",
       "regra": "Nunca vai para IA nem é convertido; fica guardado e no backup.",
-      "sinais": ["contracheque", "extrato", "irpf", "fatura", "rg", "cnh", "comprovante"],
+      "sinais": [
+        "contracheque",
+        "extrato",
+        "irpf",
+        "fatura",
+        "rg",
+        "cnh",
+        "comprovante"
+      ],
       "ordem": 4
     }
-  ]
+  ],
+  "varredura": {
+    "_comment": "ADR 0029. O setup lê estas fontes toda noite depois do backup (23h15) e quando você pede; nunca altera, move ou apaga a origem. 'fase' diz quando cada uma entra.",
+    "horario": "23:15",
+    "lote_maximo": 200,
+    "fontes": [
+      {
+        "id": "documentos",
+        "nome": "Documentos do Windows",
+        "tipo": "local",
+        "caminho": "/mnt/c/Users/alanmateus/Documents",
+        "somente_leitura": true,
+        "fase": "M1"
+      },
+      {
+        "id": "area-de-trabalho",
+        "nome": "Área de trabalho",
+        "tipo": "local",
+        "caminho": "/mnt/c/Users/alanmateus/Desktop",
+        "somente_leitura": true,
+        "fase": "M1"
+      },
+      {
+        "id": "downloads",
+        "nome": "Downloads",
+        "tipo": "local",
+        "caminho": "/mnt/c/Users/alanmateus/Downloads",
+        "somente_leitura": true,
+        "fase": "M1"
+      },
+      {
+        "id": "entrada-celular",
+        "nome": "Entrada do celular (Syncthing)",
+        "tipo": "local",
+        "caminho": "~/AMtech/entrada-celular",
+        "somente_leitura": true,
+        "fase": "M1"
+      },
+      {
+        "id": "externo",
+        "nome": "HD externo e pendrives (quando ligados)",
+        "tipo": "externo",
+        "caminho": "/mnt/*",
+        "somente_leitura": true,
+        "fase": "M1"
+      },
+      {
+        "id": "drive",
+        "nome": "Google Drive",
+        "tipo": "drive",
+        "caminho": "gdrive:",
+        "somente_leitura": true,
+        "escopo": "drive.readonly",
+        "fase": "M2"
+      }
+    ]
+  }
 }

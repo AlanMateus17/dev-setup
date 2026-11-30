@@ -61,8 +61,8 @@ else rodar "mise" "runtimes e CLIs (mise install)" mise install --yes; fi
 # ------------------------------------------------------------------ 4. ferramentas Python pelo uv
 if ! tem uv; then linha "uv" "uv" "FALTA" "rode antes: bash scripts/wsl/bootstrap.sh"
 else
-  for item in "posting" "harlequin[postgres]" "aider-chat" "llm" "beancount" "fava"; do
-    nome="${item%%[*}"; [[ "$nome" == "aider-chat" ]] && cmd="aider" || cmd="$nome"
+  for item in "posting" "harlequin[postgres]" "aider-chat" "llm" "beancount" "fava" "semgrep" "scancode-toolkit-mini"; do
+    nome="${item%%[*}"; case "$nome" in aider-chat) cmd="aider" ;; scancode-toolkit-mini) cmd="scancode" ;; *) cmd="$nome" ;; esac
     if tem "$cmd"; then linha "uv" "$nome" "JA TEM"; else rodar "uv" "$nome" uv tool install --python 3.12 "$item"; fi
   done
   if tem llm && [[ $SIMULAR -eq 0 ]]; then llm install llm-ollama >>"$LOG" 2>&1 || true; fi

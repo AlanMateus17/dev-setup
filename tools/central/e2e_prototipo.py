@@ -105,6 +105,18 @@ def rodar(fotos: bool) -> list[str]:
                 {"name": "contracheque-outubro.pdf", "mimeType": "application/pdf", "buffer": b"x"}])
             assert pg.eval_on_selector_all("[data-destino]", "e => e.map(x => x.value)") == ["cursos", "pessoal"]
 
+            # Varredura automática e garimpo (ADR 0029)
+            ir("guardar")
+            pg.click('[data-aba="guardar:varredura"]')
+            assert pg.locator(".etiqueta", has_text="só leitura").count() == 6
+            assert "Google Drive" in pg.inner_text("main")
+            ir("sistemas")
+            pg.click('[data-aba="sistemas:garimpo"]')
+            pg.fill("#garimpo-pedido", "parser de NFC-e")
+            pg.press("#garimpo-pedido", "Enter")
+            assert "just garimpar" in pg.inner_text("#toast")
+            assert "só estudo" in pg.inner_text("main")
+
             # Aula: laboratório no navegador (certo, laço infinito e errado)
             ir("aula/0.2")
             pg.click('.sumario [data-passo="3"]')
