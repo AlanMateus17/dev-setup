@@ -2,9 +2,9 @@
 
 # Central AMtech: uma tela para tudo que está no dev-setup
 
-[← Índice da documentação](../README.md) · Prompts por fase: [PROMPTS.md](PROMPTS.md) · Protótipo: [prototipo/index.html](prototipo/index.html) (também publicado no Claude como artefato “Central AMtech”)
+[← Índice da documentação](../README.md) · Prompts por fase: [PROMPTS.md](PROMPTS.md) · Protótipo navegável da Minha AMtech v2: [prototipo/index.html](prototipo/index.html) (ADR 0026; dados gerados por `tools/central/prototipo.py`; também publicado no Claude como artefato “Minha AMtech v2”)
 
-> **Próximo passo:** o frontend de usuário final (Minha AMtech) e o portal do aluno (Instituto AMS) estão planejados em [frontend.md](frontend.md) (ADR 0024, proposta).
+> **Próximo passo:** o frontend de usuário final (Minha AMtech) e o portal do aluno (Instituto AMS) estão planejados em [frontend.md](frontend.md) (ADR 0024, aceita para a Minha AMtech pela ADR 0026, com os padrões das plataformas de ensino).
 
 ## v1 pronta (2.61.0): como usar
 

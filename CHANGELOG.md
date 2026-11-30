@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.63.0] - 2026-11-30
+
+### Adicionado
+- **Minha AMtech v2: protótipo navegável** (`docs/central/prototipo/`, ADR 0026), uma casca profissional para a Central, com os padrões das plataformas de ensino (Alura, Rocketseat, DIO, Udemy e Estácio) aplicados ao seu dia:
+  - Início com "continue de onde parou", "Para você decidir", a semana contra a meta de 20 h e as rendas da onda 0;
+  - Estudar com Minha jornada (5 níveis do Professor), 16 trilhas e 180 assuntos do mapa, que destravam pela prova do que dependem, mais Revisões, Certificações e Agenda;
+  - aula no formato player (7 passos do método, notas por assunto) e **modo foco** de 25 min com o protocolo de fim de bloco;
+  - Delegar (regra 0 tokens → IA local R$ 0 → decisão sua), Ensinar (sem nome de aluno), Rendas, Sistemas, Modo técnico e procura com Ctrl K;
+  - tokens Aura, ícones Lucide, JavaScript só de arquivo (CSP), 390 px sem rolagem lateral; testado no Chrome no celular e no notebook.
+- `tools/central/prototipo.py` gera `dados.js` a partir de `data/*.json`; o `--check` entra no `just check` e no CI.
+
+### Mudado
+- ADR 0024 aceita para a Minha AMtech (o Instituto AMS continua proposta até a fase I0).
+
+### Removido
+- Protótipo v1 (`dados.js` de 254 KB copiado à mão em 21/11, desatualizado); continua no histórico do Git.
+
 ## [2.62.0] - 2026-11-28
 
 ### Adicionado
