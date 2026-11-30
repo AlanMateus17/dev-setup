@@ -136,25 +136,30 @@
   };
 
   // Estudar: o coração inspirado nas plataformas de ensino
+  // ---------- Estudar (ADR 0026, ampliado em 30/11): Hoje, Trilhas, Conteúdos, Revisar, Leituras, Validar notas, Carreira, Progresso ----------
+  // Rotina real (CONTINUAR.md): ~20 h por semana; 4 h por dia é bônus, nunca dívida.
+  const ROTINA = [["Domingo", "folga"], ["Segunda", "ofício e setup"], ["Terça", "base do Akita"], ["Quarta", "ofício e setup"], ["Quinta", "bloco profundo"], ["Sexta", "matemática"], ["Sábado", "ofício leve e física"]];
   let filtroConteudo = "todos";
   telas.estudar = () => {
-    return `<h1>Estudar</h1><p class="sub">${D.trilhas.length} trilhas e ${Object.keys(assuntos).length} assuntos do seu mapa de estudo. Uma porta só: o próximo bloco.</p>`
-      + comAbas("estudar", [["jornada", "Minha jornada", jornada], ["trilhas", "Trilhas", trilhas], ["conteudos", "Conteúdos", conteudos], ["revisoes", "Revisões", revisoes], ["certificacoes", "Certificações", certificacoes], ["agenda", "Agenda", agenda]]);
+    return `<h1>Estudar</h1><p class="sub" style="margin-bottom:8px">${D.trilhas.length} trilhas e ${Object.keys(assuntos).length} assuntos do seu mapa de estudo. Uma porta só: o próximo bloco.</p>${selo(TELA("estudar").elementos)}`
+      + comAbas("estudar", [["hoje", "Hoje", hoje], ["trilhas", "Trilhas", trilhas], ["conteudos", "Conteúdos", conteudos], ["revisar", "Revisar", revisar], ["leituras", "Leituras", leituras], ["validar", "Validar notas", validar], ["carreira", "Carreira", carreira], ["progresso", "Progresso", progresso]]);
 
-    function jornada() {
-      const a = assuntos[atual]; const nv = nivel[atual] || 0;
-      const proximos = Object.values(assuntos).filter((x) => situacao(x) === "livre").slice(0, 4);
-      return `<div class="grade g2">
-        <section class="cartao"><span class="rotulo">Agora</span><h2 style="margin:4px 0">${esc(a.id)} · ${esc(a.titulo)}</h2>
-          <ol class="lista" style="margin-top:8px">${NIVEIS.slice(1).map((n, i) => `<li><span class="estado ${i < nv ? "feito" : i === nv ? "agora" : "trancado"}">${i < nv ? ic("check", "i16") : i + 1}</span><div class="cresce">${esc(n[0].toUpperCase() + n.slice(1))}</div></li>`).join("")}</ol>
-          <a class="btn p" href="#aula/${esc(a.id)}" style="margin-top:12px">${ic("play")}Continuar o bloco</a></section>
-        <section class="cartao"><span class="rotulo">Liberados para depois</span>
-          <ul class="lista" style="margin-top:8px">${proximos.map((x) => `<li><span class="estado livre">${ic("play", "i16")}</span><div class="cresce"><a href="#aula/${esc(x.id)}">${esc(x.id)} · ${esc(x.titulo)}</a><br><small>${esc(nomeTrilha(x.trilha))}</small></div></li>`).join("") || "<li>Nada liberado: passe na prova do assunto atual.</li>"}</ul>
-          <p style="color:var(--texto-2);margin:12px 0 0;font-size:13px">Um assunto só abre quando você passa na prova dos que ele depende, como as trilhas da Rocketseat e da DIO.</p></section>
-      </div>
-      <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Níveis do Professor</h2><span class="exemplo">exemplo</span></div>
-        <div class="grade g4">${[1, 2, 3, 4].map((n) => { const q = Object.values(nivel).filter((v) => v >= n).length; return `<div><span class="num" style="font-size:24px">${q}</span><br><small style="color:var(--texto-2)">${esc(NIVEIS[n])}</small></div>`; }).join("")}</div>
-        <p style="margin:12px 0 0;font-size:13px;color:var(--texto-2)">“Ensinou” só vale quando você dá a aula de verdade (docs/professor/metodo.md).</p></section>`;
+    function hoje() {
+      const a = assuntos[atual]; const nv = nivel[atual] || 0; const m = moduloDe(atual);
+      const dia = new Date().getDay(); const [nomeDia, foco] = ROTINA[dia];
+      const proximos = Object.values(assuntos).filter((x) => situacao(x) === "livre").slice(0, 3);
+      return `<section class="heroi" style="margin-bottom:16px"><div><span class="rotulo">${esc(nomeDia)} · ${esc(foco)}</span>
+          <h2>${dia === 0 ? "Hoje é folga. Descansar também é plano." : `${esc(a.id)} · ${esc(a.titulo)}`}</h2>
+          <p>${dia === 0 ? "Nada a cobrar hoje. Amanhã o Professor retoma do ponto em que você parou." : `Próximo nível: ${esc(NIVEIS[Math.min(nv + 1, 4)])}. 4 h por dia é bônus, nunca dívida.`}</p>
+          ${dia === 0 ? "" : `<div class="linha"><a class="btn a" href="#aula/${esc(a.id)}">${ic("play")}Começar o bloco</a><button class="btn f" style="color:#fff" type="button" data-foco="${esc(a.id)}">${ic("focus")}Modo foco</button></div>`}</div>
+          <div class="anel" style="--v:${(nv / 4) * 100}"><span>${nv}/4</span></div></section>
+        <div class="grade g3">
+          <section class="cartao"><h2>${ic("book", "i16")} Ler</h2>${m && m.ler.length ? `<ul class="lista">${m.ler.map((l) => `<li><div class="cresce"><strong>${esc(l.obra)}</strong><br><small>${esc(l.trecho)}</small></div></li>`).join("")}</ul>` : `<p style="color:var(--texto-2)">Sem leitura indicada no currículo para ${esc(a.id)}.</p>`}</section>
+          <section class="cartao"><h2>${ic("video", "i16")} Assistir antes</h2>${m && m.assistir.length ? `<ul class="lista">${m.assistir.map((v) => `<li><div class="cresce"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.titulo)}</a><br><small>${esc(v.plataforma)} · abre fora; o vídeo nunca entra no setup</small></div></li>`).join("")}</ul>` : `<p style="color:var(--texto-2)">Nenhum curso indicado para ${esc(a.id)}.</p>`}</section>
+          <section class="cartao"><h2>${ic("calendar", "i16")} Sua semana</h2><ul class="lista">${ROTINA.slice(1).concat([ROTINA[0]]).map(([d, f]) => `<li style="padding:6px 0"><div class="cresce"><strong${d === nomeDia ? ' style="color:var(--acao)"' : ""}>${esc(d)}</strong> · <small>${esc(f)}</small></div></li>`).join("")}</ul>
+            <p style="font-size:12px;color:var(--texto-2);margin:8px 0 0">Provas e entregas da Licenciatura entram aqui pelo Google Agenda, se você decidir conectar (falta).</p></section></div>
+        <section class="cartao" style="margin-top:16px"><span class="rotulo">Liberados para depois</span>
+          <ul class="lista" style="margin-top:8px">${proximos.map((x) => `<li><span class="estado livre">${ic("play", "i16")}</span><div class="cresce"><a href="#aula/${esc(x.id)}">${esc(x.id)} · ${esc(x.titulo)}</a><br><small>${esc(nomeTrilha(x.trilha))}</small></div></li>`).join("") || "<li>Nada liberado: passe na prova do assunto atual.</li>"}</ul></section>`;
     }
     function trilhas() {
       return `<div class="grade g-cards">${D.trilhas.map((t) => { const p = progressoTrilha(t); const esc_ = t.assuntos.filter((a) => a.escrito).length;
@@ -174,20 +179,60 @@
         ${filtroConteudo === "video" || filtroConteudo === "todos" ? `<div class="cartao" style="margin-bottom:16px"><div class="linha">${ic("video")}<div class="cresce"><strong>Suas videoaulas: 0</strong><br><small style="color:var(--texto-2)">Gravadas por você, guardadas no notebook e no backup, nunca no Git nem em IA. Aparecem aqui e no passo Videoaula de cada assunto.</small></div></div></div>` : ""}
         <div class="grade g-cards">${itens.map((x) => `<a class="cartao link" href="${esc(x.href)}" ${x.fora ? 'target="_blank" rel="noopener noreferrer"' : (x.passo !== undefined ? `data-ir-passo="${x.passo}"` : "")}><div class="topo-c"><span class="etiqueta ${x.tipo === "lab" ? "ok" : x.tipo === "video" ? "ac" : "ne"}">${ic(x.tipo, "i16")}${nomes[x.tipo]}</span>${x.fora ? ic("fora", "i16") : ""}</div><h3>${esc(x.titulo)}</h3><small style="color:var(--texto-2)">${esc(x.sub)}</small></a>`).join("")}</div>`;
     }
-    function revisoes() {
-      return `<div class="grade g3"><section class="cartao"><span class="rotulo">Cartões vencidos</span><p class="num" style="font-size:32px;margin:4px 0">12</p><span class="exemplo">exemplo · Anki</span></section>
-        <section class="cartao"><span class="rotulo">Erros registrados</span><p class="num" style="font-size:32px;margin:4px 0">3</p><small style="color:var(--texto-2)">viram questão da próxima prova</small></section>
-        <section class="cartao"><span class="rotulo">Ficha sem consulta</span><p class="num" style="font-size:32px;margin:4px 0">1</p><small style="color:var(--texto-2)">0.1 · refazer em 7 dias</small></section></div>
-        <button class="btn p" type="button" data-toast="No real: just professor revisar (automático). Abre os cartões vencidos em blocos de 10." style="margin-top:16px">${ic("rotate")}Revisar agora (10 cartões)</button>`;
+    function revisar() {
+      const erros = [["0.1", "conceito", "Confundi condição necessária com suficiente"], ["0.1", "atenção", "Troquei o sinal da negação"], ["0.2", "procedimento", "Pulei um passo da tabela-verdade"]];
+      return `<div class="grade g4">
+          <section class="cartao"><span class="rotulo">Cartões vencidos</span><p class="num" style="font-size:28px;margin:4px 0">12</p><small style="color:var(--texto-2)">Anki, intervalos crescentes</small></section>
+          <section class="cartao"><span class="rotulo">Erros no caderno</span><p class="num" style="font-size:28px;margin:4px 0">${erros.length}</p><small style="color:var(--texto-2)">viram questão da próxima prova</small></section>
+          <section class="cartao"><span class="rotulo">Fichas a refazer</span><p class="num" style="font-size:28px;margin:4px 0">1</p><small style="color:var(--texto-2)">0.1 · sem consulta, em 7 dias</small></section>
+          <section class="cartao"><span class="rotulo">Simulado intercalado</span><p class="num" style="font-size:28px;margin:4px 0">10</p><small style="color:var(--texto-2)">questões de assuntos já feitos</small></section></div>
+        <div class="linha" style="margin:16px 0"><button class="btn p" type="button" data-toast="No real: just professor revisar (automático). Abre os cartões vencidos em blocos de 10.">${ic("rotate")}Revisar 10 cartões</button>
+          <button class="btn" type="button" data-toast="Falta (A3): simulado que mistura questões de assuntos diferentes já estudados; misturar ajuda a lembrar mais do que repetir um assunto só.">${ic("target")}Fazer simulado intercalado</button></div>
+        <section class="cartao"><div class="topo-c"><h2 style="margin:0">Caderno de erros</h2><span class="exemplo">exemplo</span></div>
+          <table class="tabela"><thead><tr><th>Assunto</th><th>Tipo</th><th>O que aconteceu</th><th></th></tr></thead><tbody>${erros.map(([a, t, o]) => `<tr><td class="num">${a}</td><td><span class="etiqueta ${t === "conceito" ? "er" : t === "atenção" ? "al" : "ne"}">${t}</span></td><td>${esc(o)}</td><td><small>vira questão e cartão</small></td></tr>`).join("")}</tbody></table>
+          <div class="linha" style="margin-top:12px"><button class="btn pq" type="button" data-receita="erro">${ic("pencil", "i16")}Registrar um erro</button><button class="btn pq" type="button" data-receita="atrito">Registrar o que travou</button></div></section>`;
     }
-    function certificacoes() {
-      return `<div class="grade g3">${D.certificacoes.map((t) => `<section class="cartao"><span class="rotulo">${esc(t.nome)}</span><ul class="lista" style="margin-top:8px">${t.itens.sort((a, b) => a.ordem - b.ordem).map((i) => `<li>${ic("award", "i16")}<div class="cresce">${esc(i.nome)}<br><small>${esc(i.status)}</small></div></li>`).join("")}</ul></section>`).join("")}</div>
-        <p style="color:var(--texto-2);font-size:13px">Vem de data/certificacoes.json. Certificado próprio por trilha concluída fica para o Instituto (fase I4).</p>`;
+    function leituras() {
+      const sit = { tenho: ["ok", "você tem"], comprar: ["al", "comprar"], "gratis-online": ["ne", "grátis online"] };
+      return `<div class="grade g-cards">${D.biblioteca.livros.map((l) => { const [cor, txt] = sit[l.situacao] || ["ne", l.situacao];
+          return `<section class="cartao"><div class="topo-c"><span class="etiqueta ${cor}">${esc(txt)}</span><small style="color:var(--texto-2)">${l.assuntos.map(esc).join(", ")}</small></div><h3>${esc(l.titulo)}</h3><small style="color:var(--texto-2)">${esc(l.autor)}</small></section>`; }).join("")}</div>
+        <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">${ic("pencil", "i16")} Registro de leitura</h2><span class="exemplo">exemplo</span></div>
+          <ul class="lista"><li><div class="cresce"><strong>Matemática Básica</strong> · Parte I<br><small>12 páginas hoje · resumo com as suas palavras, ligado ao 0.2</small></div></li></ul>
+          <div class="quadro"><b>Regra da biblioteca</b>${esc(D.biblioteca.regra)}</div>
+          <button class="btn pq" type="button" data-receita="livros">${ic("book", "i16")}Ver a biblioteca no terminal</button></section>`;
     }
-    function agenda() {
-      const blocos = [["Seg", "noite", "Bloco profundo"], ["Ter–Sáb", "6h30", "Bloco de 25 min + revisão"], ["Qui", "manhã", "Bloco profundo"], ["Dom", "—", "Folga"]];
-      return `<section class="cartao"><h2>Sua semana de estudo</h2><ul class="lista">${blocos.map(([d, h, o]) => `<li>${ic("calendar", "i16")}<div class="cresce"><strong>${d}</strong> · ${h}<br><small>${o}</small></div></li>`).join("")}</ul>
-        <p style="color:var(--texto-2);font-size:13px;margin:12px 0 0">Datas da Licenciatura (provas e entregas) entram aqui pelo Google Agenda, como o calendário acadêmico da Estácio. Precisa da sua decisão de conectar.</p></section>`;
+    function validar() {
+      const passos = [["Cada afirmação tem fonte", "o fontes citar confere o trecho letra por letra na fonte original", "ok"], ["Termos do glossário", "cada termo bate com a definição da fonte", "ok"], ["Contradições", "a IA local aponta onde a nota diverge das fontes; ela não reescreve a sua nota", "al"], ["Exercícios conferem", "N1 a N4 cobram o que a nota diz", "ne"], ["Revisão de quem sabe", "professor da Licenciatura ou mentor confirma; sem isso a nota não vira livro nem aula paga", "ne"]];
+      const notas = [["0.1 · Lógica proposicional", "aprovada pela revisão humana", "ok"], ["0.2 · Linguagem matemática e lógica", "1 contradição para você olhar", "al"], ["0.5 · Representação de números", "aguardando a sua escrita", "ne"]];
+      return `<p class="sub" style="margin-bottom:12px">Como aluno, você não consegue garantir sozinho que a nota está certa. Por isso cada nota passa por 5 checagens antes de virar aula, livro ou conteúdo.</p>
+        <div class="grade g2" style="align-items:start">
+          <section class="cartao"><h2>As 5 checagens</h2><ol class="lista">${passos.map(([t, d], i) => `<li><span class="estado livre">${i + 1}</span><div class="cresce"><strong>${esc(t)}</strong><br><small>${esc(d)}</small></div></li>`).join("")}</ol></section>
+          <section class="cartao"><div class="topo-c"><h2 style="margin:0">Suas notas</h2><span class="exemplo">exemplo</span></div><ul class="lista">${notas.map(([n, s, c]) => `<li><div class="cresce"><strong>${esc(n)}</strong><br><small>${esc(s)}</small></div><span class="etiqueta ${c}">${c === "ok" ? "validada" : c === "al" ? "atenção" : "pendente"}</span></li>`).join("")}</ul>
+            <button class="btn p" type="button" style="margin-top:12px" data-toast="Falta (P0): validar roda as checagens 1 a 4 no notebook e põe a nota na fila de revisão humana; nada é publicado antes do seu ok.">${ic("check", "i16")}Validar uma nota</button></section></div>
+        <section class="cartao" style="margin-top:16px"><h2>${ic("artigo", "i16")} Glossário</h2><p style="color:var(--texto-2);margin:0">Falta (A3): cada termo com a definição da fonte e <strong>onde você vai usá-lo</strong> no setup (por exemplo, "commit" ligado ao Git das camadas Windows e Linux), para estudar já sabendo para que serve.</p></section>`;
+    }
+    function carreira() {
+      return `<p class="sub" style="margin-bottom:12px">O Recrutador transforma o que você estudou em respostas de entrevista e te avalia como entrevistador. ${esc(D.recrutador.pronto)}</p>
+        <div class="grade g-cards">${D.recrutador.formatos.map((f) => `<section class="cartao"><h3>${esc(f.nome)}</h3><small style="color:var(--texto-2)">${esc(f.estilo)}</small><div class="linha" style="margin-top:12px"><span class="etiqueta ne">0 de 3 simulações</span><button class="btn pq p" type="button" data-receita="recrutador">Simular</button></div></section>`).join("")}</div>
+        <section class="cartao" style="margin-top:16px"><h2>Escala do entrevistador</h2><ul class="lista">${Object.entries(D.recrutador.escala).map(([n, t]) => `<li><span class="nivel">${esc(n)}</span><div class="cresce">${esc(t)}</div></li>`).join("")}</ul></section>
+        <h2 style="margin-top:24px">Certificações</h2>
+        <div class="grade g3">${D.certificacoes.map((t) => `<section class="cartao"><span class="rotulo">${esc(t.nome)}</span><ul class="lista" style="margin-top:8px">${t.itens.slice().sort((a, b) => a.ordem - b.ordem).map((i) => `<li>${ic("award", "i16")}<div class="cresce">${esc(i.nome)}<br><small>${esc(i.status)}</small></div></li>`).join("")}</ul></section>`).join("")}</div>`;
+    }
+    function progresso() {
+      const totalMin = D.modulos.reduce((s, m) => s + (m.min || 0), 0);
+      const feitos = D.modulos.filter((m) => (nivel[m.etapa] || 0) >= 3).reduce((s, m) => s + (m.min || 0), 0);
+      const semanas = Math.ceil((totalMin - feitos) / 60 / semana.meta);
+      return `<div class="grade g4">
+          <section class="cartao"><span class="rotulo">Currículo</span><p class="num" style="font-size:24px;margin:4px 0">${D.modulos.length} módulos</p><small style="color:var(--texto-2)">${Math.round(totalMin / 60)} h estimadas no total</small></section>
+          <section class="cartao"><span class="rotulo">Previsão a 20 h/semana</span><p class="num" style="font-size:24px;margin:4px 0">~${semanas} semanas</p><small style="color:var(--texto-2)">estimativa pelo tempo de cada módulo</small></section>
+          <section class="cartao"><span class="rotulo">Retenção nas revisões</span><p class="num" style="font-size:24px;margin:4px 0">—</p><small style="color:var(--texto-2)">acerto no Anki (falta medir)</small></section>
+          <section class="cartao"><span class="rotulo">Estimado × real</span><p class="num" style="font-size:24px;margin:4px 0">—</p><small style="color:var(--texto-2)">vem do just atrito</small></section></div>
+        <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Níveis do Professor</h2><span class="exemplo">exemplo</span></div>
+          <div class="grade g4">${[1, 2, 3, 4].map((n) => { const q = Object.values(nivel).filter((v) => v >= n).length; return `<div><span class="num" style="font-size:24px">${q}</span><br><small style="color:var(--texto-2)">${esc(NIVEIS[n])}</small></div>`; }).join("")}</div>
+          <p style="margin:12px 0 0;font-size:13px;color:var(--texto-2)">“Ensinou” só vale quando você dá a aula de verdade (docs/professor/metodo.md).</p></section>
+        <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Sua semana</h2><span class="exemplo">exemplo</span></div>
+          <div class="linha" style="justify-content:space-between"><span><span class="num" style="font-size:24px">${semana.horas}</span> / ${semana.meta} h</span><span class="etiqueta ac">${ic("flame", "i16")}${semana.sequencia} dias seguidos</span></div>
+          <div class="progresso p" style="margin-top:8px"><i style="width:${(100 * semana.horas) / semana.meta}%"></i></div></section>`;
     }
   };
 
@@ -246,7 +291,7 @@
       case "artigo": return artigo(a, m, obj);
       case "lab": return laboratorio(a, m);
       case "exe": return `<p>Os quatro níveis do livro Lógica e Máquina, com gabarito comentado (o porquê de cada resposta).</p>${[["N1", "Reconhecimento"], ["N2", "Aplicação direta"], ["N3", "Combinada e “encontre o erro”"], ["N4", "Desafio ou mini-projeto real"]].map(([n, d]) => `<div class="exercicio"><span class="nivel">${n}</span><div class="cresce"><strong>${d}</strong><br><small style="color:var(--texto-2)">No real: questões do AM Mentor, corrigidas na hora</small></div><button class="btn pq" type="button" data-toast="No real: abre as questões ${n} de ${esc(a.id)}.">Fazer</button></div>`).join("")}`;
-      case "ficha": return `<p>Feche tudo e escreva a ficha dupla: a ideia, o código, por que importa e a ligação com o próximo assunto. Ela vira material de aula e resposta de entrevista (Recrutador).</p><div class="quadro"><b>Pare e responda</b>Ensine em 3 a 5 frases, sem jargão.</div>`;
+      case "ficha": return `<p>Feche tudo e escreva a ficha dupla: a ideia, o código, por que importa e a ligação com o próximo assunto. Ela vira material de aula e resposta de entrevista (Recrutador).</p><div class="quadro"><b>Pare e responda</b>Ensine em 3 a 5 frases, sem jargão.</div><button class="btn" type="button" data-toast="Falta (P0): validar confere cada afirmação na fonte, aponta contradições pela IA local e põe a nota na fila de revisão humana.">${ic("check", "i16")}Validar esta nota</button>`;
       case "prova": return `<p>A prova do assunto decide o nível “passou na prova” e abre os assuntos que dependem deste. Errou? Vira cartão e volta na revisão, como as avaliações da Estácio, mas sem nota para ninguém além de você.</p><button class="btn p" type="button" data-toast="No real: just professor prova ${esc(a.id)} (automático).">${ic("target")}Começar a prova</button>`;
       default: return `<p>Colher transforma as suas notas em aula, lista N1–N4 e cartões do Anki. Como gera material para a turma, pede o seu ok.</p><button class="btn a" type="button" data-toast="Foi para “Para você decidir”: colher ${esc(a.id)} (pede seu ok, vale 30 min).">Pedir para colher</button>`;
     }

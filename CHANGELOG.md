@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.67.0] - 2026-11-30
+
+### Adicionado
+- **Estudar ampliado no protótipo**, com 8 abas:
+  - **Hoje:** o bloco do dia pela rotina real do `CONTINUAR.md`, o que ler e o curso indicado do currículo; domingo é folga.
+  - **Trilhas** e **Conteúdos**, como antes.
+  - **Revisar:** cartões vencidos, caderno de erros (`just erro`), fichas a refazer e simulado intercalado.
+  - **Leituras:** os 9 livros da biblioteca, com situação e assuntos, o registro de leitura e a regra de direitos.
+  - **Validar notas:** as 5 checagens (fonte conferida, glossário, contradições pela IA local, exercícios, revisão de quem sabe), com fila por nota, mais o glossário com "onde você usa".
+  - **Carreira:** os 9 formatos do Recrutador, com a escala e a regra de "pronto", e as certificações.
+  - **Progresso:** total do currículo e previsão a 20 h por semana (calculada pelo tempo de cada módulo), retenção e estimado × real.
+- 8 requisitos funcionais novos de estudo (RF26 a RF33) e os elementos do Estudar atualizados em `data/central-telas.json`.
+- Botão "Validar esta nota" no passo Ficha da aula; o teste de navegador cobre as 8 abas.
+
+### Corrigido
+- A agenda do protótipo mostrava uma rotina inventada; agora usa a rotina real (seg e qua ofício e setup, ter Akita, qui bloco profundo, sex matemática, sáb ofício leve e física, dom folga).
+
 ## [2.66.0] - 2026-11-30
 
 ### Adicionado

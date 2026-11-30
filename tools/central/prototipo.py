@@ -46,6 +46,8 @@ def montar(raiz: Path = RAIZ) -> dict:
         telas = _ler("data/central-telas.json")
         livros = _ler("data/livros.json")
         custos = _ler("data/custos.json")
+        biblioteca = _ler("data/biblioteca.json")
+        recrutador = _ler("data/recrutador/formatos.json")
     finally:
         RAIZ = antiga
 
@@ -58,6 +60,9 @@ def montar(raiz: Path = RAIZ) -> dict:
     modulos = [{"id": m["id"], "trilha": m["trilha"], "etapa": m.get("etapa", ""), "titulo": m["titulo"],
                 "objetivos": m.get("objetivos", [])[:3], "pratica": m.get("pratica", ""),
                 "fontes": m.get("fontes", [])[:3], "min": m.get("estimado_min", 0),
+                "ler": m.get("ler", []), "assistir": [{"plataforma": a.get("plataforma", ""), "titulo": a.get("titulo", ""), "url": a.get("url", "")}
+                                                      for a in m.get("assistir", [])],
+                "trimestre": m.get("trimestre", 0), "profundidade": m.get("profundidade", ""),
                 "leituras": [{"titulo": akita[s]["titulo"], "url": akita[s]["url"], "video": akita[s]["video"],
                               "min": max(1, round(akita[s].get("palavras", 0) / 200))}
                              for s in m.get("akita_posts", []) if s in akita]}
@@ -109,6 +114,12 @@ def montar(raiz: Path = RAIZ) -> dict:
         "elementos_comuns": telas["elementos_comuns"],
         "livros": [{"id": l["id"], "titulo": l["titulo"], "subtitulo": l.get("subtitulo", "")} for l in livros["livros"]],
         "livros_estado": livros["estado"],
+        "biblioteca": {"regra": biblioteca["regra"], "livros": [
+            {"titulo": l["titulo"], "autor": l.get("autor", ""), "situacao": l.get("situacao", ""),
+             "assuntos": [a["etapa"] for a in l.get("assuntos", [])]} for l in biblioteca["livros"]]},
+        "recrutador": {"escala": recrutador["escala"], "pronto": recrutador["pronto"],
+                       "formatos": [{"id": f["id"], "nome": f["nome"], "estilo": f.get("estilo", ""), "mercado": f.get("mercado", "")}
+                                    for f in recrutador["formatos"]]},
         "custos": [{"item": i["item"], "hoje": i.get("hoje", ""), "decisao": i.get("decisao", ""), "motivo": i.get("motivo", "")}
                    for i in custos["itens"]],
     }

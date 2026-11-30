@@ -130,6 +130,10 @@
       ],
       "elementos": [
         {
+          "nome": "Hoje: bloco do dia pela rotina, o que ler e o que assistir",
+          "estado": "pronto"
+        },
+        {
           "nome": "Jornada e trilhas",
           "estado": "pronto"
         },
@@ -138,11 +142,35 @@
           "estado": "pronto"
         },
         {
-          "nome": "Modo foco",
+          "nome": "Modo foco com protocolo",
           "estado": "pronto"
         },
         {
-          "nome": "Revisões (Anki)",
+          "nome": "Revisão espaçada (Anki)",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Caderno de erros",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Simulado intercalado",
+          "estado": "falta"
+        },
+        {
+          "nome": "Leituras: biblioteca e registro de leitura",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Validação de notas contra as fontes e revisão humana",
+          "estado": "falta"
+        },
+        {
+          "nome": "Glossário: cada termo e onde você usa",
+          "estado": "falta"
+        },
+        {
+          "nome": "Carreira: entrevistas do Recrutador",
           "estado": "parcial"
         },
         {
@@ -150,12 +178,12 @@
           "estado": "pronto"
         },
         {
-          "nome": "Agenda da Licenciatura",
-          "estado": "falta"
+          "nome": "Progresso: horas, níveis, retenção e previsão",
+          "estado": "parcial"
         },
         {
-          "nome": "Recrutador (respostas de entrevista)",
-          "estado": "parcial"
+          "nome": "Agenda da Licenciatura",
+          "estado": "falta"
         }
       ]
     },
@@ -753,6 +781,62 @@
       "texto": "Usuários, papéis e organizações, para clientes e professores depois",
       "estado": "parcial",
       "fase": "A1"
+    },
+    {
+      "id": "RF26",
+      "grupo": "Estudo",
+      "texto": "Plano do dia pela rotina real: bloco, assunto, o que ler e o curso indicado",
+      "estado": "parcial",
+      "fase": "A3"
+    },
+    {
+      "id": "RF27",
+      "grupo": "Estudo",
+      "texto": "Caderno de erros: cada erro vira questão da próxima prova e cartão de revisão",
+      "estado": "parcial",
+      "fase": "A3"
+    },
+    {
+      "id": "RF28",
+      "grupo": "Estudo",
+      "texto": "Simulado intercalado misturando assuntos já estudados",
+      "estado": "falta",
+      "fase": "A3"
+    },
+    {
+      "id": "RF29",
+      "grupo": "Estudo",
+      "texto": "Registro de leitura ligado ao livro e ao assunto, só com as suas palavras",
+      "estado": "parcial",
+      "fase": "M1"
+    },
+    {
+      "id": "RF30",
+      "grupo": "Estudo",
+      "texto": "Validar cada nota: afirmação com fonte conferida, contradições apontadas pela IA local e fila de revisão humana",
+      "estado": "falta",
+      "fase": "P0"
+    },
+    {
+      "id": "RF31",
+      "grupo": "Estudo",
+      "texto": "Glossário: cada termo com a definição da fonte e onde você vai usá-lo no setup",
+      "estado": "falta",
+      "fase": "A3"
+    },
+    {
+      "id": "RF32",
+      "grupo": "Estudo",
+      "texto": "Simulação de entrevista pelos 9 formatos do Recrutador, pronto quando as 3 últimas tiverem nota 3 ou 4",
+      "estado": "parcial",
+      "fase": "A3"
+    },
+    {
+      "id": "RF33",
+      "grupo": "Estudo",
+      "texto": "Progresso com horas por trilha, retenção nas revisões e previsão de término pelo currículo",
+      "estado": "parcial",
+      "fase": "A3"
     }
   ],
   "requisitos_nao_funcionais": [
