@@ -44,6 +44,20 @@ class TestPrototipo(unittest.TestCase):
         self.assertTrue(leituras)
         self.assertTrue(all(x["url"].startswith("https://") and x["min"] >= 1 for x in leituras))
 
+    def test_materiais_ficam_em_amtech_com_regra_de_ia(self):
+        m = json.loads((prototipo.RAIZ / "data/materiais.json").read_text(encoding="utf-8"))
+        ids = [d["id"] for d in m["destinos"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for d in m["destinos"]:
+            self.assertTrue(d["pasta"].startswith(m["raiz"] + "/"), d["id"])
+            self.assertIn(d["ia_nuvem"], ("nunca", "trecho", "depois-da-limpeza", "com-termo", "sim"), d["id"])
+            self.assertTrue(d["regra"] and d["sinais"], d["id"])
+        for sigiloso in ("pessoal", "cursos"):
+            self.assertEqual(next(d for d in m["destinos"] if d["id"] == sigiloso)["ia_nuvem"], "nunca")
+        fontes = (prototipo.RAIZ / "tools/fontes/fontes.py").read_text(encoding="utf-8")
+        self.assertIn("~/AMtech/estudo", fontes)  # o destino estudo é a pasta que as fontes já usam
+        self.assertIn("~/AMtech/estudo", ids and [d["pasta"] for d in m["destinos"]])
+
     def test_check_passa_com_arquivo_em_dia(self):
         self.assertEqual(prototipo.SAIDA.read_text(encoding="utf-8"), prototipo.texto(self.d))
 

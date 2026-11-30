@@ -64,7 +64,7 @@ estuda, ensina, vende e constrói sozinho, com TDAH (uma porta só, uma ação p
 
 ## Consequências
 
-- Próximo PR, se você aprovar a direção: fase **A0** (`data/aura.json` + `aura.css` gerado + `--check`). Depois a **A1** (casca e Início) no servidor da Central.
+- Próximo PR, se você aprovar a direção: fase **A0** (`data/aura.json` + `aura.css` gerado + `--check`). A ordem seguinte está na [ADR 0027](0027-central-sem-notebook-casca-e-materiais.md): `just guardar` → **A1** (casca com menu opcional, em Jinja2) → caixa postal.
 - A aba Estudar vira a fase A3 com os padrões acima; nenhuma tela nova executa nada fora da allowlist (`data/central.json`).
 - O artefato antigo "Central AMtech" no claude.ai fica desatualizado; o novo é "Minha AMtech v2".
 

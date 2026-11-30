@@ -1,0 +1,77 @@
+{
+  "_comment": "Destinos do just guardar (ADR 0027, decisão 5). Escrito à mão. Tudo fica em ~/AMtech: fora do Git e dentro do backup diário. 'sinais' são pistas para sugerir o destino (as regras do acervo decidem o resto); o guardar sempre mostra a sugestão e só move com o seu ok.",
+  "raiz": "~/AMtech",
+  "entrada_celular": "~/AMtech/entrada-celular",
+  "destinos": [
+    {
+      "id": "estudo",
+      "nome": "Estudo",
+      "pasta": "~/AMtech/estudo",
+      "exemplos": "livros que você tem, faculdade, documentação oficial, transcrições",
+      "ia_nuvem": "trecho",
+      "regra": "Só trecho curto confirmado pelo fontes citar; livro inteiro nunca.",
+      "sinais": ["livro", "capitulo", "apostila", "licenciatura", "faculdade", "documentacao", "handbook", "manual", "transcricao"],
+      "ordem": 1
+    },
+    {
+      "id": "editora",
+      "nome": "Livros da Editora",
+      "pasta": "~/AMtech/editora",
+      "exemplos": "referências, trechos citados, cursos que embasam cada livro",
+      "ia_nuvem": "trecho",
+      "regra": "Só trecho curto citado, sempre com a fonte.",
+      "sinais": ["referencia", "bibliografia", "logica-e-maquina", "editora", "volume"],
+      "ordem": 1
+    },
+    {
+      "id": "cursos",
+      "nome": "Cursos que você assina",
+      "pasta": "~/AMtech/cursos",
+      "exemplos": "Alura, Udemy, Rocketseat, DIO: nome, módulo, link, certificado e as suas notas",
+      "ia_nuvem": "nunca",
+      "regra": "Vídeo e transcrição de curso pago nunca entram no setup; guarde só certificado e as suas notas.",
+      "sinais": ["alura", "udemy", "rocketseat", "dio", "certificado", "curso"],
+      "ordem": 2
+    },
+    {
+      "id": "aulas",
+      "nome": "Aulas da escola",
+      "pasta": "~/AMtech/aulas",
+      "exemplos": "planos, slides, provas, atividades",
+      "ia_nuvem": "depois-da-limpeza",
+      "regra": "Só depois da limpeza de dados de aluno; nome, nota, foto e voz de aluno nunca.",
+      "sinais": ["plano-de-aula", "aula", "prova", "atividade", "emti", "slides", "turma"],
+      "ordem": 2
+    },
+    {
+      "id": "midia",
+      "nome": "Seus conteúdos",
+      "pasta": "~/AMtech/midia",
+      "exemplos": "videoaulas, artigos, posts, roteiros, fotos",
+      "ia_nuvem": "sim",
+      "regra": "É seu. Videoaula de um assunto vai para midia/videoaulas/ID.",
+      "sinais": ["videoaula", "roteiro", "post", "thumbnail", ".mp4", ".mov", ".vtt"],
+      "ordem": 3
+    },
+    {
+      "id": "clientes",
+      "nome": "Clientes",
+      "pasta": "~/AMtech/clientes",
+      "exemplos": "briefing, contrato, material do cliente, entregas (uma pasta por cliente)",
+      "ia_nuvem": "com-termo",
+      "regra": "Só com termo assinado que permita; senhas e acessos do cliente vão para o KeePassXC, nunca para a pasta.",
+      "sinais": ["cliente", "briefing", "contrato", "proposta", "orcamento", "entrega"],
+      "ordem": 3
+    },
+    {
+      "id": "pessoal",
+      "nome": "Pessoal",
+      "pasta": "~/AMtech/pessoal",
+      "exemplos": "documentos, contracheques, extratos, impostos",
+      "ia_nuvem": "nunca",
+      "regra": "Nunca vai para IA nem é convertido; fica guardado e no backup.",
+      "sinais": ["contracheque", "extrato", "irpf", "fatura", "rg", "cnh", "comprovante"],
+      "ordem": 4
+    }
+  ]
+}

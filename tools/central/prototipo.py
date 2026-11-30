@@ -40,6 +40,7 @@ def montar(raiz: Path = RAIZ) -> dict:
         fontes = _ler("data/fontes.json")["documentacoes"]
         akita = {p["slug"]: p for p in _ler("data/akita/indice.json")}
         labs = _ler("data/laboratorios.json")["laboratorios"]
+        materiais = _ler("data/materiais.json")
     finally:
         RAIZ = antiga
 
@@ -83,6 +84,9 @@ def montar(raiz: Path = RAIZ) -> dict:
         "docs": dict(sorted(docs.items())),
         "laboratorios": [{k: lab[k] for k in ("id", "titulo", "tipo", "assuntos", "onde", "nivel", "subir", "conferir", "limpar")}
                          for lab in labs],
+        "materiais": {"entrada_celular": materiais["entrada_celular"],
+                      "destinos": [{k: d[k] for k in ("id", "nome", "pasta", "exemplos", "ia_nuvem", "regra", "sinais", "ordem")}
+                                   for d in materiais["destinos"]]},
         "receitas": {"total": len(central["receitas"]), "por_nivel": dict(sorted(niveis.items()))},
     }
 

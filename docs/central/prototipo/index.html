@@ -64,6 +64,7 @@ h2{font-size:16px;font-weight:600;margin:0 0 12px}
 h3{font-size:14px;font-weight:600;margin:0 0 4px}
 .sub{color:var(--texto-2);margin:0 0 24px}
 .grade{display:grid;gap:16px}
+.grade>*{min-width:0}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g-cards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r);padding:16px;box-shadow:var(--s-sm)}
@@ -155,7 +156,7 @@ h3{font-size:14px;font-weight:600;margin:0 0 4px}
 .msg.eu{align-self:flex-end;background:var(--primaria);color:#fff;border-color:var(--primaria)}
 .degraus{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .caixa-pedido{display:flex;gap:8px;margin-top:16px}
-.caixa-pedido input{flex:1;min-height:44px;border:1px solid var(--borda);border-radius:var(--r);padding:0 12px;background:var(--superficie)}
+.caixa-pedido input{flex:1;min-width:0;min-height:44px;border:1px solid var(--borda);border-radius:var(--r);padding:0 12px;background:var(--superficie)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--borda);background:var(--superficie);cursor:pointer;font-size:13px}
 .chip:hover{border-color:var(--primaria)}
@@ -181,6 +182,24 @@ h3{font-size:14px;font-weight:600;margin:0 0 4px}
 .saida{font:13px/1.6 var(--mono);background:var(--primaria);color:#E6EEF0;border-radius:var(--r);padding:12px;margin:8px 0 0;white-space:pre-wrap;min-height:48px}
 .cmd{font:12px/1.5 var(--mono);background:var(--fundo);border:1px solid var(--borda);border-radius:var(--r-p);padding:2px 6px;overflow-wrap:anywhere}
 .chip[aria-pressed=true]{background:var(--primaria);color:#fff;border-color:var(--primaria)}
+
+/* Menu fixo opcional (ADR 0027, decisão 2) */
+.so-sem-menu{display:none}
+body.sem-menu .casca{grid-template-columns:1fr}
+body.sem-menu .trilho,body.sem-menu .barra{display:none}
+body.sem-menu .so-sem-menu{display:grid}
+body.sem-menu main{padding-bottom:24px}
+#alternar-menu[aria-pressed=false]{background:var(--primaria-suave);border-color:var(--primaria-suave)}
+.pedido-topo{background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r);padding:16px;box-shadow:var(--s-sm)}
+.pedido-topo .caixa-pedido{margin-top:0}
+.resposta-inicio:empty{display:none}
+.resposta-inicio{margin-top:12px}
+.arquivo{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--borda)}
+.arquivo:first-child{border-top:0}
+.arquivo .nome{overflow-wrap:anywhere;font-weight:500}
+.soltar{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 16px;border:2px dashed var(--borda);border-radius:var(--r);text-align:center;color:var(--texto-2);cursor:pointer}
+.soltar.sobre{border-color:var(--primaria);background:var(--primaria-suave)}
+@media (max-width:768px){.arquivo{grid-template-columns:1fr}#rotulo-menu{display:none}}
 
 @media (max-width:1024px){.player{grid-template-columns:1fr}.sumario{position:static;max-height:none}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:768px){
@@ -211,9 +230,11 @@ h3{font-size:14px;font-weight:600;margin:0 0 4px}
   </nav>
   <div class="principal">
     <header class="topo">
+      <button class="icone-btn so-sem-menu" id="abrir-menu" type="button" aria-label="Abrir o menu"><svg class="i" data-i="menu"></svg></button>
       <button class="busca" id="abrir-paleta" type="button" aria-label="Procurar (Ctrl+K)"><svg class="i i16" data-i="search"></svg><span>Procurar assunto, tela ou comando…</span><kbd>Ctrl K</kbd></button>
       <span class="silencio" id="silencio"><svg class="i i16" data-i="moon"></svg>Silêncio até 6h30</span>
       <span style="flex:1"></span>
+      <button class="btn pq" id="alternar-menu" type="button" aria-pressed="true" title="Ligar ou desligar o menu fixo neste aparelho"><svg class="i i16" data-i="sidebar"></svg><span id="rotulo-menu">Menu fixo</span></button>
       <button class="icone-btn" id="abrir-decidir" type="button" aria-label="Para você decidir"><svg class="i" data-i="bell"></svg><span class="ponto" id="ponto-decidir"></span></button>
       <span class="avatar" aria-label="Alan">AM</span>
     </header>

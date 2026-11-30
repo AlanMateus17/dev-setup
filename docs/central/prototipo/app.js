@@ -37,6 +37,9 @@
     artigo: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/>',
     lab: '<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>',
     terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    sidebar: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    caixa: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
     fora: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   };
   const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
@@ -55,6 +58,7 @@
   const guardar = (k, v) => { try { localStorage.setItem("amtech-proto-" + k, JSON.stringify(v)); } catch (e) { /* armazenamento indisponível: segue em memória */ } };
   const ler = (k, padrao) => { try { const v = localStorage.getItem("amtech-proto-" + k); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } };
   const notas = ler("notas", {});
+  let menuFixo = ler("menu-fixo", true);
 
   // ---------- Dados derivados ----------
   const assuntos = {};
@@ -95,9 +99,11 @@
     const a = assuntos[atual]; const m = moduloDe(atual); const nv = nivel[atual] || 0;
     const h = new Date().getHours(); const saud = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
     const onda0 = D.ofertas.filter((o) => o.onda === 0);
-    return `<h1>${saud}, Alan</h1><p class="sub">Uma coisa por vez. Abaixo, só o que importa agora.</p>
-    <div class="grade" style="gap:24px">
-      <section class="heroi" aria-labelledby="continuar">
+    const caixa = `<section class="pedido-topo" aria-label="O que você quer fazer?">
+        <form class="caixa-pedido" id="form-inicio"><input id="pedido-inicio" placeholder="O que você quer fazer? Ex.: guardar um material, o que estudo hoje?" aria-label="O que você quer fazer?" autocomplete="off"><button class="btn p" type="submit">${ic("send")}Pedir</button></form>
+        <div class="chips">${["o que estudo hoje?", "guardar um material", "abrir rendas", "como está o backup?"].map((c) => `<button class="chip" type="button" data-chip-inicio="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+        <div class="resposta-inicio" id="resposta-inicio"></div></section>`;
+    const heroi = `<section class="heroi" aria-labelledby="continuar">
         <div><span class="rotulo">Continue de onde parou · ${esc(nomeTrilha(a.trilha))}</span>
           <h2 id="continuar">${esc(a.id)} · ${esc(a.titulo)}</h2>
           <p>${m ? esc(m.objetivos[0] || "") : "Próximo passo: " + esc(NIVEIS[nv + 1] || "revisar")}. Bloco de 25 min.</p>
@@ -105,11 +111,17 @@
           <div class="linha"><a class="btn a" href="#aula/${esc(a.id)}">${ic("play")}Continuar</a><button class="btn f" style="color:#fff" type="button" data-foco="${esc(a.id)}">${ic("focus")}Modo foco</button></div>
         </div>
         <div class="anel" style="--v:${(nv / 4) * 100}"><span>${nv}/4</span></div>
-      </section>
+      </section>`;
+    const decidir = `<section class="cartao" aria-labelledby="t-decidir"><div class="topo-c"><h2 id="t-decidir" style="margin:0">Para você decidir</h2><span class="etiqueta al">${decisoes.length}</span></div>
+          <ul class="lista">${decisoes.slice(0, 2).map((d) => `<li><div class="cresce"><strong>${esc(d.titulo)}</strong><br><small>vale por ${d.validade} min</small></div></li>`).join("") || "<li>Nada esperando você.</li>"}</ul>
+          <button class="btn pq" type="button" data-decidir style="margin-top:8px;width:100%">Ver e decidir</button></section>`;
+    if (!menuFixo) return `<h1>${saud}, Alan</h1><p class="sub">Menu fixo desligado: peça o que quiser. O menu fica no botão ☰ e no Ctrl K.</p>
+      <div class="grade" style="gap:24px">${caixa}${decidir}${heroi}</div>`;
+    return `<h1>${saud}, Alan</h1><p class="sub">Uma coisa por vez. Abaixo, só o que importa agora.</p>
+    <div class="grade" style="gap:24px">${caixa}
+      ${heroi}
       <div class="grade g3">
-        <section class="cartao" aria-labelledby="t-decidir"><div class="topo-c"><h2 id="t-decidir" style="margin:0">Para você decidir</h2><span class="etiqueta al">${decisoes.length}</span></div>
-          <ul class="lista">${decisoes.slice(0, 2).map((d) => `<li><div class="cresce"><strong>${esc(d.titulo)}</strong><br><small>vale por ${d.validade} min</small></div></li>`).join("")}</ul>
-          <button class="btn pq" type="button" data-decidir style="margin-top:8px;width:100%">Ver e decidir</button></section>
+        ${decidir}
         <section class="cartao" aria-labelledby="t-semana"><div class="topo-c"><h2 id="t-semana" style="margin:0">Sua semana</h2><span class="exemplo">exemplo</span></div>
           <div class="linha" style="justify-content:space-between"><span><span class="num" style="font-size:24px">${semana.horas}</span> / ${semana.meta} h</span><span class="etiqueta ac">${ic("flame", "i16")}${semana.sequencia} dias seguidos</span></div>
           <div class="progresso p" style="margin-top:8px"><i style="width:${(100 * semana.horas) / semana.meta}%"></i></div>
@@ -326,13 +338,52 @@
     w.postMessage(codigo);
   }
 
+  // ---------- Guardar material (ADR 0027, decisão 5): sugere o destino, mostra a regra, só move com o seu ok ----------
+  const DESTINOS = D.materiais.destinos;
+  const IA_TXT = { nunca: "nunca vai para IA na nuvem", trecho: "só trecho curto citado", "depois-da-limpeza": "só depois da limpeza de dados de aluno", "com-termo": "só com termo assinado do cliente", sim: "pode ir para IA" };
+  let arquivos = [];
+  function sugerir(nome) {
+    const n = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    let melhor = null, pontos = 0;
+    DESTINOS.forEach((d) => { const p = d.sinais.filter((s) => n.includes(s)).length; if (p > pontos) { pontos = p; melhor = d.id; } });
+    return { destino: melhor, certeza: pontos > 0 };
+  }
+  telas.guardar = () => `<h1>Guardar material</h1><p class="sub">Uma porta só para tudo que você quer pôr no setup. Fica em ${esc("~/AMtech")}: fora do Git e no backup diário.</p>
+    <div class="grade g2" style="align-items:start">
+      <section class="cartao">
+        <label class="soltar" id="soltar" for="arquivos">${ic("caixa", "i28")}<strong>Solte arquivos aqui ou toque para escolher</strong><span>Nada sai deste navegador. No real, o just guardar move só depois do seu ok.</span></label>
+        <input type="file" id="arquivos" multiple hidden data-arquivos>
+        <div id="lista-arquivos" style="margin-top:12px"></div>
+      </section>
+      <section class="cartao"><h2>Para onde cada coisa vai</h2><ul class="lista">${DESTINOS.slice().sort((a, b) => a.ordem - b.ordem).map((d) => `<li><span class="etiqueta ${d.ia_nuvem === "nunca" ? "er" : d.ia_nuvem === "sim" ? "ok" : "al"}">${esc(d.nome)}</span><div class="cresce"><small>${esc(d.exemplos)}</small><br><code class="cmd">${esc(d.pasta)}</code> · <small>${esc(IA_TXT[d.ia_nuvem])}</small></div></li>`).join("")}</ul>
+        <div class="quadro"><b>Do celular, sem nuvem</b>Solte o arquivo na pasta Entrada do Syncthing. Ele chega em <code class="cmd">${esc(D.materiais.entrada_celular)}</code> quando o notebook estiver ligado e aparece aqui para você decidir o destino.</div></section>
+    </div>`;
+  function pintarArquivos() {
+    const el = $("#lista-arquivos"); if (!el) return;
+    el.innerHTML = arquivos.length ? arquivos.map((f, i) => { const d = DESTINOS.find((x) => x.id === f.destino);
+      return `<div class="arquivo"><div><div class="nome">${esc(f.nome)}</div><small style="color:var(--texto-2)">${f.certeza ? "sugestão pelo nome" : "não reconheci: escolha o destino"}${d ? " · " + esc(d.regra) : ""}</small></div>
+        <select class="campo" data-destino="${i}" aria-label="Destino de ${esc(f.nome)}"><option value="">Escolha…</option>${DESTINOS.map((x) => `<option value="${x.id}" ${x.id === f.destino ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div>`; }).join("")
+      + `<button class="btn p" type="button" data-guardar style="margin-top:12px;width:100%" ${arquivos.every((f) => f.destino) ? "" : "disabled"}>${ic("check", "i16")}Guardar ${arquivos.length} arquivo(s)</button>`
+      : "";
+    pintarIcones(el);
+  }
+  function receberArquivos(lista) {
+    arquivos = arquivos.concat(Array.from(lista).map((f) => Object.assign({ nome: f.name }, sugerir(f.name)))); pintarArquivos();
+  }
+
   telas.delegar = () => `<h1>Delegar</h1><p class="sub">Escreva do seu jeito. A Central tenta a regra fixa (0 tokens), depois a IA local (R$ 0) e nunca chama IA paga sozinha.</p>
     <section class="cartao"><div class="conversa" id="conversa">
       <div class="msg">Oi, Alan. O que você quer que eu faça? Rodo sozinho só o que é automático; o resto pede um clique ou vai para “Para você decidir”.</div>
     </div>
     <form class="caixa-pedido" id="form-pedido"><input id="pedido" placeholder="Ex.: como está o backup?" aria-label="O que você quer fazer?" autocomplete="off"><button class="btn p" type="submit">${ic("send")}Pedir</button></form>
-    <div class="chips">${["o que estudo hoje?", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"].map((c) => `<button class="chip" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div></section>`;
+    <div class="chips">${["o que estudo hoje?", "guardar um material", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"].map((c) => `<button class="chip" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div></section>`;
 
+  function rotear(texto) {
+    const t = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (/guardar|material|arquivo|upload|subir arquivo/.test(t)) return "#guardar";
+    const alvo = MENU.concat([{ id: "tecnico", nome: "modo tecnico" }]).find((m) => t.includes(m.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) && /abrir|ir para|ver|mostrar|tela/.test(t));
+    return alvo ? "#" + alvo.id : null;
+  }
   function responder(texto) {
     const t = texto.toLowerCase(); let degrau, resposta, cls;
     if (/estud|backup|agora|servi/.test(t)) { degrau = "Regra fixa · 0 tokens"; cls = "ok"; resposta = /estud/.test(t) ? `Hoje: ${atual} · ${assuntos[atual].titulo}, bloco 2. Rodei just professor hoje (automático).` : "Último backup às 22h30, snapshot conferido. Rodei just validar (automático)."; }
@@ -427,7 +478,7 @@
   function filtrar(q) {
     const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); const b = n(q.trim());
     const telasL = MENU.concat([{ id: "tecnico", nome: "Modo técnico", ic: "wrench" }]).map((m) => ({ rot: m.nome, dica: "tela", ir: "#" + m.id, ic: m.ic }));
-    const acoes = [{ rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
+    const acoes = [{ rot: "Guardar material", dica: "ação", ir: "#guardar", ic: "caixa" }, { rot: menuFixo ? "Desligar o menu fixo" : "Ligar o menu fixo", dica: "ação", ir: "#menu", ic: "sidebar" }, { rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
     const as = Object.values(assuntos).map((a) => ({ rot: `${a.id} · ${a.titulo}`, dica: nomeTrilha(a.trilha), ir: "#aula/" + a.id, ic: situacao(a) === "trancado" ? "lock" : "book" }));
     resultados = telasL.concat(acoes, as).filter((r) => !b || n(r.rot + " " + r.dica).includes(b)).slice(0, 12); sel = 0; pintarPaleta();
   }
@@ -438,6 +489,7 @@
     abrirPaleta(false);
     if (destino === "#decidir") return abrirGaveta(true);
     if (destino === "#foco") return abrirFoco(atual);
+    if (destino === "#menu") return alternarMenu();
     location.hash = destino;
   }
 
@@ -446,6 +498,11 @@
   function toast(html) { const t = $("#toast"); t.innerHTML = html; t.classList.add("ver"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("ver"), 4200); }
 
   // ---------- Roteador ----------
+  function aplicarMenu() {
+    document.body.classList.toggle("sem-menu", !menuFixo);
+    $("#alternar-menu").setAttribute("aria-pressed", String(menuFixo));
+    $("#rotulo-menu").textContent = menuFixo ? "Menu fixo" : "Menu fixo: desligado";
+  }
   function render() {
     let rota = location.hash.slice(1) || "inicio";
     if (rota === "decidir") { abrirGaveta(true); rota = "inicio"; history.replaceState(null, "", "#inicio"); }
@@ -457,7 +514,7 @@
     montarMenu(rota); pintarIcones();
     const h = new Date().getHours() * 60 + new Date().getMinutes();
     $("#silencio").classList.toggle("ligado", h >= 22 * 60 + 30 || h < 6 * 60 + 30 || new Date().getDay() === 0);
-    document.title = (MENU.find((m) => m.id === base)?.nome || ({ aula: "Aula", trilha: "Trilha", lab: "Laboratório" }[base] || "Minha AMtech")) + " · Minha AMtech";
+    document.title = (MENU.find((m) => m.id === base)?.nome || ({ aula: "Aula", trilha: "Trilha", lab: "Laboratório", guardar: "Guardar material" }[base] || "Minha AMtech")) + " · Minha AMtech";
   }
   let rotaAnterior = ""; let proximoPasso = null;
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-ir-passo]"); if (a) proximoPasso = Number(a.dataset.irPasso); }, true);
@@ -465,9 +522,11 @@
 
   // Delegação de eventos: nada de onclick no HTML (CSP)
   document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
+    const el = e.target.closest("[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
     if (!el) return;
-    if (el.dataset.aba) { abaEstudo = el.dataset.aba; render(); $(`[data-aba="${abaEstudo}"]`).focus(); }
+    if (el.dataset.chipInicio) { $("#pedido-inicio").value = el.dataset.chipInicio; $("#form-inicio").requestSubmit(); }
+    else if (el.hasAttribute("data-guardar")) { const n = arquivos.length; const resumo = DESTINOS.filter((d) => arquivos.some((f) => f.destino === d.id)).map((d) => d.nome).join(", "); arquivos = []; pintarArquivos(); toast(`No real: <code>just guardar</code> move ${n} arquivo(s) para ${esc(resumo)}, registra no núcleo e vai para a auditoria.`); }
+    else if (el.dataset.aba) { abaEstudo = el.dataset.aba; render(); $(`[data-aba="${abaEstudo}"]`).focus(); }
     else if (el.dataset.passo !== undefined) { passoAtual = Math.max(0, Math.min(PASSOS.length - 1, Number(el.dataset.passo))); render(); }
     else if (el.dataset.foco) abrirFoco(el.dataset.foco);
     else if (el.hasAttribute("data-decidir")) { e.preventDefault(); abrirGaveta(true); }
@@ -487,6 +546,8 @@
     else if (el.dataset.filtro) { filtroConteudo = el.dataset.filtro; render(); $(`[data-filtro="${filtroConteudo}"]`).focus(); }
   });
   document.addEventListener("change", (e) => {
+    if (e.target.dataset.arquivos !== undefined) { receberArquivos(e.target.files); e.target.value = ""; return; }
+    if (e.target.dataset.destino !== undefined) { const f = arquivos[Number(e.target.dataset.destino)]; f.destino = e.target.value || null; f.certeza = true; pintarArquivos(); return; }
     const v = $("#video");
     if (e.target.dataset.video !== undefined && e.target.files[0]) {
       if (v.src) URL.revokeObjectURL(v.src);
@@ -513,11 +574,24 @@
     } else toast(`No real: <code>${esc(l.subir)}</code> (roda direto e vai para a auditoria).`);
   }
   document.addEventListener("submit", (e) => {
+    if (e.target.id === "form-inicio") {
+      e.preventDefault(); const v = $("#pedido-inicio").value.trim(); if (!v) return;
+      const destino = rotear(v); if (destino) { location.hash = destino; return; }
+      $("#resposta-inicio").innerHTML = responder(v); pintarIcones($("#resposta-inicio")); $("#pedido-inicio").value = ""; return;
+    }
     if (e.target.id !== "form-pedido") return; e.preventDefault();
     const v = $("#pedido").value.trim(); if (!v) return;
+    const destino = rotear(v); if (destino) { location.hash = destino; return; }
     const c = $("#conversa"); c.insertAdjacentHTML("beforeend", `<div class="msg eu">${esc(v)}</div>` + responder(v)); pintarIcones(c); $("#pedido").value = "";
   });
+  ["dragover", "dragleave", "drop"].forEach((tipo) => document.addEventListener(tipo, (e) => {
+    const z = e.target.closest && e.target.closest("#soltar"); if (!z) return; e.preventDefault();
+    z.classList.toggle("sobre", tipo === "dragover"); if (tipo === "drop") receberArquivos(e.dataTransfer.files);
+  }));
   document.addEventListener("input", (e) => { if (e.target.dataset.nota) { notas[e.target.dataset.nota] = e.target.value; guardar("notas", notas); } });
+  function alternarMenu() { menuFixo = !menuFixo; guardar("menu-fixo", menuFixo); aplicarMenu(); render(); toast(menuFixo ? "Menu fixo ligado neste aparelho." : "Menu fixo desligado neste aparelho. Ele fica no botão ☰ e no Ctrl K."); }
+  $("#alternar-menu").addEventListener("click", alternarMenu);
+  $("#abrir-menu").addEventListener("click", () => abrirPaleta(true));
   $("#abrir-paleta").addEventListener("click", () => abrirPaleta(true));
   $("#abrir-decidir").addEventListener("click", () => abrirGaveta(true));
   $("#fechar-gaveta").addEventListener("click", () => abrirGaveta(false));
@@ -533,5 +607,5 @@
     }
   });
 
-  pintarIcones(); render();
+  pintarIcones(); aplicarMenu(); render();
 })();
