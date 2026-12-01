@@ -84,3 +84,5 @@ header nav .i { margin-right:.3rem; }
   .barra a[aria-current="page"] { color:var(--link); font-weight:600; background:var(--primaria-suave); }
   .com-menu main { padding-bottom:5.5rem; }
 }
+.decidir { border:2px solid var(--link); }
+.decidir h3 { margin-top:1rem; }

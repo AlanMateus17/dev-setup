@@ -134,6 +134,34 @@ class TestCentral(unittest.TestCase):
         r = self.c.post(f"/aprovar/{aid}", data={"csrf": self.csrf, "acao": "aprovar"})
         self.assertEqual(r.status_code, 409, "aprovação reaproveitada")
 
+    def test_inicio_mostra_e_aprova_o_que_espera_voce(self):
+        self.entrar()
+        self.assertIn("Nada esperando você", self.c.get("/").text)
+        for _ in range(2):
+            self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})
+        inicio = self.c.get("/").text
+        main = inicio.split('<main id="conteudo">', 1)[1]
+        self.assertLessEqual(main.count("<section"), 5, "Início com no máximo 5 blocos")
+        self.assertLess(main.index("Para você decidir"), main.index("O que você quer fazer?"), "decidir vem primeiro")
+        ids = re.findall(r'action="/aprovar/([0-9a-f]+)"', main)
+        self.assertEqual(len(ids), 2, "aprova ali mesmo, sem trocar de tela")
+        self.assertIn('name="voltar" value="/"', main)
+        r = self.c.post(f"/aprovar/{ids[0]}", data={"csrf": self.csrf, "acao": "recusar", "voltar": "/"}, follow_redirects=False)
+        self.assertEqual(r.headers["location"], "/", "recusou no Início, volta ao Início")
+        r = self.c.post(f"/aprovar/{ids[1]}", data={"csrf": self.csrf, "acao": "aprovar", "voltar": "/"}, follow_redirects=False)
+        self.assertTrue(r.headers["location"].startswith("/execucao/"))
+        self.esperar("backup")
+        self.assertIn("Nada esperando você", self.c.get("/").text)
+
+    def test_leitor_ve_mas_nao_aprova_no_inicio(self):
+        self.entrar()
+        self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})
+        self.c.post("/sair", data={"csrf": self.csrf})
+        self.entrar("visita")
+        inicio = self.c.get("/").text
+        self.assertIn("esperando quem pode aprovar", inicio)
+        self.assertNotIn('action="/aprovar/', inicio)
+
     def test_merge_exige_confirmacao(self):
         self.entrar()
         self.c.post("/rodar", data={"csrf": self.csrf, "receita": "aprovar", "a_n": "41"})

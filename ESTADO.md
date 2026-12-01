@@ -126,3 +126,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.70.1: índice do Akita com os 4 posts de novembro (06, 20 e 25/11) achados no notebook.
 - 2026-12-01: v2.71.0: A1 parte 1: casca da Central em Jinja2 (templates/base.html, autoescape), telas iguais; teste de CSP nos templates. Próximo: trilho, barra e menu fixo.
 - 2026-12-01: v2.72.0: A1 parte 2: trilho com os 7 destinos, barra inferior com 5 no celular, menu fixo por usuário e aparelho (central_preferencias, migração 5); telas antigas dentro dos destinos, mesmas rotas. Próximo: Início com Para você decidir.
+- 2026-12-01: v2.73.0: A1 parte 3: Início com até 5 blocos e Para você decidir primeiro (aprovar e recusar ali mesmo, pedidos esperando clique, virar regra). A1 completa; próximo: 2 semanas de uso e M1.
