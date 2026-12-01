@@ -1,6 +1,7 @@
 # 0024 · Frontend: Minha AMtech (painel do dono) e Instituto AMS (portal do aluno), com o Aura como fonte única
 
 - **Status:** aceita para a Minha AMtech em 30/11/2026 ([ADR 0026](0026-minha-amtech-v2-padroes-de-plataforma-de-ensino.md)); a parte do Instituto AMS continua proposta até a fase I0
+- **Substituída em parte:** a cor da Minha AMtech (paleta Aura) e os 6 destinos foram trocados pela [ADR 0028](0028-marca-amtech-e-mapa-de-requisitos-da-central.md) em 30/11/2026: marca AMTECH e 7 destinos (Início, Delegar, Estudar, Criar, Negócios, Sistemas, Setup). O texto abaixo fica como registro da decisão original.
 - **Data:** 2026-11-27
 - **Rever em:** depois da fase A2 (ver `docs/central/frontend.md`, seção 8)
 
