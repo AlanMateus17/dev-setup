@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_comp.html" import cabecalho, abas, abas_comuns %}
+{#- Setup, como no protótipo (telas.setup em app.js), com o catálogo real. Os filtros (perfil, horizonte, estado) vão na URL. -#}
+{% set marca = {"pronto": "bolinha pronto", "parcial": "bolinha parcial", "falta": "bolinha falta"} %}
+{% macro bolinha(e) %}<i class="{{ marca.get(e, 'bolinha') }}" aria-hidden="true"></i>{% endmacro %}
+{% macro chip_filtro(chave, id, nome, atual) %}<a class="chip" href="/setup?aba={{ aba }}&amp;{{ chave }}={{ id }}" aria-pressed="{{ 'true' if id == atual else 'false' }}">{{ nome }}</a>{% endmacro %}
+{% block conteudo %}
+{{ cabecalho(t, "", contagem) }}
+{{ abas(lista_abas, aba, "/setup") }}
+<div role="tabpanel">
+{% if aba == "hoje" %}
+  <div class="grade g4">{% for k, v in cat.receitas.por_nivel.items() %}<div class="cartao"><span class="rotulo">{{ nivel_rot.get(k, "proibidas (não aparecem)") }}</span><p class="num grande-24">{{ v }}</p></div>{% endfor %}</div>
+  <div class="grade g3 mt16">
+    <section class="cartao"><h2>{{ ic("rotate", "i16") }} Backup</h2><p class="vazio">restic todo dia às 22h30; cópia no HD externo por <code class="cmd">just backup-externo</code>.</p>{{ rx.botao("validar", "Conferir agora", classe="btn pq p") }}</section>
+    <section class="cartao"><h2>{{ ic("terminal", "i16") }} Serviços</h2><p class="vazio">Perfis sempre, trabalho, sob demanda e laboratório; portas só em 127.0.0.1.</p>{{ rx.botao("ligado", "Ver o que está ligado", classe="btn pq p") }}</section>
+    <section class="cartao"><h2>{{ ic("wrench", "i16") }} Modo técnico</h2><p class="vazio">As telas da Central v1 (Comandos, Serviços, Auditoria, Núcleo, Roteiro, Ajuda) continuam para quando algo der errado.</p>
+      <div class="linha"><a class="btn pq" href="/auditoria">{{ ic("rotate", "i16") }}Auditoria</a><a class="btn pq" href="/configuracoes">{{ ic("wrench", "i16") }}Configurações</a></div>
+      <p class="vazio pequeno mt8"><a href="/comandos">Comandos</a> · <a href="/servicos">Serviços</a> · <a href="/nucleo">Núcleo</a> · <a href="/roteiro">Roteiro</a> · <a href="/ajuda">Ajuda</a></p></section></div>
+{% elif aba == "cofre" %}
+  <section class="cartao estreito"><h2>{{ ic("lock", "i16") }} Cofre (KeePassXC)</h2>
+    <p class="vazio">A Central lê o seu cofre .kdbx pelo keepassxc-cli e não guarda nada (ADR 0025). Desbloqueio por sessão, de 5 a 60 min; no celular, cada senha pede a senha mestra de novo; 5 erros trancam por 15 min. Nunca vai para a caixa postal.</p>
+    <div class="quadro"><b>Trazer as senhas do Chrome</b>tools/organizar/senhas_csv.py prepara a exportação do Chrome/Google para importar no KeePassXC. Roda só no notebook, e o arquivo exportado é apagado no fim.</div>
+    <a class="btn p" href="/cofre">{{ ic("lock", "i16") }}Abrir o cofre</a></section>
+{% elif aba == "custos" %}
+  {% set cont = {} %}{% for c in cat.custos %}{% set _ = cont.update({c.decisao: cont.get(c.decisao, 0) + 1}) %}{% endfor %}
+  <p class="sub sub-curta">{{ cat.custos | length }} itens de data/custos.json, com a decisão de cada um. O valor real de cada mês ainda falta medir (FinOps).</p>
+  <div class="chips mb12">{% for k, v in cont.items() %}<span class="etiqueta ne">{{ k }} · {{ v }}</span>{% endfor %}</div>
+  <table class="tabela cartao"><thead><tr><th>Item</th><th>Hoje</th><th>Decisão</th><th>Motivo</th></tr></thead><tbody>{% for c in cat.custos %}<tr><td><strong>{{ c.item }}</strong></td><td>{{ c.hoje }}</td><td><span class="etiqueta {{ 'ok' if c.decisao == 'manter' else 'ne' }}">{{ c.decisao }}</span></td><td><small>{{ c.motivo }}</small></td></tr>{% endfor %}</tbody></table>
+{% elif aba == "ferramentas" %}
+  {% set perfis = ["sempre", "trabalho", "laboratorio", "sob-demanda"] %}
+  {% set lista = cat.ferramentas if ferr == "todos" else (cat.ferramentas | rejectattr("decisao", "equalto", "normal") | list if ferr == "parada" else cat.ferramentas | selectattr("perfil", "equalto", ferr) | list) %}
+  <p class="sub sub-curta">{{ cat.ferramentas | length }} ferramentas de data/ferramentas.json, o item 1 do plano em vigor. O que está instalado de fato aparece ao conferir (just validar).</p>
+  <div class="grade g4 mb12">{% for p in perfis %}<div class="cartao"><span class="rotulo">{{ "laboratório" if p == "laboratorio" else p }}</span><p class="num grande-24">{{ cat.ferramentas | selectattr("perfil", "equalto", p) | list | length }}</p></div>{% endfor %}</div>
+  <div class="linha mb12">{{ rx.botao("validar", "Conferir o que está instalado", icone="check", classe="btn p") }}<details class="rodar"><summary class="btn">{{ ic("terminal", "i16") }}Instalar o que falta do perfil</summary>{{ rx.form("instalar") }}</details></div>
+  <nav class="chips mb12" aria-label="Filtrar por perfil">{% for id, n in [("todos", "Todas"), ("sempre", "Sempre"), ("trabalho", "Trabalho"), ("laboratorio", "Laboratório"), ("sob-demanda", "Sob demanda"), ("parada", "Paradas por decisão")] %}{{ chip_filtro("ferr", id, n, ferr) }}{% endfor %}</nav>
+  {% for g, fs in lista | groupby("grupo") %}<details class="cartao jornada mb8"><summary><strong>{{ g }}</strong> <span class="num cinza">{{ fs | length }}</span></summary><ul class="lista">{% for f in fs %}<li><div class="cresce">{{ f.nome }}<br><small>{{ f.tipo }} · {{ f.perfil }}{{ " · obrigatória" if f.obrigatoria }}</small></div>{% if f.decisao != "normal" %}<span class="etiqueta al">{{ f.decisao }}</span>{% else %}<span class="etiqueta ne">conferir</span>{% endif %}</li>{% endfor %}</ul></details>{% endfor %}
+{% elif aba == "implantacao" %}
+  <section class="cartao mb16"><h2>{{ ic("play", "i16") }} Trilha rápida</h2><p>{{ cat.rapida.objetivo }}</p><p class="vazio pequeno">{{ cat.rapida.regra }}</p>
+    <ol class="lista">{% for x in cat.rapida.sessoes %}<li><span class="estado livre">{{ loop.index }}</span><div class="cresce"><strong>{{ x.titulo }}</strong><br><small>{{ x.minutos }} min</small></div></li>{% endfor %}</ol>
+    <details class="rodar"><summary class="btn pq p">{{ ic("check", "i16") }}Marcar um passo como feito</summary>{{ rx.form("feito") }}</details></section>
+  <section class="cartao"><h2>Roteiro completo</h2><p class="vazio pequeno">{{ cat.implantacao | length }} fases e {{ cat.implantacao | sum(attribute="passos") }} passos de data/implantacao.json. O que já foi feito aparece na tela <a href="/roteiro">Roteiro de implantação</a>.</p>
+    <ul class="lista">{% for f in cat.implantacao %}<li><div class="cresce"><strong>{{ f.titulo }}</strong><br><small>{{ f.passos }} passos{% if f.minutos %} · ~{{ ((f.minutos / 60) * 10) | round | int / 10 }} h{% endif %}</small></div></li>{% endfor %}</ul></section>
+{% elif aba == "recursos" %}
+  <p class="sub sub-curta">Auditoria de recursos (data/recursos.json, auditada em {{ cat.recursos.auditado_em }}): cada tarefa tem uma ferramenta principal e uma reserva, e nada depende dos créditos de uma só.</p>
+  <table class="tabela cartao"><thead><tr><th>Tarefa</th><th>Principal</th><th>Reserva</th><th>Portão</th></tr></thead><tbody>{% for r in cat.recursos.rotas %}<tr><td><strong>{{ r.tarefa }}</strong></td><td><small>{{ r.primaria }}</small></td><td><small>{{ r.reserva }}</small></td><td><small>{{ r.portao }}</small></td></tr>{% endfor %}</tbody></table>
+  <section class="cartao mt16"><h2>{{ ic("terminal", "i16") }} Este modelo cabe no meu computador?</h2><p class="vazio">tools/ia estima a memória para rodar e para treinar (QLoRA) antes de baixar um modelo.</p>
+    <button class="btn pq" type="button" data-copiar-texto="python3 tools/ia/cabe.py MODELO" title="Copia o comando para o terminal do notebook">Estimar um modelo</button></section>
+{% elif aba == "ideias" %}
+  {% set niv = [("agora", "Adotar agora"), ("2027", "Em 2027"), ("futuro", "Futurista")] %}
+  {% set nomes = {} %}{% for x in cat.telas %}{% set _ = nomes.update({x.id: x.nome}) %}{% endfor %}
+  <p class="sub sub-curta">{{ cat.ideias | length }} ideias de data/central-telas.json, fora do plano em vigor. Cada uma só entra quando você aprovar; aí ganha fase e requisitos.</p>
+  <nav class="chips mb12" aria-label="Filtrar por horizonte">{{ chip_filtro("ideia", "todos", "Todas", ideia) }}{% for id, n in niv %}{{ chip_filtro("ideia", id, n, ideia) }}{% endfor %}</nav>
+  {% for id, n in niv if ideia == "todos" or id == ideia %}<h2 class="mt24">{{ n }}</h2><div class="grade g-cards">{% for x in cat.ideias if x.nivel == id %}<section class="cartao"><div class="topo-c"><h3 class="m0">{{ x.nome }}</h3><span class="etiqueta {{ 'ok' if x.estado == 'aprovada' else 'ne' }}">{{ x.estado }}</span></div>
+    <p class="mt8">{{ x.o_que }}</p>
+    <p class="pequeno"><strong>Tela:</strong> {{ nomes.get(x.destino, x.destino) }} · <strong>Responsável:</strong> {{ x.papel }} · <strong>Custo:</strong> {{ x.custo }}</p>
+    <p class="pequeno"><strong>Usa:</strong> {{ x.usa | join(", ") }}</p>
+    <p class="vazio pequeno mb12">{{ ic("lock", "i16") }} {{ x.regra }}{% if x.depende %}<br>Depende de: {{ x.depende | join(", ") }}{% endif %}</p>
+    {% if x.estado == "proposta" %}<button class="btn pq" type="button" data-aviso="Levar “{{ x.nome }}” para o plano é decisão sua: diga na conversa do setup, e a ideia ganha fase, requisitos e uma ADR. A Central não muda o plano sozinha.">{{ ic("check", "i16") }}Levar para o plano</button>{% endif %}</section>{% endfor %}</div>{% endfor %}
+{% elif aba == "requisitos" %}
+  {% set np = {"atendido": 0, "parcial": 0, "falta": 0} %}{% for p in cat.papeis %}{% set _ = np.update({p.prototipo: np.get(p.prototipo, 0) + 1}) %}{% endfor %}
+  <div class="grade g4 mb16">
+    <div class="cartao"><span class="rotulo">Camadas com tela</span><p class="num grande-24">{{ cat.camadas | length }}/{{ cat.camadas | length }}</p></div>
+    <div class="cartao"><span class="rotulo">Receitas com tela</span><p class="num grande-24">{{ cat.receitas.lista | length }}/{{ cat.receitas.lista | length }}</p></div>
+    <div class="cartao"><span class="rotulo">Jornadas com tela</span><p class="num grande-24">{{ cat.fluxos | length }}/{{ cat.fluxos | length }}</p></div>
+    <div class="cartao"><span class="rotulo">Papéis</span><p class="num grande-24">{{ np.atendido }} · {{ np.parcial }} · {{ np.falta }}</p><small class="cinza">atendido · parcial · falta</small></div></div>
+  <table class="tabela cartao"><thead><tr><th>Papel</th><th>Requisito</th><th>No protótipo</th><th>O que falta</th></tr></thead><tbody>{% for p in cat.papeis %}<tr><td><strong>{{ p.papel }}</strong></td><td>{{ p.requisito }}</td><td><span class="etiqueta {{ 'ok' if p.prototipo == 'atendido' else 'al' if p.prototipo == 'parcial' else 'er' }}">{{ p.prototipo }}</span></td><td><small>{{ p.falta }}</small></td></tr>{% endfor %}</tbody></table>
+  {% set itens = cat.cobertura.items() | list %}{% set fora = itens | selectattr("1.fora") | list %}
+  <section class="cartao mt16"><h2>Módulos e dados do setup</h2><p><span class="num">{{ itens | length - fora | length }}</span> de {{ itens | length }} pastas de tools/ e arquivos de data/ têm tela; o teste falha se um novo ficar sem. Ficam fora, com motivo:</p>
+    <ul class="lista">{% for k, v in fora %}<li><div class="cresce"><code class="cmd">{{ k }}</code><br><small>{{ v.fora }}</small></div></li>{% endfor %}</ul></section>
+  {% set rf = cat.rf if req == "todos" else cat.rf | selectattr("estado", "equalto", req) | list %}
+  {% set rnf = cat.rnf if req == "todos" else cat.rnf | selectattr("estado", "equalto", req) | list %}
+  <h2 class="mt24">Requisitos funcionais <small class="cinza">{{ cat.rf | selectattr("estado", "equalto", "pronto") | list | length }} prontos · {{ cat.rf | selectattr("estado", "equalto", "parcial") | list | length }} parciais · {{ cat.rf | selectattr("estado", "equalto", "falta") | list | length }} faltam</small></h2>
+  <nav class="chips mb12" aria-label="Filtrar por estado">{% for id, n in [("todos", "Todos"), ("pronto", "Prontos"), ("parcial", "Parciais"), ("falta", "Faltam")] %}{{ chip_filtro("req", id, n, req) }}{% endfor %}</nav>
+  <table class="tabela cartao"><thead><tr><th>ID</th><th>Requisito</th><th>Estado</th><th>Fase</th></tr></thead><tbody>{% for r in rf %}<tr><td class="num">{{ r.id }}</td><td>{{ r.texto }}<br><small class="cinza">{{ r.grupo }}</small></td><td>{{ bolinha(r.estado) }} {{ r.estado }}</td><td><span class="etiqueta ne">{{ r.fase }}</span></td></tr>{% endfor %}</tbody></table>
+  <h2 class="mt24">Requisitos não funcionais</h2>
+  <table class="tabela cartao"><thead><tr><th>ID</th><th>Tipo e requisito</th><th>Meta</th><th>Estado</th></tr></thead><tbody>{% for r in rnf %}<tr><td class="num">{{ r.id }}</td><td><strong>{{ r.tipo }}</strong><br><small>{{ r.requisito }}</small></td><td><small>{{ r.meta }}</small></td><td>{{ bolinha(r.estado) }} {{ r.estado }}</td></tr>{% endfor %}</tbody></table>
+  <h2 class="mt24">Páginas e elementos</h2>
+  <div class="grade g-cards">{% for x in cat.telas + cat.transversais %}{% set els = x.elementos if req == "todos" else x.elementos | selectattr("estado", "equalto", req) | list %}{% if els %}<section class="cartao"><h3>{{ x.nome }}</h3><ul class="lista">{% for e in els %}<li class="li-curto">{{ bolinha(e.estado) }} <small>{{ e.nome }}</small></li>{% endfor %}</ul></section>{% endif %}{% endfor %}</div>
+  <p class="vazio pequeno mt12">Em toda página: {{ cat.elementos_comuns | join(" · ") }}.</p>
+  <p class="vazio pequeno">Matriz completa: docs/central/requisitos.md (gerada de data/central-telas.json; o teste falha se uma camada, receita ou jornada ficar sem tela).</p>
+{% else %}{{ abas_comuns(aba, t, cat.receitas.lista, rx, camadas, filtro, "/setup", jornadas, s.csrf) }}{% endif %}
+</div>
+{% endblock %}
