@@ -16,6 +16,8 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -37,6 +39,9 @@ RAPIDOS = [("agora", None, []), ("professor", "hoje", []), ("fila", None, []), (
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'")
 e = html.escape
+# Templates da casca (ADR 0027): autoescape em .html; as telas migram do HTML em texto para cá aos poucos, desde a A1.
+TEMPLATES = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"), autoescape=select_autoescape(["html"]),
+                        trim_blocks=True, lstrip_blocks=True)
 
 
 def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, executor: Executor | None = None,
@@ -861,22 +866,8 @@ def tela_pedido(csrf: str, x, estados: dict) -> str:
 
 # ---------------------------------------------------------------------- HTML
 def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None) -> str:
-    nav = ""
-    if s:
-        badge = f' <span class="badge">{pendentes}</span>' if pendentes else ""
-        nav = ('<nav><a href="/">Hoje</a><a href="/roteiro">Roteiro</a><a href="/estudo">Estudo</a>'
-               '<a href="/empresas">Empresas</a><a href="/servicos">Serviços</a><a href="/nucleo">Núcleo</a><a href="/cofre">Cofre</a>'
-               f'<a href="/comandos">Comandos</a><a href="/aprovar">Aprovar{badge}</a><a href="/auditoria">Auditoria</a>'
-               '<a href="/ajuda">Ajuda</a>'
-               f'<form method="post" action="/sair"><input type="hidden" name="csrf" value="{e(s["csrf"])}">'
-               f'<button class="link">Sair ({e(s["nome"])})</button></form></nav>')
-    return ('<!doctype html><html lang="pt-BR" class="tema-auto"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{e(titulo)} · Central AMtech</title><link rel="stylesheet" href="/static/tokens.css">'
-            '<link rel="stylesheet" href="/static/central.css">'
-            '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/icone.svg">'
-            '<meta name="theme-color" content="#0B1437"><script src="/static/central.js" defer></script></head>'
-            f'<body><header><strong>Central AMtech</strong>{nav}</header><main><h1>{e(titulo)}</h1>{corpo}</main></body></html>')
+    """Página completa pela casca em templates/base.html (Jinja2, autoescape). O corpo vem pronto das telas antigas."""
+    return TEMPLATES.get_template("base.html").render(titulo=titulo, corpo=Markup(corpo), s=s, pendentes=pendentes)
 
 
 # ---------------------------------------------------------------------- cofre
