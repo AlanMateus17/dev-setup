@@ -1,0 +1,15 @@
+{#- Cartão de laboratório (labCartao no protótipo). O do navegador abre no protótipo isolado (/prototipo). -#}
+{% macro lab_cartao(l, m, rx, nivel_rot) -%}
+<section class="lab">
+  <div class="topo-c"><h3 class="m0">{{ ic("code" if l.tipo == "navegador" else "terminal", "i16") }} {{ l.titulo }}</h3><span class="etiqueta {{ 'al' if l.nivel == 'pede-ok' else 'ok' }}">{{ nivel_rot.get(l.nivel, l.nivel) }}</span></div>
+  <p class="vazio pequeno">{{ l.onde }}</p>
+  {% if l.tipo == "navegador" %}<p class="por-escrever mt8">O laboratório no navegador roda o seu código num Worker isolado, e por isso fica no protótipo, que a Central isola do resto (sandbox, sem cookie nem rede).</p>
+  <div class="linha mt8"><a class="btn p" href="/prototipo/#lab/{{ l.id }}">{{ ic("play", "i16") }}Abrir o laboratório</a></div>
+  {% else %}<ol class="lista">
+    <li><span class="estado livre">1</span><div class="cresce"><strong>Subir</strong><br><code class="cmd">{{ l.subir }}</code></div></li>
+    <li><span class="estado livre">2</span><div class="cresce"><strong>Tarefa</strong><br><small>{{ m.pratica if m else "A tarefa vem do módulo do Professor deste assunto." }}</small></div></li>
+    <li><span class="estado livre">3</span><div class="cresce"><strong>Conferir</strong><br><small>{{ l.conferir }}</small></div></li>
+    <li><span class="estado livre">4</span><div class="cresce"><strong>Limpar</strong><br><code class="cmd">{{ l.limpar }}</code></div></li></ol>
+  <p class="vazio pequeno">Rode os comandos no terminal do notebook: subir e limpar laboratórios ainda não estão na allowlist da Central.</p>{% endif %}
+</section>
+{%- endmacro %}

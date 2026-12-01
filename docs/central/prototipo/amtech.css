@@ -259,3 +259,16 @@ progress.progresso.p::-webkit-progress-value{background:var(--primaria)}progress
 .vazio{color:var(--texto-2);margin:0}
 .so-celular{display:none}
 @media (max-width:768px){.anel-svg{display:none}form.busca{display:none}.so-celular{display:grid}}
+.sub-curta{margin-bottom:8px}
+.pequeno{font-size:13px}
+.empurra{margin-left:auto}
+.lista-cartao{padding:4px 16px}
+.dentro{padding:0 16px 16px}
+a.aba{display:inline-flex;align-items:center;text-decoration:none}
+details.rodar{margin-top:8px}
+details.rodar>summary{list-style:none;display:inline-flex}
+details.rodar>summary::-webkit-details-marker{display:none}
+details.rodar[open]>summary{margin-bottom:8px}
+.sumario-topo{padding:0 16px 12px}
+a.passo{text-decoration:none;color:inherit}
+.inline{display:inline-flex;margin:0;padding:0}

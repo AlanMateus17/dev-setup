@@ -2,6 +2,29 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.76.0] - 2026-12-01
+
+### Adicionado
+- **B2: o Estudar do protótipo na Central, com dado real.** A página `/estudar` tem as abas do protótipo:
+  - Hoje, Trilhas, Conteúdos, Revisar, Leituras, Validar notas, Carreira e Progresso;
+  - mais Comandos, Camadas e Jornadas.
+
+  O assunto atual, o progresso das trilhas, as revisões vencidas e os níveis vêm da tabela `dominio` do `nucleo.db`. Sem dado, a tela diz isso e não inventa número. Os livros, as trilhas, os vídeos indicados e as certificações vêm do mesmo catálogo de `data/*.json` que gera o protótipo.
+- **Trilha (`/estudar/trilha/ID`):** os assuntos na ordem do mapa. Os trancados dizem de qual prova dependem.
+- **Assunto (`/estudar/aula/ID`):** o player do protótipo, com os 8 passos. Os passos feitos seguem o nível do Professor. Os botões rodam receitas da allowlist pelo mesmo `/rodar`, com CSRF:
+  - Gerar a prova (`professor prova`), com o módulo certo;
+  - Ver a aula (`professor aula`);
+  - Colher, que pede o seu ok.
+- **Laboratório (`/estudar/lab/ID`):** o de JS abre no protótipo isolado (`/prototipo`). O do notebook mostra os comandos de subir e de limpar.
+- `minha.estudo()` funciona sem o `nucleo.db`. As globais dos templates (`nivel_rot`, `nivel_cor`) passam a valer também nos macros importados.
+- A tela antiga `/estudo` continua no ar.
+- Teste no `test_web`:
+  - todas as abas abrem, sem o selo de dado simulado;
+  - o assunto atual muda com o `nucleo.db`;
+  - a trilha marca o feito, e uma trilha inexistente dá 404;
+  - o botão da prova leva o módulo certo e passa na allowlist.
+- Conferido no navegador: 15 telas do Estudar, em 390 px e 1366 px, sem rolagem lateral.
+
 ## [2.75.0] - 2026-12-01
 
 ### Adicionado

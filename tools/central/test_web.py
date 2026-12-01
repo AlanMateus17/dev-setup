@@ -170,6 +170,38 @@ class TestCentral(unittest.TestCase):
         self.assertIn('<span class="num grande">1.5</span> / 20 h', inicio)
         self.assertIn("1 dia(s) seguidos", inicio)
 
+    def test_estudar_do_prototipo_com_dado_real(self):
+        self.assertEqual(self.c.get("/estudar", follow_redirects=False).status_code, 303)
+        self.entrar()
+        abas = ["hoje", "trilhas", "conteudos", "revisar", "leituras", "validar", "carreira", "progresso", "comandos", "camadas", "jornadas"]
+        for aba in abas:  # as abas do protótipo, todas no ar
+            r = self.c.get(f"/estudar?aba={aba}")
+            self.assertEqual(r.status_code, 200, aba)
+            self.assertIn(f'href="/estudar?aba={aba}" aria-selected="true"', r.text, aba)
+            self.assertNotIn('class="exemplo"', r.text, aba)  # o selo de dado simulado do protótipo nunca aparece
+        self.assertIn('href="/estudar?aba=hoje" aria-selected="true"', self.c.get("/estudar?aba=xyz").text, "aba inválida cai em Hoje")
+        self.assertIn("0.1 · Aprender a aprender", self.c.get("/estudar").text, "sem nível registrado, começa do primeiro")
+        import telas
+        nc = telas.nuc.abrir()
+        nc.execute("INSERT INTO dominio (topico, nivel) VALUES ('b-aprender', 3), ('mat-linguagem', 1)")
+        nc.commit()
+        nc.close()
+        hoje = self.c.get("/estudar").text
+        self.assertIn("0.2 · Linguagem matemática e lógica", hoje, "o assunto atual vem do nucleo.db")
+        self.assertIn("1/4", hoje)
+        self.assertIn('<span class="estado feito">', self.c.get("/estudar/trilha/0").text, "0.1 feito (nível 3)")
+        self.assertEqual(self.c.get("/estudar/trilha/zz").status_code, 404)
+        aula = self.c.get("/estudar/aula/0.2?passo=6").text
+        self.assertIn("Prova do assunto", aula)
+        self.assertIn('name="sub_1" value="mat-linguagem"', aula, "a prova vai para o Professor com o módulo certo")
+        self.assertIn("3 de 8 passos", aula, "nível 1 = 3 passos feitos")
+        lab = self.c.get("/estudar/lab/js-navegador").text
+        self.assertIn('href="/prototipo/#lab/js-navegador"', lab, "o lab de JS abre no protótipo isolado")
+        r = self.c.post("/rodar", data={"csrf": self.csrf, "receita": "professor", "subcomando": "prova", "sub_1": "mat-linguagem"},
+                        follow_redirects=False)
+        self.assertEqual(r.status_code, 303, "o botão da prova passa na allowlist")
+        self.assertEqual(self.c.get("/estudo").status_code, 200, "a tela antiga continua no ar")
+
     def test_leitor_ve_mas_nao_aprova_no_inicio(self):
         self.entrar()
         self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_comp.html" import cabecalho, abas, abas_comuns, anel %}
+{#- Estudar, como no protótipo (telas.estudar em app.js), com progresso real do nucleo.db (fase B2). -#}
+{% block conteudo %}
+{{ cabecalho(t, cat.trilhas | length ~ " trilhas e " ~ est.assuntos | length ~ " assuntos do seu mapa de estudo. Uma porta só: o próximo bloco.", contagem) }}
+{{ abas(lista_abas, aba, "/estudar") }}
+<div role="tabpanel">
+{% set a = est.assuntos.get(est.atual) if est.atual else None %}
+{% if aba == "hoje" %}
+  {% set nome_dia, foco = est.rotina[est.dia] %}
+  <section class="heroi mb16"><div><span class="rotulo">{{ nome_dia }} · {{ foco }}</span>
+    {% if est.dia == 6 %}<h2>Hoje é folga. Descansar também é plano.</h2><p>Nada a cobrar hoje. Amanhã o Professor retoma do ponto em que você parou.</p>
+    {% elif a %}<h2>{{ a.id }} · {{ a.titulo }}</h2><p>Próximo nível: {{ cat.niveis[[a.nivel + 1, 4] | min] }}. 4 h por dia é bônus, nunca dívida.</p>
+      <div class="linha"><a class="btn a" href="/estudar/aula/{{ a.id }}">{{ ic("play") }}Começar o bloco</a></div>
+    {% else %}<h2>Nada liberado para estudar</h2><p>Registre o nível dos assuntos no Professor para a Central saber onde você está.</p>{% endif %}</div>
+    {% if a and est.dia != 6 %}{{ anel(a.nivel * 25, a.nivel ~ "/4") }}{% endif %}</section>
+  {% set m = modulo %}
+  <div class="grade g3">
+    <section class="cartao"><h2>{{ ic("book", "i16") }} Ler</h2>{% if m and m.ler %}<ul class="lista">{% for l in m.ler %}<li><div class="cresce"><strong>{{ l.obra }}</strong><br><small>{{ l.trecho }}</small></div></li>{% endfor %}</ul>
+      {% else %}<p class="vazio">Sem leitura indicada no currículo{% if a %} para {{ a.id }}{% endif %}.</p>{% endif %}</section>
+    <section class="cartao"><h2>{{ ic("video", "i16") }} Assistir antes</h2>{% if m and m.assistir %}<ul class="lista">{% for v in m.assistir %}<li><div class="cresce"><a href="{{ v.url }}" target="_blank" rel="noopener noreferrer">{{ v.titulo }}</a><br><small>{{ v.plataforma }} · abre fora; o vídeo nunca entra no setup</small></div></li>{% endfor %}</ul>
+      {% else %}<p class="vazio">Nenhum curso indicado{% if a %} para {{ a.id }}{% endif %}.</p>{% endif %}</section>
+    <section class="cartao"><h2>{{ ic("calendar", "i16") }} Sua semana</h2><ul class="lista">{% for d, f in est.rotina %}<li class="li-curto"><div class="cresce"><strong{% if loop.index0 == est.dia %} class="hoje-dia"{% endif %}>{{ d }}</strong> · <small>{{ f }}</small></div></li>{% endfor %}</ul>
+      <p class="vazio pequeno mt8">Provas e entregas da Licenciatura entram aqui pelo Google Agenda, se você decidir conectar (falta).</p></section>
+  </div>
+  <section class="cartao mt16"><span class="rotulo">Liberados para depois</span>
+    <ul class="lista mt8">{% for x in est.liberados %}<li><span class="estado livre">{{ ic("play", "i16") }}</span><div class="cresce"><a href="/estudar/aula/{{ x.id }}">{{ x.id }} · {{ x.titulo }}</a><br><small>{{ nome_trilha(x.trilha) }}</small></div></li>
+    {% else %}<li>Nada liberado: passe na prova do assunto atual.</li>{% endfor %}</ul></section>
+
+{% elif aba == "trilhas" %}
+  <div class="grade g-cards">{% for tr in est.trilhas %}<a class="cartao link" href="/estudar/trilha/{{ tr.id }}"><div class="topo-c"><span class="rotulo">{{ tr.nome }}</span>{% if tr.pct == 100 %}<span class="etiqueta ok">{{ ic("award", "i16") }}concluída</span>{% endif %}</div>
+    <h3>{{ tr.primeiro }}{% if tr.ids | length > 1 %} e mais {{ tr.ids | length - 1 }}{% endif %}</h3>
+    <p class="vazio pequeno mb12">{{ tr.ids | length }} assuntos · {{ tr.escritos }} com aula escrita</p>
+    <progress class="progresso" max="100" value="{{ tr.pct }}" aria-label="{{ tr.pct }}% concluído"></progress><small class="cinza">{{ tr.pct }}% concluído</small></a>{% endfor %}</div>
+
+{% elif aba == "conteudos" %}
+  <nav class="chips mb16" aria-label="Tipo de conteúdo">{% for id, n in [("todos", "Todos"), ("video", "Videoaulas"), ("artigo", "Artigos"), ("lab", "Laboratórios")] %}<a class="chip" href="/estudar?aba=conteudos&amp;tipo={{ id }}" aria-pressed="{{ 'true' if id == tipo else 'false' }}">{{ n }}</a>{% endfor %}</nav>
+  {% if tipo in ("todos", "video") %}<div class="cartao mb16"><div class="linha">{{ ic("video") }}<div class="cresce"><strong>Suas videoaulas</strong><br><small class="cinza">Gravadas por você, guardadas no notebook e no backup, nunca no Git nem em IA. A pasta de vídeos ainda não está ligada à Central (fase A3).</small></div></div></div>{% endif %}
+  <div class="grade g-cards">{% for x in itens %}<a class="cartao link" href="{{ x.href }}"{% if x.fora %} target="_blank" rel="noopener noreferrer"{% endif %}><div class="topo-c"><span class="etiqueta {{ {'lab': 'ok', 'video': 'ac'}.get(x.tipo, 'ne') }}">{{ ic(x.tipo, "i16") }}{{ {'video': 'Videoaula', 'artigo': 'Artigo', 'lab': 'Laboratório'}[x.tipo] }}</span>{% if x.fora %}{{ ic("fora", "i16") }}{% endif %}</div><h3>{{ x.titulo }}</h3><small class="cinza">{{ x.sub }}</small></a>{% endfor %}</div>
+
+{% elif aba == "revisar" %}
+  <div class="grade g4">
+    <section class="cartao"><span class="rotulo">Revisões vencidas</span><p class="num grande-28">{{ est.vencidas | length }}</p><small class="cinza">assuntos com revisão marcada até hoje</small></section>
+    <section class="cartao"><span class="rotulo">Cartões vencidos</span><p class="num grande-28">—</p><small class="cinza">Anki: a Central ainda não lê (falta)</small></section>
+    <section class="cartao"><span class="rotulo">Caderno de erros</span><p class="num grande-28">—</p><small class="cinza">rode <code class="cmd">just erros</code> para ver</small></section>
+    <section class="cartao"><span class="rotulo">Simulado intercalado</span><p class="num grande-28">—</p><small class="cinza">falta (A3)</small></section></div>
+  <section class="cartao mt16"><h2>Revisões vencidas</h2>{% if est.vencidas %}<table class="tabela"><thead><tr><th>Módulo</th><th>Nível</th><th>Desde</th></tr></thead><tbody>
+    {% for v in est.vencidas %}<tr><td class="num">{{ v.topico }}</td><td>{{ cat.niveis[v.nivel] }}</td><td>{{ v.proxima_revisao }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="vazio">Nada para revisar hoje.</p>{% endif %}
+    <div class="linha mt8">{{ rx.botao("professor", "Revisar no Professor", sub="cartoes", icone="rotate", classe="btn p") }}{{ rx.botao("erros", "Ver o caderno de erros") }}{{ rx.botao("atritos", "Ver os atritos") }}</div></section>
+  <section class="cartao mt16"><h2>{{ ic("pencil", "i16") }} Registrar um erro</h2><p class="vazio pequeno">Vira questão e cartão da próxima prova.</p>{{ rx.form("erro") }}
+    <h2 class="mt16">Registrar o que travou</h2>{{ rx.form("atrito") }}</section>
+
+{% elif aba == "leituras" %}
+  {% set sit = {"tenho": ("ok", "você tem"), "comprar": ("al", "comprar"), "gratis-online": ("ne", "grátis online")} %}
+  <div class="grade g-cards">{% for l in cat.biblioteca.livros %}{% set cor, txt = sit.get(l.situacao, ("ne", l.situacao)) %}<section class="cartao"><div class="topo-c"><span class="etiqueta {{ cor }}">{{ txt }}</span><small class="cinza">{{ l.assuntos | join(", ") }}</small></div><h3>{{ l.titulo }}</h3><small class="cinza">{{ l.autor }}</small></section>{% endfor %}</div>
+  <section class="cartao mt16"><h2>{{ ic("pencil", "i16") }} Biblioteca</h2><div class="quadro"><b>Regra da biblioteca</b>{{ cat.biblioteca.regra }}</div>
+    <div class="linha">{{ rx.botao("livros", "Livros lidos", sub="lidos", icone="book") }}{{ rx.botao("livros", "O que comprar", sub="comprar") }}</div></section>
+
+{% elif aba == "validar" %}
+  <p class="sub sub-curta">Como aluno, você não consegue garantir sozinho que a nota está certa. Por isso cada nota passa por 5 checagens antes de virar aula, livro ou conteúdo.</p>
+  <div class="grade g2 alinha-topo">
+    <section class="cartao"><h2>As 5 checagens</h2><ol class="lista">{% for tt, d in checagens %}<li><span class="estado livre">{{ loop.index }}</span><div class="cresce"><strong>{{ tt }}</strong><br><small>{{ d }}</small></div></li>{% endfor %}</ol></section>
+    <section class="cartao"><h2>Suas notas</h2><p class="vazio">Sem dados ainda: a fila de validação das notas é uma lacuna P0 que espera a sua decisão.</p>
+      <div class="linha mt8">{{ rx.botao("fontes", "Conferir as fontes citadas", sub="conferir", icone="check", classe="btn p") }}</div></section></div>
+
+{% elif aba == "carreira" %}
+  <p class="sub sub-curta">O Recrutador transforma o que você estudou em respostas de entrevista e te avalia como entrevistador. {{ cat.recrutador.pronto }}</p>
+  <div class="grade g-cards">{% for f in cat.recrutador.formatos %}<section class="cartao"><h3>{{ f.nome }}</h3><small class="cinza">{{ f.estilo }}</small></section>{% endfor %}</div>
+  <div class="linha mt16">{{ rx.botao("recrutador", "Simulações da semana", sub="semana", classe="btn p") }}{{ rx.botao("recrutador", "Progresso", sub="progresso") }}</div>
+  <section class="cartao mt16"><h2>Escala do entrevistador</h2><ul class="lista">{% for n, tt in cat.recrutador.escala.items() %}<li><span class="nivel">{{ n }}</span><div class="cresce">{{ tt }}</div></li>{% endfor %}</ul></section>
+  <h2 class="mt24">Certificações</h2>
+  <div class="grade g3">{% for c in cat.certificacoes %}<section class="cartao"><span class="rotulo">{{ c.nome }}</span><ul class="lista mt8">{% for i in c.itens | sort(attribute="ordem") %}<li>{{ ic("award", "i16") }}<div class="cresce">{{ i.nome }}<br><small>{{ i.status }}</small></div></li>{% endfor %}</ul></section>{% endfor %}</div>
+
+{% elif aba == "progresso" %}
+  <div class="grade g4">
+    <section class="cartao"><span class="rotulo">Currículo</span><p class="num grande-24">{{ cat.modulos | length }} módulos</p><small class="cinza">{{ (est.total_min / 60) | round | int }} h estimadas no total</small></section>
+    <section class="cartao"><span class="rotulo">Previsão a {{ meta }} h/semana</span><p class="num grande-24">~{{ est.semanas }} semanas</p><small class="cinza">pelo tempo de cada módulo ainda não feito</small></section>
+    <section class="cartao"><span class="rotulo">Retenção nas revisões</span><p class="num grande-24">—</p><small class="cinza">acerto no Anki (falta medir)</small></section>
+    <section class="cartao"><span class="rotulo">Estimado × real</span><p class="num grande-24">—</p><small class="cinza">vem do just atrito (falta ligar)</small></section></div>
+  <section class="cartao mt16"><h2>Níveis do Professor</h2>
+    <div class="grade g4">{% for n in [1, 2, 3, 4] %}<div><span class="num grande">{{ est.por_nivel[n] }}</span><br><small class="cinza">{{ cat.niveis[n] }}</small></div>{% endfor %}</div>
+    <p class="vazio pequeno mt12">“Ensinou” só vale quando você dá a aula de verdade (docs/professor/metodo.md).</p></section>
+  <section class="cartao mt16"><h2>Sua semana</h2>{% if semana %}<div class="linha entre"><span><span class="num grande">{{ semana.horas }}</span> / {{ semana.meta }} h</span>{% if semana.seguidos %}<span class="etiqueta ac">{{ ic("flame", "i16") }}{{ semana.seguidos }} dia(s) seguidos</span>{% endif %}</div>
+    <progress class="progresso p mt8" max="100" value="{{ semana.pct }}"></progress>{% else %}<p class="vazio">Sem dados ainda: os blocos fechados no Professor aparecem aqui.</p>{% endif %}</section>
+
+{% else %}{{ abas_comuns(aba, t, cat.receitas.lista, rx, camadas, filtro, "/estudar", jornadas, s.csrf) }}{% endif %}
+</div>
+{% endblock %}

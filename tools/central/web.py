@@ -473,8 +473,78 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             return await run_in_threadpool(tela_simples, request, destino["nome"], gerar)
         return rota
 
+    # ------------------------------------------------------------------ Estudar (fase B2): a tela do protótipo, com dado real
+    def com_nucleo(funcao, padrao):
+        try:
+            nc = telas.nuc.abrir()
+            try:
+                return funcao(nc)
+            finally:
+                nc.close()
+        except Exception:  # noqa: BLE001  sem nucleo.db a tela abre e diz "sem dados ainda"
+            return padrao
+
+    def tela_estudar(request: Request, modelo: str, titulo: str, montar):
+        s = sessao_de(request)
+        if not s:
+            return ir("/login")
+        c = con()
+        try:
+            n = len(pendentes(c, s["organizacao_id"]))
+        finally:
+            c.close()
+        cat = minha.catalogo()
+        est = com_nucleo(lambda nc: minha.estudo(nc, cat), None) or minha.estudo(None, cat)
+        ctx = montar(s, cat, est)
+        if ctx is None:
+            return erro(s, "Não encontrei isso no mapa de estudo.", 404)
+        return HTMLResponse(tela(modelo, titulo, s, n, cat=cat, est=est, rx=Rx(s["csrf"], dados), nome_trilha=minha.nome_trilha, **ctx))
+
+    @app.get("/estudar")
+    async def estudar(request: Request, aba: str = "hoje", tipo: str = "todos", filtro: str = ""):
+        def montar(s, cat, est):
+            t = minha.tela_de(cat, "estudar")
+            lista = minha.abas(t, ABAS_ESTUDAR)
+            aba_ = minha.aba_valida(lista, aba)
+            tipo_ = tipo if tipo in ("todos", "video", "artigo", "lab") else "todos"
+            a = est["assuntos"].get(est["atual"]) if est["atual"] else None
+            return {"t": t, "lista_abas": lista, "aba": aba_, "contagem": minha.contagem(t["elementos"]), "tipo": tipo_,
+                    "itens": minha.conteudos(cat, est, tipo_), "modulo": minha.modulo_de(cat, a["id"]) if a else None,
+                    "checagens": CHECAGENS, "meta": minha.META_SEMANAL_H, "filtro": filtro[:60],
+                    "camadas": minha.camadas_da_tela(cat, t, filtro[:60]), "jornadas": minha.jornadas_da_tela(cat, t),
+                    "semana": com_nucleo(minha.semana, None)}
+        return await run_in_threadpool(tela_estudar, request, "estudar.html", "Estudar", montar)
+
+    @app.get("/estudar/trilha/{tid}")
+    async def estudar_trilha(request: Request, tid: str):
+        def montar(s, cat, est):
+            tr = next((x for x in est["trilhas"] if x["id"] == tid), None)
+            return {"tr": tr} if tr else None
+        return await run_in_threadpool(tela_estudar, request, "estudar_trilha.html", "Trilha", montar)
+
+    @app.get("/estudar/aula/{aid}")
+    async def estudar_aula(request: Request, aid: str, passo: int = 0):
+        def montar(s, cat, est):
+            a = est["assuntos"].get(aid)
+            if not a:
+                return None
+            m = minha.modulo_de(cat, aid)
+            n = max(0, min(passo, len(minha.PASSOS) - 1))
+            feito_ate = len(minha.PASSOS) if a["nivel"] >= 3 else 5 if a["nivel"] >= 2 else 3 if a["nivel"] >= 1 else 0
+            labs = [l for l in cat["laboratorios"] if aid in l["assuntos"]]
+            return {"a": a, "m": m, "passo": n, "passos": minha.PASSOS, "feito_ate": feito_ate, "labs": labs,
+                    "docs": cat["docs"].get(aid, []), "total_min": sum(x[1] for x in minha.PASSOS)}
+        return await run_in_threadpool(tela_estudar, request, "estudar_aula.html", aid, montar)
+
+    @app.get("/estudar/lab/{lid}")
+    async def estudar_lab(request: Request, lid: str):
+        def montar(s, cat, est):
+            lab = next((x for x in cat["laboratorios"] if x["id"] == lid), None)
+            return {"l": lab, "m": minha.modulo_de(cat, lab["assuntos"][0]) if lab and lab["assuntos"] else None} if lab else None
+        return await run_in_threadpool(tela_estudar, request, "estudar_lab.html", "Laboratório", montar)
+
     for d in casca.DESTINOS:
-        if d["url"] != "/":
+        if d["url"] not in ("/", "/estudar"):
             app.add_api_route(d["url"], hub(d), methods=["GET"], include_in_schema=False)
 
     @app.get("/prototipo")
@@ -1015,10 +1085,49 @@ def tela_menu_completo(q: str = "", receitas: dict | None = None) -> str:
     return "".join(blocos) or f'<p class="calmo">Nada encontrado para “{e(q)}”.</p>'
 
 
+ABAS_ESTUDAR = [("hoje", "Hoje"), ("trilhas", "Trilhas"), ("conteudos", "Conteúdos"), ("revisar", "Revisar"), ("leituras", "Leituras"),
+                ("validar", "Validar notas"), ("carreira", "Carreira"), ("progresso", "Progresso")]
+CHECAGENS = [("Cada afirmação tem fonte", "o fontes citar confere o trecho letra por letra na fonte original"),
+             ("Termos do glossário", "cada termo bate com a definição da fonte"),
+             ("Contradições", "a IA local aponta onde a nota diverge das fontes; ela não reescreve a sua nota"),
+             ("Exercícios conferem", "N1 a N4 cobram o que a nota diz"),
+             ("Revisão de quem sabe", "professor da Licenciatura ou mentor confirma; sem isso a nota não vira livro nem aula paga")]
+
+
+class Rx:
+    """Botões e formulários das receitas da allowlist para os templates: sempre o mesmo POST /rodar, com CSRF, e o servidor
+    confere receita, subcomando e argumentos de novo. Receita que não roda pela Central vira o aviso de rodar no terminal."""
+
+    def __init__(self, csrf: str, dados: dict):
+        self.csrf, self.dados = csrf, dados
+
+    def _r(self, nome: str) -> dict | None:
+        r = self.dados["receitas"].get(nome)
+        return r if r and r["nivel"] in NIVEL_ORDEM else None
+
+    def botao(self, nome: str, rotulo: str, sub: str | None = None, icone: str | None = None, classe: str = "btn",
+              valores: list[str] | None = None, args: dict | None = None) -> Markup:
+        if not self._r(nome):
+            return Markup(f'<span class="vazio pequeno">Rode no terminal: <code class="cmd">just {e(nome)}</code></span>')
+        campos = f'<input type="hidden" name="subcomando" value="{e(sub)}">' if sub else ""
+        campos += "".join(f'<input type="hidden" name="sub_{i}" value="{e(v)}">' for i, v in enumerate(valores or [], 1))
+        campos += "".join(f'<input type="hidden" name="a_{e(k)}" value="{e(v)}">' for k, v in (args or {}).items())
+        ic_ = casca.icone(icone, "i16") if icone else ""
+        return Markup(f'<form class="inline" method="post" action="/rodar"><input type="hidden" name="csrf" value="{e(self.csrf)}">'
+                      f'<input type="hidden" name="receita" value="{e(nome)}">{campos}<button class="{e(classe)}">{ic_}{e(rotulo)}</button></form>')
+
+    def form(self, nome: str, sub: str | None = None) -> Markup:
+        r = self._r(nome)
+        if not r:
+            return Markup(f'<p class="vazio pequeno">Rode no terminal: <code class="cmd">just {e(nome)}</code></p>')
+        return Markup(form_receita(self.csrf, self.dados, nome, r, sub))
+
+
 CHIPS_INICIO = ["o que estudo hoje?", "como está o backup?", "minhas tarefas", "o que está ligado?"]
 ESTAGIOS = {"construcao": "construção", "validacao": "validação", "lancado": "lançado"}
 TEMPLATES.globals.update(ic=lambda nome, classe="": Markup(casca.icone(nome, classe)),
-                         logo=lambda nome, rotulo="": Markup(casca.logo(nome, rotulo)), destinos=casca.DESTINOS)
+                         logo=lambda nome, rotulo="": Markup(casca.logo(nome, rotulo)), destinos=casca.DESTINOS,
+                         nivel_rot=minha.NIVEL_ROT, nivel_cor=minha.NIVEL_COR)  # globais: os macros importados não veem o contexto
 
 
 # ---------------------------------------------------------------------- cofre
