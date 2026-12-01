@@ -403,7 +403,8 @@
         "senhas",
         "senhas-lista",
         "cofre-fechar",
-        "default"
+        "default",
+        "paridade"
       ],
       "fluxos": [
         "voz-casa"

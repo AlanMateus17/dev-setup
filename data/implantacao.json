@@ -8234,6 +8234,16 @@
      "nota": "Só 127.0.0.1. A senha vai para o KeePassXC. O celular entra na fase seguinte (Tailscale + AMTECH_CENTRAL_HOSTS)."
     },
     {
+     "id": "central-paridade",
+     "titulo": "Paridade protótipo × Central: medir o que falta",
+     "quem": "voce",
+     "pronto": "Pronto quando just paridade grava docs/central/paridade.md; a migração das telas termina quando ele dá 0",
+     "tempo_min": 5,
+     "blocos": [],
+     "comando": "cd ~/dev/dev-setup && just paridade --base http://127.0.0.1:8700",
+     "nota": "Com a Central no ar. Pede a senha da Central no terminal; abre o protótipo e a Central num navegador sem janela e compara tela por tela."
+    },
+    {
      "id": "central-f1",
      "titulo": "F1 · Portal Homepage gerado dos dados (:3010)",
      "quem": "claude",

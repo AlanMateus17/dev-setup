@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.77.0] - 2026-12-01
+
+### Adicionado
+- **`just paridade` (`tools/central/paridade.py`): o que o protótipo tem e a Central ainda não.** Abre o protótipo (`/prototipo/`) e a Central lado a lado no navegador. Compara, tela por tela e aba por aba, os títulos, as abas, os botões, os links e os campos. O resultado vai para `docs/central/paridade.md`, gerado e sem edição à mão. O comando sai com 1 enquanto faltar algo. Roda no notebook, com a Central no ar, fora do CI, como o `e2e_prototipo.py`.
+- **`docs/central/paridade.md`, primeira medição: faltam 1.263 elementos.**
+  - Início e Estudar: faltam poucos, entre eles Modo foco, Ver e decidir, Guardar material, Perguntar aos materiais, simulado, registro de leitura, glossário, validar uma nota, as notas do assunto e o laboratório de JS na própria página.
+  - Guardar, Perguntar e Configurações: não existem na Central.
+  - Delegar, Criar, Negócios, Sistemas e Setup: ainda estão no formato antigo (B3 a B5).
+- **Critério de pronto da migração das telas:** a paridade chega a 0, sem perder campo, botão nem funcionalidade do protótipo. Dado simulado vira dado real ou "sem dados ainda".
+
 ## [2.76.0] - 2026-12-01
 
 ### Adicionado

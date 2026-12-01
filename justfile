@@ -336,6 +336,11 @@ validar *opcao:
 central *opcao:
     uv run --quiet --no-project --with-requirements tools/central/requirements.txt python tools/central/central.py servir "$@"
 
+# Paridade protótipo × Central (com a Central no ar): lista tudo que o protótipo tem e a Central ainda não, em docs/central/paridade.md
+# just paridade   ·   outra porta: just paridade --base http://127.0.0.1:8700
+paridade *opcao:
+    uv run --quiet --no-project --with playwright python tools/central/paridade.py "$@"
+
 # Cria ou troca a senha de um usuário da Central (pede a senha aqui no terminal): just central-usuario alan
 central-usuario nome:
     uv run --quiet --no-project --with-requirements tools/central/requirements.txt python tools/central/central.py usuario "$1"
