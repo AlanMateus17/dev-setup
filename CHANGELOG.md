@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.81.1] - 2026-12-01
+
+### Corrigido
+- **`just paridade` não conta mais nome de assunto do mapa como item faltando.** Na sua Central de verdade, o resultado deu 5, todos nomes de assunto ("0.2 · Linguagem…", "0.4 · Como o computador funciona"). O protótipo simula você no 0.2; o seu `nucleo.db` diz 0.1. Qual assunto aparece como atual ou liberado depende do seu progresso, não da tela, então esse caso não é falta. Botão, campo, aba e título continuam contando.
+- Teste `test_paridade.py`: falha sem a correção e passa com ela. Confere também que número diferente (Comandos (13) × (19)) não conta.
+
 ## [2.81.0] - 2026-12-01
 
 ### Adicionado

@@ -58,11 +58,17 @@ def coletar_central(pg, base: str, rota: str, aba: str) -> tuple[int, list]:
     return (r.status if r else 0), (pg.evaluate(COLETA) if r and r.ok else [])
 
 
+# Nome de assunto do mapa ("0.2 · Linguagem…", "H3.1 · …"): qual aparece depende do seu progresso no nucleo.db, não da tela.
+ASSUNTO = re.compile(r"^H?\d+(\.\d+){1,2} · ")
+
+
 def comparar(proto: list, central: list) -> list[tuple[str, str]]:
     tem = {normal(t) for _, t in central}
     vistos, falta = set(), []
     for tipo, t in proto:
         n = normal(t)
+        if ASSUNTO.match(t.strip()):
+            continue
         if n and n not in tem and (tipo, n) not in vistos and not any(n in x or x in n for x in tem if len(x) > 6):
             vistos.add((tipo, n))
             falta.append((tipo, t))
