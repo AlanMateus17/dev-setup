@@ -43,6 +43,14 @@ RAPIDOS = [("agora", None, []), ("professor", "hoje", []), ("fila", None, []), (
            ("ligado", None, []), ("validar", None, ["--rapido"])]
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'")
+# Protótipo (docs/central/prototipo) dentro da Central, só para comparar: roda numa origem opaca (sandbox sem allow-same-origin),
+# sem cookie, sem rede (connect-src 'none') e sem formulário; o unsafe-eval só existe ali, para o laboratório de JS no Web Worker.
+CSP_PROTOTIPO = ("sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; "
+                 "script-src 'self' 'unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                 "font-src 'self'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'")
+PROTOTIPO = Path(__file__).resolve().parents[2] / "docs" / "central" / "prototipo"
+TIPOS_PROTOTIPO = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+                   ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
 e = html.escape
 # Templates da casca (ADR 0027): autoescape em .html; as telas migram do HTML em texto para cá aos poucos, desde a A1.
 TEMPLATES = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"), autoescape=select_autoescape(["html"]),
@@ -74,7 +82,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             if origem is not None and (origem == "null" or urlsplit(origem).netloc.lower() != (request.headers.get("host") or "").lower()):
                 return Response("Origem não permitida.", status_code=403, media_type="text/plain; charset=utf-8")
         resp = await chamar(request)
-        resp.headers["Content-Security-Policy"] = CSP
+        resp.headers["Content-Security-Policy"] = CSP_PROTOTIPO if request.url.path.startswith("/prototipo/") else CSP
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "same-origin"  # no-referrer faz o navegador mandar Origin: null
@@ -468,6 +476,25 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
     for d in casca.DESTINOS:
         if d["url"] != "/":
             app.add_api_route(d["url"], hub(d), methods=["GET"], include_in_schema=False)
+
+    @app.get("/prototipo")
+    async def prototipo_raiz():
+        return ir("/prototipo/")
+
+    @app.get("/prototipo/{arquivo:path}")
+    async def prototipo(request: Request, arquivo: str = ""):
+        """O protótipo como ele é, com dados simulados. A página pede login; CSS, JS e fontes são os mesmos do repositório público
+        e vão sem cookie, porque a página roda em origem opaca (sandbox)."""
+        arquivo = arquivo or "index.html"
+        alvo = (PROTOTIPO / arquivo).resolve()
+        if PROTOTIPO not in alvo.parents or not alvo.is_file() or alvo.suffix not in TIPOS_PROTOTIPO:
+            return Response("Não encontrado.", status_code=404, media_type="text/plain; charset=utf-8")
+        if alvo.suffix == ".html" and not sessao_de(request):
+            return ir("/login")
+        resp = Response(alvo.read_bytes(), media_type=TIPOS_PROTOTIPO[alvo.suffix])
+        if alvo.suffix == ".woff2":  # fonte pública (OFL) pedida da origem opaca: o navegador exige CORS
+            resp.headers["Access-Control-Allow-Origin"] = "*"
+        return resp
 
     @app.get("/menu")
     async def tela_menu(request: Request, q: str = ""):
@@ -982,6 +1009,9 @@ def tela_menu_completo(q: str = "", receitas: dict | None = None) -> str:
             blocos.append('<section><h2>Comandos</h2><ul class="guardar">' + "".join(
                 f'<li><a href="/comandos"><code>{e(n)}</code></a> <span class="calmo">{e(r.get("descricao", ""))}</span></li>'
                 for n, r in achados) + "</ul></section>")
+    if not q:
+        blocos.append('<section><h2><a href="/prototipo/">Protótipo</a></h2><p class="calmo">O protótipo inteiro, com dados simulados, '
+                      'para comparar com as telas reais. Nada ali roda de verdade.</p></section>')
     return "".join(blocos) or f'<p class="calmo">Nada encontrado para “{e(q)}”.</p>'
 
 

@@ -289,6 +289,25 @@ class TestCentral(unittest.TestCase):
             self.assertIn(texto, r.text, url)
             self.assertNotIn("Não consegui montar", r.text, url)
 
+    def test_prototipo_dentro_da_central_isolado(self):
+        r = self.c.get("/prototipo/", follow_redirects=False)
+        self.assertEqual((r.status_code, r.headers["location"]), (303, "/login"), "a página pede login")
+        self.entrar()
+        r = self.c.get("/prototipo/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('src="app.js"', r.text)
+        csp = r.headers["content-security-policy"]
+        self.assertTrue(csp.startswith("sandbox allow-scripts"), "origem opaca: sem cookie da Central")
+        self.assertNotIn("allow-same-origin", csp)
+        self.assertIn("connect-src 'none'", csp)
+        self.assertIn("form-action 'none'", csp)
+        self.assertNotIn("unsafe", self.c.get("/").headers["content-security-policy"], "o resto da Central segue sem unsafe")
+        self.assertEqual(self.c.get("/prototipo/app.js").headers["content-type"], "text/javascript; charset=utf-8")
+        self.assertEqual(self.c.get("/prototipo/fontes/inter-latin-400-normal.woff2").status_code, 200)
+        for ruim in ("/prototipo/../../../tools/central/web.py", "/prototipo/%2e%2e/%2e%2e/CLAUDE.md", "/prototipo/nada.js"):
+            self.assertEqual(self.c.get(ruim).status_code, 404, ruim)
+        self.assertIn('href="/prototipo/"', self.c.get("/menu").text)
+
     def test_casca_destinos_e_telas_antigas(self):
         import casca
         for d in casca.DESTINOS:
