@@ -24,6 +24,7 @@ from starlette.concurrency import run_in_threadpool
 
 import allowlist
 import banco
+import casca
 import cofre as cofre_mod
 import prompt
 import telas
@@ -31,6 +32,8 @@ from executor import Executor
 
 COOKIE = "central_sessao"
 COOKIE_PRE = "central_pre"
+COOKIE_APARELHO = "central_aparelho"  # só identifica o aparelho, para o menu fixo ser por aparelho (ADR 0027)
+APARELHO_OK = re.compile(r"[A-Za-z0-9_-]{16,64}")
 NIVEL_ORDEM = ("automatico", "avisa", "pede-ok")
 ROTULO_NIVEL = {"automatico": "roda direto", "avisa": "roda e avisa", "pede-ok": "pede aprovação",
                 "so-terminal": "só no terminal", "proibido": "proibido"}
@@ -77,10 +80,18 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             resp.headers["Cache-Control"] = "no-store"
         return resp
 
+    def aparelho_de(request: Request) -> str | None:
+        a = request.cookies.get(COOKIE_APARELHO) or ""
+        return a if APARELHO_OK.fullmatch(a) else None
+
     def sessao_de(request: Request) -> dict | None:
         c = con()
         try:
-            return banco.sessao(c, request.cookies.get(COOKIE))
+            s = banco.sessao(c, request.cookies.get(COOKIE))
+            if s:  # a casca precisa saber onde você está e se o menu fixo está ligado neste aparelho
+                s["rota"] = request.url.path
+                s["menu_fixo"] = banco.menu_fixo(c, s["usuario_id"], aparelho_de(request))
+            return s
         finally:
             c.close()
 
@@ -430,6 +441,57 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
     @app.get("/ajuda")
     async def tela_ajuda(request: Request):
         return tela_simples(request, "Ajuda", lambda s: telas.AJUDA)
+
+    # ------------------------------------------------------------------ casca (ADR 0027, fase A1): destinos, menu e menu fixo
+    def hub(destino: dict):
+        def gerar(s: dict) -> str:
+            if destino["id"] == "delegar":
+                c = con()
+                try:
+                    recentes = c.execute("SELECT id, texto, origem, tokens, criado FROM central_prompts WHERE organizacao_id = ? "
+                                         "ORDER BY criado DESC LIMIT 10", (s["organizacao_id"],)).fetchall()
+                finally:
+                    c.close()
+                return tela_destino(destino, caixa_pedido(s["csrf"], recentes))
+            return tela_destino(destino)
+
+        async def rota(request: Request):
+            return await run_in_threadpool(tela_simples, request, destino["nome"], gerar)
+        return rota
+
+    for d in casca.DESTINOS:
+        if d["url"] != "/":
+            app.add_api_route(d["url"], hub(d), methods=["GET"], include_in_schema=False)
+
+    @app.get("/menu")
+    async def tela_menu(request: Request):
+        return tela_simples(request, "Menu", lambda s: tela_menu_completo())
+
+    @app.post("/preferencias/menu")
+    async def preferencia_menu(request: Request):
+        s = sessao_de(request)
+        if not s:
+            return ir("/login")
+        try:
+            form = await form_com_csrf(request, s)
+        except PermissionError as err:
+            return erro(s, str(err), 403)
+        ligado = form.get("menu_fixo") == "1"
+        voltar = str(form.get("voltar", "/"))
+        if not re.fullmatch(r"/[A-Za-z0-9/_-]{0,80}", voltar) or voltar.startswith("//"):
+            voltar = "/"  # nunca volta para fora da Central
+        aparelho = aparelho_de(request) or secrets.token_urlsafe(24)
+        c = con()
+        try:
+            banco.definir_menu_fixo(c, s["usuario_id"], aparelho, ligado)
+            banco.auditar(c, "preferencia.menu", organizacao_id=s["organizacao_id"], usuario_id=s["usuario_id"],
+                          resultado="ligado" if ligado else "desligado")
+        finally:
+            c.close()
+        resp = ir(voltar)
+        resp.set_cookie(COOKIE_APARELHO, aparelho, max_age=400 * 86400, httponly=True, samesite="strict",
+                        secure=request.url.scheme == "https")
+        return resp
 
     # ------------------------------------------------------------------ cofre (ADR 0025): ver e copiar do .kdbx, sem guardar nada
     def no_notebook(request: Request) -> bool:
@@ -867,7 +929,38 @@ def tela_pedido(csrf: str, x, estados: dict) -> str:
 # ---------------------------------------------------------------------- HTML
 def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None) -> str:
     """Página completa pela casca em templates/base.html (Jinja2, autoescape). O corpo vem pronto das telas antigas."""
-    return TEMPLATES.get_template("base.html").render(titulo=titulo, corpo=Markup(corpo), s=s, pendentes=pendentes)
+    rota = (s or {}).get("rota", "/")
+    return TEMPLATES.get_template("base.html").render(
+        titulo=titulo, corpo=Markup(corpo), s=s, pendentes=pendentes, destinos=DESTINOS_CASCA,
+        icones={"menu": Markup(casca.icone("menu"))}, atual=casca.destino_de(rota), atual_menu=rota == "/menu", voltar=rota)
+
+
+ROTULO_ESTADO = {"pronto": "pronto", "parcial": "em parte", "falta": "ainda não"}
+
+
+def tela_destino(d: dict, topo: str = "") -> str:
+    """Página de um destino: o trabalho dele, as telas da v1 que moram nele e o que ainda vai ter (de central-telas.json)."""
+    telas_v1 = casca.telas_de(d["id"])
+    lista = ("<section><h2>Telas</h2><ul class=\"guardar\">" + "".join(
+        f'<li><a href="{e(r)}">{e(rot)}</a></li>' for r, rot in telas_v1) + "</ul></section>") if telas_v1 else ""
+    elementos = "".join(f'<li><span class="nivel e-{e(x["estado"])}">{e(ROTULO_ESTADO.get(x["estado"], x["estado"]))}</span> '
+                        f'{e(x["nome"])}</li>' for x in d.get("elementos", []))
+    falta = (f'<section><h2>O que esta área vai ter</h2><ul class="guardar">{elementos}</ul>'
+             '<p class="calmo">Plano completo no protótipo e em docs/central/requisitos.md.</p></section>') if elementos else ""
+    vazio = "" if telas_v1 or topo else '<p class="calmo">Nenhuma tela pronta aqui ainda.</p>'
+    return f'<p class="calmo">{e(d.get("trabalho", ""))}</p>{topo}{lista}{vazio}{falta}'
+
+
+def tela_menu_completo() -> str:
+    blocos = []
+    for d in casca.DESTINOS:
+        sub = "".join(f'<li><a href="{e(r)}">{e(rot)}</a></li>' for r, rot in casca.telas_de(d["id"]) if r != d["url"])
+        blocos.append(f'<section><h2><a href="{e(d["url"])}">{e(d["nome"])}</a></h2>'
+                      f'<p class="calmo">{e(d.get("trabalho", ""))}</p>' + (f'<ul class="guardar">{sub}</ul>' if sub else "") + "</section>")
+    return "".join(blocos)
+
+
+DESTINOS_CASCA = [{**d, "svg": Markup(casca.icone(d["icone"]))} for d in casca.DESTINOS]
 
 
 # ---------------------------------------------------------------------- cofre

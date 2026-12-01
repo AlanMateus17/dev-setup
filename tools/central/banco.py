@@ -76,6 +76,13 @@ MIGRACOES: list[str] = [
     """
     CREATE TABLE central_config (chave TEXT PRIMARY KEY, valor TEXT NOT NULL);
     """,
+    # 5 · preferências por usuário e por aparelho (ADR 0027, fase A1): menu fixo ligado ou desligado
+    """
+    CREATE TABLE central_preferencias (
+      usuario_id INTEGER NOT NULL REFERENCES central_usuarios(id) ON DELETE CASCADE,
+      aparelho TEXT NOT NULL, menu_fixo INTEGER NOT NULL DEFAULT 1 CHECK (menu_fixo IN (0, 1)), atualizado TEXT NOT NULL,
+      PRIMARY KEY (usuario_id, aparelho));
+    """,
 ]
 
 
@@ -251,6 +258,21 @@ def autenticar(con: sqlite3.Connection, nome: str, senha: str, quando: datetime 
     con.execute("UPDATE central_usuarios SET falhas = ?, bloqueado_ate = ? WHERE id = ?",
                 (0 if bloqueio else falhas, bloqueio, u["id"]))
     return None
+
+
+def menu_fixo(con: sqlite3.Connection, usuario_id: int, aparelho: str | None) -> bool:
+    """Menu fixo deste usuário neste aparelho; ligado por padrão (ADR 0027)."""
+    if not aparelho:
+        return True
+    r = con.execute("SELECT menu_fixo FROM central_preferencias WHERE usuario_id = ? AND aparelho = ?",
+                    (usuario_id, aparelho)).fetchone()
+    return True if r is None else bool(r["menu_fixo"])
+
+
+def definir_menu_fixo(con: sqlite3.Connection, usuario_id: int, aparelho: str, ligado: bool) -> None:
+    con.execute("INSERT INTO central_preferencias (usuario_id, aparelho, menu_fixo, atualizado) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT (usuario_id, aparelho) DO UPDATE SET menu_fixo = excluded.menu_fixo, atualizado = excluded.atualizado",
+                (usuario_id, aparelho, int(ligado), _iso(agora())))
 
 
 def papel(con: sqlite3.Connection, papel_id: str) -> sqlite3.Row:

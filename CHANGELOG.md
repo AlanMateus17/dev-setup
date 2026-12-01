@@ -2,6 +2,29 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.72.0] - 2026-12-01
+
+### Adicionado
+- **Fase A1, parte 2 (trilho, barra e menu fixo, ADR 0027).** A Central do notebook ganha os 7 destinos de `data/central-telas.json`: Início, Delegar, Estudar, Criar, Negócios, Sistemas e Setup.
+  - No notebook, um trilho lateral com os 7 destinos.
+  - No celular (até 899 px), uma barra inferior com os 5 primeiros. Sistemas e Setup ficam no botão Menu.
+  - Cada destino tem página própria (`/delegar`, `/estudar`...): o trabalho dele, as telas que moram nele e o que ainda vai ter, com o estado de cada elemento ("pronto", "em parte", "ainda não").
+  - Delegar traz a caixa de pedido e os 10 últimos pedidos.
+- **As telas antigas continuam no ar, com as mesmas rotas, o login, o CSRF, a auditoria e a allowlist.** Cada uma acende o seu destino (`tools/central/casca.py`):
+  - Início: Hoje, Aprovar e Núcleo;
+  - Estudar: Estudo;
+  - Negócios: Empresas;
+  - Sistemas: Auditoria;
+  - Setup: Serviços, Comandos, Roteiro, Cofre e Ajuda.
+
+  `/menu` lista tudo.
+- **Menu fixo opcional, lembrado por usuário e por aparelho.** O botão "Esconder menu" / "Mostrar menu" fica no topo. A escolha vai para a tabela nova `central_preferencias` (migração 5, no `nucleo.db`, que já entra no backup). Um cookie `central_aparelho` (HttpOnly, SameSite=Strict) diz qual é o aparelho. A troca pede CSRF, fica na auditoria e nunca redireciona para fora da Central.
+- Link "Pular para o conteúdo" para quem usa o teclado. "Aprovar" virou "Decidir" no topo.
+- Testes novos:
+  - `test_web`: os 7 destinos e todas as telas antigas abrem, cada uma no destino certo; a barra leva exatamente os 5 primeiros; o menu fixo é por aparelho, exige CSRF, fica na auditoria e não volta para fora.
+  - `test_casca`: as cores do trilho e da barra têm contraste de 4,5:1 no claro e no escuro.
+- Conferido no navegador em 390 px e 1366 px, sem rolagem lateral.
+
 ## [2.71.0] - 2026-12-01
 
 ### Adicionado
