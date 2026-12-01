@@ -20,6 +20,9 @@ rust = "stable"
 "github:stripe/stripe-cli" = "latest"
 "github:benbjohnson/litestream" = "latest"
 "github:pocketbase/pocketbase" = "latest"
+"github:rclone/rclone" = "latest"            # varredura do Google Drive, só leitura (ADR 0029)
+"github:anchore/syft" = "latest"            # SBOM do código garimpado (ADR 0029)
+"github:google/osv-scanner" = "latest"      # vulnerabilidades conhecidas do código garimpado (ADR 0029)
 
 [settings]
 experimental = false

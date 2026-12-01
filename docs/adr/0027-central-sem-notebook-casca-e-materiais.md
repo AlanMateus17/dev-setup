@@ -86,6 +86,7 @@ ok. A pasta de origem nunca é alterada. Os destinos ficam em **`data/materiais.
 - Tudo fica em `~/AMtech`, que **já está no backup diário** e fora do Git. O `fontes conferir` (no `just check`) passa a cobrir todos os destinos.
 - Cada material guardado vira **uma linha no `nucleo.db`** (tipo, destino, hash, assuntos, cliente, data), que é o que a busca, o Professor,
   a Editora e o Delegar consultam. O conteúdo não vai para o banco.
+- **Também sem você mandar:** a varredura noturna das pastas e do Drive propõe lotes para o mesmo `guardar` ([ADR 0029](0029-mineracao-dos-seus-arquivos-e-garimpo-de-codigo.md)).
 - **Ordem:** primeiro estudo e editora (as `fontes` já fazem quase tudo), depois aulas, clientes e mídia. Um destino por PR.
 
 ## Consequências

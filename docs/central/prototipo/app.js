@@ -346,7 +346,26 @@
     DESTINOS.forEach((d) => { const p = d.sinais.filter((s) => n.includes(s)).length; if (p > pontos) { pontos = p; melhor = d.id; } });
     return { destino: melhor, certeza: pontos > 0 };
   }
-  telas.guardar = () => `<h1>Guardar material</h1><p class="sub">Uma porta só para tudo que você quer pôr no setup. Fica em ${esc("~/AMtech")}: fora do Git e no backup diário.</p>
+  telas.guardar = () => { const aba = abaDe.guardar === "varredura" ? "varredura" : "guardar";
+    return `<h1>Guardar material</h1><p class="sub">Uma porta só para tudo que você quer pôr no setup. Fica em ${esc("~/AMtech")}: fora do Git e no backup diário.</p>
+    <div class="abas" role="tablist"><button class="aba" role="tab" type="button" data-aba="guardar:guardar" aria-selected="${aba === "guardar"}">Guardar</button><button class="aba" role="tab" type="button" data-aba="guardar:varredura" aria-selected="${aba === "varredura"}">Varredura automática</button></div>
+    ${aba === "varredura" ? varredura() : guardarManual()}`; };
+  function varredura() {
+    const v = D.materiais.varredura; const nomes = Object.fromEntries(DESTINOS.map((d) => [d.id, d.nome]));
+    const lote = [["estudo", 14], ["aulas", 6], ["editora", 4], ["midia", 9], ["clientes", 2], ["pessoal", 3]];
+    return `<div class="grade g2" style="align-items:start">
+      <section class="cartao"><div class="topo-c"><h2 style="margin:0">${ic("search", "i16")} O que o setup vasculha</h2><span class="etiqueta ne">toda noite às ${esc(v.horario)}</span></div>
+        <ul class="lista">${v.fontes.map((f) => `<li>${ic(f.tipo === "drive" ? "fora" : "caixa", "i16")}<div class="cresce"><strong>${esc(f.nome)}</strong><br><code class="cmd">${esc(f.caminho)}</code> <span class="etiqueta ok">só leitura</span></div><span class="etiqueta ${f.fase === "M1" ? "ac" : "ne"}">${esc(f.fase)}</span></li>`).join("")}</ul>
+        <p style="font-size:13px;color:var(--texto-2)">Nunca altera, move ou apaga a origem. Classifica por regra (0 tokens) e, na dúvida, pela IA local (R$ 0); nada vai para IA na nuvem.</p>
+        <div class="linha"><button class="btn p" type="button" data-toast="No real (fase M1): just minerar roda agora e avisa quando o lote estiver pronto.">${ic("search", "i16")}Varrer agora</button>
+        <button class="btn" type="button" data-toast="Fase M2: o rclone abre o navegador uma vez para você autorizar o Drive só para leitura; o token fica cifrado, com a senha no KeePassXC.">${ic("fora", "i16")}Autorizar o Drive</button></div></section>
+      <section class="cartao"><div class="topo-c"><h2 style="margin:0">${ic("bell", "i16")} Último lote</h2><span class="exemplo">exemplo</span></div>
+        <p style="margin:0 0 8px"><span class="num" style="font-size:24px">${lote.reduce((s, x) => s + x[1], 0)}</span> arquivos novos desde ontem</p>
+        <ul class="lista">${lote.map(([d, n]) => `<li><span class="etiqueta ${d === "pessoal" ? "er" : "ne"}">${esc(nomes[d])}</span><div class="cresce"><small>${d === "pessoal" ? "não convertidos: só o nome aparece" : d === "aulas" ? "2 com alerta de dado de aluno" : "convertidos e prontos para guardar"}</small></div><span class="num">${n}</span></li>`).join("")}</ul>
+        <div class="linha" style="margin-top:12px"><button class="btn p" type="button" data-toast="Foi para “Para você decidir”: aprovar o lote copia para ~/AMtech; você pode ajustar item por item antes.">Revisar e aprovar o lote</button></div>
+        <p style="font-size:13px;color:var(--texto-2)">O primeiro lote, com tudo o que já existe, sai em partes de ${v.lote_maximo} arquivos.</p></section></div>`;
+  }
+  function guardarManual() { return `
     <div class="grade g2" style="align-items:start">
       <section class="cartao">
         <label class="soltar" id="soltar" for="arquivos">${ic("caixa", "i28")}<strong>Solte arquivos aqui ou toque para escolher</strong><span>Nada sai deste navegador. No real, o just guardar move só depois do seu ok.</span></label>
@@ -355,7 +374,7 @@
       </section>
       <section class="cartao"><h2>Para onde cada coisa vai</h2><ul class="lista">${DESTINOS.slice().sort((a, b) => a.ordem - b.ordem).map((d) => `<li><span class="etiqueta ${d.ia_nuvem === "nunca" ? "er" : d.ia_nuvem === "sim" ? "ok" : "al"}">${esc(d.nome)}</span><div class="cresce"><small>${esc(d.exemplos)}</small><br><code class="cmd">${esc(d.pasta)}</code> · <small>${esc(IA_TXT[d.ia_nuvem])}</small></div></li>`).join("")}</ul>
         <div class="quadro"><b>Do celular, sem nuvem</b>Solte o arquivo na pasta Entrada do Syncthing. Ele chega em <code class="cmd">${esc(D.materiais.entrada_celular)}</code> quando o notebook estiver ligado e aparece aqui para você decidir o destino.</div></section>
-    </div>`;
+    </div>`; }
   function pintarArquivos() {
     const el = $("#lista-arquivos"); if (!el) return;
     el.innerHTML = arquivos.length ? arquivos.map((f, i) => { const d = DESTINOS.find((x) => x.id === f.destino);
@@ -467,7 +486,21 @@
       <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Fila e PRs</h2><span class="exemplo">exemplo</span></div><ul class="lista">
         <li><span class="estado agora">${ic("clock", "i16")}</span><div class="cresce">PR #53 · Minha AMtech v2 (protótipo)<br><small>CI verde · espera o seu merge</small></div><button class="btn pq" type="button" data-decidir>Decidir</button></li>
         <li><span class="estado livre">${ic("code", "i16")}</span><div class="cresce">Fila vazia<br><small>o motor escolhe Claude, grátis ou local por tarefa</small></div></li></ul></section>`],
+    ["garimpo", "Garimpo", garimpo],
   ]);
+
+  const INDICADORES = ["commit em 6 meses", "licença MIT/Apache/BSD", "poucas dependências", "tipagem forte", "sem vulnerabilidade (OSV)"];
+  function garimpo() {
+    const cand = [["Candidato A", "MIT", [1, 1, 1, 1, 1]], ["Candidato B", "Apache-2.0", [1, 1, 0, 1, 1]], ["Candidato C", "GPL-3.0", [1, 0, 1, 1, 1]]];
+    return `<section class="cartao"><h2>${ic("search", "i16")} O que você precisa?</h2>
+        <form class="caixa-pedido" style="margin-top:0" data-garimpo><input id="garimpo-pedido" placeholder="Ex.: parser de NFC-e em TypeScript" aria-label="O que garimpar" autocomplete="off"><button class="btn p" type="submit">${ic("search", "i16")}Garimpar</button></form>
+        <p style="font-size:13px;color:var(--texto-2);margin:8px 0 0">G1 busca no GitHub (só repositórios públicos, token só de leitura), no grep.app e no Núcleo, e dá nota pelos 5 indicadores. Não clona nada.</p></section>
+      <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Relatório</h2><span class="exemplo">exemplo de como o relatório aparece</span></div>
+        <table class="tabela"><thead><tr><th>Candidato</th><th>Licença</th>${INDICADORES.map((i) => `<th>${esc(i)}</th>`).join("")}<th>Uso</th></tr></thead><tbody>
+        ${cand.map(([n, l, v]) => `<tr><td><strong>${n}</strong></td><td>${l}</td>${v.map((x) => `<td>${x ? '<span class="etiqueta ok">sim</span>' : '<span class="etiqueta er">não</span>'}</td>`).join("")}<td>${l.startsWith("GPL") ? '<span class="etiqueta al">só estudo</span>' : `<button class="btn pq p" type="button" data-toast="Foi para “Para você decidir”: testar ${n} no isolamento (G2) clona num Podman sem internet e sem as suas chaves.">Testar</button>`}</td></tr>`).join("")}</tbody></table></section>
+      <section class="cartao" style="margin-top:16px"><h2>${ic("lock", "i16")} G2 · do isolamento ao PR</h2><ol class="lista">
+        ${["Clone num container Podman sem internet e sem as suas chaves", "tree-sitter recorta só o que foi pedido", "O agente escreve os testes; se falhar, próximo candidato", "Syft (SBOM), ScanCode (licença), OSV-Scanner e Trivy (vulnerabilidades), Semgrep e gitleaks", "PR em rascunho com src/lib/vendor/, licença e origem; o merge é seu"].map((t, i) => `<li><span class="estado livre">${i + 1}</span><div class="cresce">${t}</div></li>`).join("")}</ol></section>`;
+  }
 
   telas.setup = () => cabecalho("setup") + comAbas("setup", [
     ["hoje", "Visão geral", () => `<div class="grade g4">${Object.entries(D.receitas.por_nivel).map(([k, v]) => `<div class="cartao"><span class="rotulo">${esc(NIVEL_ROT[k] || "proibidas (não aparecem)")}</span><p class="num" style="font-size:24px;margin:4px 0">${v}</p></div>`).join("")}</div>
@@ -645,6 +678,8 @@
     } else toast(`No real: <code>${esc(l.subir)}</code> (roda direto e vai para a auditoria).`);
   }
   document.addEventListener("submit", (e) => {
+    if (e.target.matches("[data-garimpo]")) { e.preventDefault(); const v = $("#garimpo-pedido").value.trim(); if (!v) return;
+      toast(`No real (fase G1): <code>just garimpar</code> busca “${esc(v)}” e grava o relatório no Núcleo. Abaixo, um exemplo de como ele aparece.`); return; }
     if (e.target.id === "form-inicio") {
       e.preventDefault(); const v = $("#pedido-inicio").value.trim(); if (!v) return;
       const destino = rotear(v); if (destino) { location.hash = destino; return; }

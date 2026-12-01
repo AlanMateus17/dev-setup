@@ -89,7 +89,7 @@ def montar(raiz: Path = RAIZ) -> dict:
         "docs": dict(sorted(docs.items())),
         "laboratorios": [{k: lab[k] for k in ("id", "titulo", "tipo", "assuntos", "onde", "nivel", "subir", "conferir", "limpar")}
                          for lab in labs],
-        "materiais": {"entrada_celular": materiais["entrada_celular"],
+        "materiais": {"entrada_celular": materiais["entrada_celular"], "varredura": materiais["varredura"],
                       "destinos": [{k: d[k] for k in ("id", "nome", "pasta", "exemplos", "ia_nuvem", "regra", "sinais", "ordem")}
                                    for d in materiais["destinos"]]},
         "receitas": {"total": len(central["receitas"]), "por_nivel": dict(sorted(niveis.items())),

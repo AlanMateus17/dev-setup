@@ -2054,6 +2054,54 @@
    "doc": "Backend em um binário"
   },
   {
+   "tipo": "wsl-cli",
+   "codigo_aberto": true,
+   "obrigatoria": false,
+   "perfil": "sempre",
+   "decisao": "normal",
+   "instalar": "bash scripts/wsl/extras.sh",
+   "id": "cli-mise-rclone",
+   "nome": "rclone",
+   "grupo": "CLIs do mise",
+   "fonte": "infra/dotfiles/dot_config/mise/config.toml",
+   "conferir": {
+    "comando": "rclone"
+   },
+   "doc": "Lê o Google Drive só para leitura na varredura noturna (ADR 0029)"
+  },
+  {
+   "tipo": "wsl-cli",
+   "codigo_aberto": true,
+   "obrigatoria": false,
+   "perfil": "sempre",
+   "decisao": "normal",
+   "instalar": "bash scripts/wsl/extras.sh",
+   "id": "cli-mise-syft",
+   "nome": "syft",
+   "grupo": "CLIs do mise",
+   "fonte": "infra/dotfiles/dot_config/mise/config.toml",
+   "conferir": {
+    "comando": "syft"
+   },
+   "doc": "SBOM do código garimpado (ADR 0029)"
+  },
+  {
+   "tipo": "wsl-cli",
+   "codigo_aberto": true,
+   "obrigatoria": false,
+   "perfil": "sempre",
+   "decisao": "normal",
+   "instalar": "bash scripts/wsl/extras.sh",
+   "id": "cli-mise-osv-scanner",
+   "nome": "osv-scanner",
+   "grupo": "CLIs do mise",
+   "fonte": "infra/dotfiles/dot_config/mise/config.toml",
+   "conferir": {
+    "comando": "osv-scanner"
+   },
+   "doc": "Vulnerabilidades conhecidas no código garimpado (ADR 0029)"
+  },
+  {
    "id": "cli-uv-posting",
    "nome": "posting",
    "tipo": "wsl-cli",
@@ -2148,6 +2196,38 @@
    },
    "instalar": "bash scripts/wsl/extras.sh",
    "doc": "Interface web do beancount"
+  },
+  {
+   "tipo": "wsl-cli",
+   "codigo_aberto": true,
+   "obrigatoria": false,
+   "perfil": "sempre",
+   "decisao": "normal",
+   "instalar": "bash scripts/wsl/extras.sh",
+   "id": "cli-uv-semgrep",
+   "nome": "semgrep",
+   "grupo": "Ferramentas Python (uv)",
+   "fonte": "scripts/wsl/extras.sh",
+   "conferir": {
+    "comando": "semgrep"
+   },
+   "doc": "Análise estática do código garimpado (ADR 0029)"
+  },
+  {
+   "tipo": "wsl-cli",
+   "codigo_aberto": true,
+   "obrigatoria": false,
+   "perfil": "sempre",
+   "decisao": "normal",
+   "instalar": "bash scripts/wsl/extras.sh",
+   "id": "cli-uv-scancode-toolkit-mini",
+   "nome": "scancode-toolkit-mini",
+   "grupo": "Ferramentas Python (uv)",
+   "fonte": "scripts/wsl/extras.sh",
+   "conferir": {
+    "comando": "scancode"
+   },
+   "doc": "Licença de cada arquivo garimpado: GPL só para estudo (ADR 0029)"
   },
   {
    "id": "cli-chezmoi",

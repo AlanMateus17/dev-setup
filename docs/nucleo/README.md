@@ -82,7 +82,7 @@ flowchart LR
 | Triagem e arquiteto consultando a base | um comando | gravam e leem o núcleo; falta o Claude Code ler sozinho (fase 4) |
 | Contexto enxuto para a IA | um comando | `just contexto-ia`; vira automático com os ganchos (fase 4) |
 | Roteamento local → Claude | não existe | fase 4 |
-| Garimpo de código | não existe | fase 2 |
+| Garimpo de código | não existe | fase 2, em G1 (buscar e julgar) e G2 (testar e propor): [ADR 0029](../adr/0029-mineracao-dos-seus-arquivos-e-garimpo-de-codigo.md) |
 | Política de autonomia e ok pelo Telegram | não existe | fase 3 |
 | Alertas de erro e queda no Telegram | não existe | fase 5 |
 | Funil comercial ligado (formulário → agenda → CRM → contrato → fatura → NPS) | não existe | fase 6 |

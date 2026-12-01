@@ -77,6 +77,16 @@ class TestPrototipo(unittest.TestCase):
         self.assertEqual(len(papeis), 15)
         self.assertTrue(all(p["prototipo"] in ("atendido", "parcial", "falta") and p["falta"] for p in papeis))
 
+    def test_varredura_nunca_altera_a_origem(self):
+        v = json.loads((prototipo.RAIZ / "data/materiais.json").read_text(encoding="utf-8"))["varredura"]
+        self.assertTrue(v["fontes"])
+        for f in v["fontes"]:
+            self.assertTrue(f["somente_leitura"], f["id"])
+            self.assertIn(f["fase"], ("M1", "M2"), f["id"])
+        drive = next(f for f in v["fontes"] if f["tipo"] == "drive")
+        self.assertEqual(drive["escopo"], "drive.readonly")
+        self.assertLessEqual(v["lote_maximo"], 500)
+
     def test_check_passa_com_arquivo_em_dia(self):
         self.assertEqual(prototipo.SAIDA.read_text(encoding="utf-8"), prototipo.texto(self.d))
         self.assertEqual(prototipo.REQUISITOS.read_text(encoding="utf-8"), prototipo.requisitos(self.d))
