@@ -2,12 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
-## [2.62.1] - 2026-11-29
+## [2.62.3] - 2026-12-01
 
 ### Alterado
 - CI (`docs.yml`): o job de dados roda `just check` em vez de repetir a lista de verificações. A lista agora vive só no `justfile`; antes as duas já tinham divergido (o CI não rodava `tools/git/versoes.py --check`) e alguns testes rodavam duas vezes.
 - Modelos da Fábrica de aulas numa fonte só: `tools/fabrica/modelos/` (cópias idênticas) saiu; o teste e o `plano_semanal.py` usam `infra/templates/repo-aulas/ementas/exemplo.toml` e `regras/alan.toml`.
 - Os três `LEIA.md` idênticos do esqueleto `repo-aulas` (`aulas/`, `documentos/`, `modelos-escola/`) agora dizem o que vai em cada pasta.
+
+## [2.62.2] - 2026-11-29
+
+### Corrigido
+- `ferramentas.py --estado` dava n8n, Grafana, Uptime Kuma, Postgres de métricas e LiteLLM como não instalados, com os containers rodando: procurava o projeto pela pasta (`automacao`, `ia`), mas os compose.yaml usam `name: amtech` e `name: amtech-ia`. Agora lê o `name:` de cada compose.yaml (sem ele, vale a pasta, como no Compose). Vale também para casa, dados, jarvis e rede. Afetava o item 8 do `just validar` e o `just instalar`.
 
 ## [2.62.0] - 2026-11-28
 
