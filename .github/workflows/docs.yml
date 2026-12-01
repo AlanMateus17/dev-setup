@@ -14,56 +14,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validar e conferir arquivos gerados
-        run: python tools/gerar_docs.py --check
-      - name: Testar as regras do desenho (camadas, conexões e fluxos)
-        run: python -m unittest discover -s tools -p "test_gerar_docs.py" -v
-      - name: Testar ferramentas da editora
-        run: python -m unittest discover -s tools/editora -v
-      - name: Testar o motor financeiro dos negócios
-        run: python -m unittest discover -s tools/negocios -v
-      - name: Conferir os números gerados dos negócios
-        run: python tools/negocios/gerar.py --check
-      - name: Testar e conferir o portfólio de ofertas
-        run: |
-          python -m unittest discover -s tools/portfolio -v
-          python tools/portfolio/portfolio.py --check
-      - name: Testar e conferir o catálogo de softwares
-        run: |
-          python -m unittest discover -s tools/softwares -v
-          python tools/softwares/softwares.py --check
-          python tools/editora/livros.py --check
-          python tools/empresas/empresas.py --check
-          python tools/coerencia/coerencia.py
-      - name: Testar o kit de sites, o avaliador e as ferramentas do dia a dia
-        run: |
-          python tools/kitsites/gerar.py --check
-          python tools/custos/custos.py --check
-          python tools/recursos/recursos.py --check
-          python tools/investimentos/investimentos.py docs --check
-          python tools/carreira/certificacoes.py --check
-          python tools/cockpit/gerar.py --check
-          python tools/akita/akita.py docs --check
-          python tools/nucleo/agenda.py rapido --check
-          python tools/repos/repos.py --check
-          python tools/biblioteca/biblioteca.py docs --check
-          python tools/senhas/senhas.py lista --check
-          python tools/fontes/fontes.py conferir
-          python tools/portas/portas.py --check
-          python tools/ferramentas/ferramentas.py --check
-          python tools/central/allowlist.py --check
-          python tools/central/tokens.py --check
-          python tools/central/prototipo.py --check
-          # A Central testa as telas de ponta a ponta: precisa das dependências fixas dela.
-          python -m pip install --quiet -r tools/central/requirements.txt httpx==0.28.1
-          # Todas as pastas com testes, igual ao just check (antes a lista era fixa e 7 pastas ficavam de fora).
-          for d in tools/*/; do if ls "$d"test_*.py >/dev/null 2>&1; then python -m unittest discover -s "$d" -v || exit 1; fi; done
-      - name: Testar o pipeline de conteúdo e conferir o roteiro de implantação
-        run: |
-          python -m unittest discover -s tools/conteudo -v
-          python -m unittest discover -s tools/implantacao -v
-          python -m unittest discover -s tools/acervo -v
-          python tools/implantacao/gerar.py --check
+      - name: Dependências fixas da Central (testes de ponta a ponta das telas)
+        run: python -m pip install --quiet -r tools/central/requirements.txt httpx==0.28.1
+      - name: Instalar o just (o mesmo 1.21 do apt que o bootstrap usa no Ubuntu)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq just
+      # A lista de verificações vive só no justfile (receita check): o CI roda a mesma coisa que você roda antes do commit.
+      - name: just check
+        run: just check
 
   scripts:
     name: Validar scripts e Docker Compose
