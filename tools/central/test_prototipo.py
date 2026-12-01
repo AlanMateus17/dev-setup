@@ -153,7 +153,9 @@ class TestPrototipo(unittest.TestCase):
             texto = (pasta / nome).read_text(encoding="utf-8")
             externos = [u for u in re.findall(r"https?://[^\s\"')]+", texto) if "w3.org" not in u]
             self.assertEqual(externos, [], nome)
-        for fonte in re.findall(r"url\((fontes/[^)]+)\)", (pasta / "index.html").read_text(encoding="utf-8")):
+        fontes = re.findall(r"url\((fontes/[^)]+)\)", (pasta / "tokens.css").read_text(encoding="utf-8"))
+        self.assertTrue(fontes, "tokens.css sem fontes locais")
+        for fonte in fontes:
             self.assertTrue((pasta / fonte).is_file(), fonte)
         self.assertTrue((pasta / "fontes" / "OFL.txt").is_file())
 

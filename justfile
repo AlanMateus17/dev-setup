@@ -87,6 +87,7 @@ check:
     python3 tools/ferramentas/ferramentas.py --check
     python3 tools/git/versoes.py --check
     python3 tools/central/allowlist.py --check
+    python3 tools/central/tokens.py --check
     python3 tools/central/prototipo.py --check
     python3 -m unittest discover -s tools -p "test_gerar_docs.py" -q
     for d in tools/*/; do if ls "$d"test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s "$d" -q; fi; done

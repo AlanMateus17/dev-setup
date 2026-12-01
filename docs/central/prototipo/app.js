@@ -45,8 +45,8 @@
   const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
   // Logo AMTECH (conversa de 23/11/2026, rev. 04): símbolo neurônio + placas e ícone mínimo. Nunca esticar, girar, trocar cor ou usar gradiente.
   const LOGO = {
-    simbolo: { vb: "0 0 120 124", svg: '<g stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"><line x1="60" y1="36" x2="60" y2="10"/><line x1="60" y1="36" x2="35" y2="15"/><line x1="60" y1="36" x2="85" y2="15"/><line x1="60" y1="100" x2="38" y2="113"/><line x1="60" y1="100" x2="82" y2="113"/><line x1="60" y1="100" x2="60" y2="114"/></g><g fill="currentColor"><circle cx="60" cy="9" r="7"/><circle cx="33" cy="14" r="7"/><circle cx="87" cy="14" r="7"/><circle cx="60" cy="36" r="13"/><rect x="56" y="44" width="8" height="52"/><rect x="16" y="54" width="88" height="8" rx="4"/><rect x="28" y="68" width="64" height="8" rx="4"/><rect x="40" y="82" width="40" height="8" rx="4"/><path d="M55 90 L65 90 L63 101 L57 101 Z"/><circle cx="37" cy="114" r="7"/><circle cx="83" cy="114" r="7"/><circle cx="60" cy="116" r="7"/></g><circle cx="60" cy="36" r="4.5" style="fill:var(--hole,#FFFFFF)"/>' },
-    icone: { vb: "0 0 64 64", svg: '<rect width="64" height="64" rx="14" fill="currentColor"/><g style="fill:var(--hole,#FFFFFF)"><rect x="10" y="12" width="44" height="7" rx="3.5"/><rect x="16" y="23" width="32" height="7" rx="3.5"/><rect x="22" y="34" width="20" height="7" rx="3.5"/><rect x="29" y="40" width="6" height="7"/><circle cx="19" cy="53" r="4.5"/><circle cx="45" cy="53" r="4.5"/></g><g style="stroke:var(--hole,#FFFFFF)" stroke-width="5" stroke-linecap="round"><line x1="32" y1="46" x2="20" y2="53"/><line x1="32" y1="46" x2="44" y2="53"/></g>' },
+    simbolo: { vb: "0 0 120 124", svg: '<g stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"><line x1="60" y1="36" x2="60" y2="10"/><line x1="60" y1="36" x2="35" y2="15"/><line x1="60" y1="36" x2="85" y2="15"/><line x1="60" y1="100" x2="38" y2="113"/><line x1="60" y1="100" x2="82" y2="113"/><line x1="60" y1="100" x2="60" y2="114"/></g><g fill="currentColor"><circle cx="60" cy="9" r="7"/><circle cx="33" cy="14" r="7"/><circle cx="87" cy="14" r="7"/><circle cx="60" cy="36" r="13"/><rect x="56" y="44" width="8" height="52"/><rect x="16" y="54" width="88" height="8" rx="4"/><rect x="28" y="68" width="64" height="8" rx="4"/><rect x="40" y="82" width="40" height="8" rx="4"/><path d="M55 90 L65 90 L63 101 L57 101 Z"/><circle cx="37" cy="114" r="7"/><circle cx="83" cy="114" r="7"/><circle cx="60" cy="116" r="7"/></g><circle cx="60" cy="36" r="4.5" style="fill:var(--hole,var(--branco))"/>' },
+    icone: { vb: "0 0 64 64", svg: '<rect width="64" height="64" rx="14" fill="currentColor"/><g style="fill:var(--hole,var(--branco))"><rect x="10" y="12" width="44" height="7" rx="3.5"/><rect x="16" y="23" width="32" height="7" rx="3.5"/><rect x="22" y="34" width="20" height="7" rx="3.5"/><rect x="29" y="40" width="6" height="7"/><circle cx="19" cy="53" r="4.5"/><circle cx="45" cy="53" r="4.5"/></g><g style="stroke:var(--hole,var(--branco))" stroke-width="5" stroke-linecap="round"><line x1="32" y1="46" x2="20" y2="53"/><line x1="32" y1="46" x2="44" y2="53"/></g>' },
   };
   document.querySelectorAll("svg[data-logo]").forEach((s) => { const l = LOGO[s.dataset.logo]; s.setAttribute("viewBox", l.vb); s.innerHTML = l.svg; if (!s.hasAttribute("aria-label")) s.setAttribute("aria-hidden", "true"); });
   const pintarIcones = (r = document) => r.querySelectorAll("svg[data-i]").forEach((s) => { s.innerHTML = ICONES[s.dataset.i] || ""; s.setAttribute("aria-hidden", "true"); s.setAttribute("viewBox", "0 0 24 24"); s.removeAttribute("data-i"); });
@@ -109,7 +109,7 @@
           <h2 id="continuar">${esc(a.id)} · ${esc(a.titulo)}</h2>
           <p>${m ? esc(m.objetivos[0] || "") : "Próximo passo: " + esc(NIVEIS[nv + 1] || "revisar")}. Bloco de 25 min.</p>
           <div class="progresso" style="margin-bottom:16px"><i style="width:${(nv / 4) * 100}%"></i></div>
-          <div class="linha"><a class="btn a" href="#aula/${esc(a.id)}">${ic("play")}Continuar</a><button class="btn f" style="color:#fff" type="button" data-foco="${esc(a.id)}">${ic("focus")}Modo foco</button></div>
+          <div class="linha"><a class="btn a" href="#aula/${esc(a.id)}">${ic("play")}Continuar</a><button class="btn f" style="color:var(--branco)" type="button" data-foco="${esc(a.id)}">${ic("focus")}Modo foco</button></div>
         </div>
         <div class="anel" style="--v:${(nv / 4) * 100}"><span>${nv}/4</span></div>
       </section>`;
@@ -151,7 +151,7 @@
       return `<section class="heroi" style="margin-bottom:16px"><div><span class="rotulo">${esc(nomeDia)} · ${esc(foco)}</span>
           <h2>${dia === 0 ? "Hoje é folga. Descansar também é plano." : `${esc(a.id)} · ${esc(a.titulo)}`}</h2>
           <p>${dia === 0 ? "Nada a cobrar hoje. Amanhã o Professor retoma do ponto em que você parou." : `Próximo nível: ${esc(NIVEIS[Math.min(nv + 1, 4)])}. 4 h por dia é bônus, nunca dívida.`}</p>
-          ${dia === 0 ? "" : `<div class="linha"><a class="btn a" href="#aula/${esc(a.id)}">${ic("play")}Começar o bloco</a><button class="btn f" style="color:#fff" type="button" data-foco="${esc(a.id)}">${ic("focus")}Modo foco</button></div>`}</div>
+          ${dia === 0 ? "" : `<div class="linha"><a class="btn a" href="#aula/${esc(a.id)}">${ic("play")}Começar o bloco</a><button class="btn f" style="color:var(--branco)" type="button" data-foco="${esc(a.id)}">${ic("focus")}Modo foco</button></div>`}</div>
           <div class="anel" style="--v:${(nv / 4) * 100}"><span>${nv}/4</span></div></section>
         <div class="grade g3">
           <section class="cartao"><h2>${ic("book", "i16")} Ler</h2>${m && m.ler.length ? `<ul class="lista">${m.ler.map((l) => `<li><div class="cresce"><strong>${esc(l.obra)}</strong><br><small>${esc(l.trecho)}</small></div></li>`).join("")}</ul>` : `<p style="color:var(--texto-2)">Sem leitura indicada no currículo para ${esc(a.id)}.</p>`}</section>
@@ -707,9 +707,9 @@
     const a = assuntos[id]; resta = 25 * 60; clearInterval(relogio); relogio = null;
     const f = $("#foco"); f.classList.add("aberto");
     const pintar = () => { const mm = String(Math.floor(resta / 60)).padStart(2, "0"); const ss = String(resta % 60).padStart(2, "0"); const r = $("#relogio"); if (r) r.textContent = `${mm}:${ss}`; };
-    f.innerHTML = `<span class="rotulo" style="color:#C9D8DB">Modo foco · ${esc(a.id)}</span><h1 style="color:#fff;font-size:28px">${esc(a.titulo)}</h1>
+    f.innerHTML = `<span class="rotulo" style="color:var(--texto-sobre-escuro)">Modo foco · ${esc(a.id)}</span><h1 style="color:var(--branco);font-size:28px">${esc(a.titulo)}</h1>
       <div class="relogio num" id="relogio" aria-live="off">25:00</div><p class="objetivo">Um objetivo só neste bloco. Menu, avisos e Telegram ficam em silêncio até você sair.</p>
-      <div class="linha" style="justify-content:center"><button class="btn a" type="button" id="iniciar">${ic("play")}Começar</button><button class="btn" type="button" id="terminar">Terminar o bloco</button><button class="btn f" style="color:#fff" type="button" id="sair-foco">Sair</button></div>`;
+      <div class="linha" style="justify-content:center"><button class="btn a" type="button" id="iniciar">${ic("play")}Começar</button><button class="btn" type="button" id="terminar">Terminar o bloco</button><button class="btn f" style="color:var(--branco)" type="button" id="sair-foco">Sair</button></div>`;
     $("#iniciar").addEventListener("click", (e) => {
       if (relogio) { clearInterval(relogio); relogio = null; e.currentTarget.innerHTML = ic("play") + "Continuar"; return; }
       e.currentTarget.innerHTML = "Pausar";

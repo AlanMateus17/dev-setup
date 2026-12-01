@@ -100,6 +100,7 @@ Elementos comuns a todas as páginas: Barra de pedido e Ctrl K; Selo de nível e
 | RNF10 | Custo | Infraestrutura grátis até a primeira renda; IA com teto mensal | R$ 0 de infraestrutura; custo de cada pedido visível | ◐ parcial |
 | RNF11 | Observabilidade | Erros e lentidão da própria Central no GlitchTip e no Uptime Kuma, e aviso de manhã | toda falha avisada até o resumo das 6h10 | ○ falta |
 | RNF12 | Portabilidade | Exportar dados, auditoria e materiais sem depender de nenhuma empresa | exportação completa por um comando | ○ falta |
+| RNF13 | Marca e acessibilidade | Cor, fonte e medida só em data/tokens-marca.json; a Central e o protótipo usam a mesma CSS gerada, com fontes servidas pelo próprio servidor | nenhuma cor escrita na CSS ou no JS; contraste conferido por teste no claro e no escuro (4,5:1 texto, 3:1 botão, borda e foco) | ✅ pronto |
 
 ## Ideias (fora do plano até você aprovar)
 
@@ -159,6 +160,7 @@ Cada pasta de `tools/` e cada `data/*.json` que o protótipo não lê direto apa
 | `data/portas.json` | Setup | hoje |
 | `data/senhas.json` | Setup | cofre |
 | `data/softwares.json` | Sistemas | projetos |
+| `data/tokens-marca.json` | Configurações |  |
 | `tools/acervo` | Guardar e varredura | varredura |
 | `tools/akita` | Estudar | leituras |
 | `tools/avaliador` | Negócios | sites |

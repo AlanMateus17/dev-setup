@@ -89,7 +89,7 @@ flowchart LR
 
 **Tipografia:** Space Grotesk (títulos), Inter (texto) e JetBrains Mono (números e comandos), todas com licença OFL e **servidas pelo próprio servidor**: nada é buscado no Google (Segurança). No protótipo ficam em `prototipo/fontes/`.
 
-**Fonte única (fase A0):** os tokens ficam gravados uma vez, num arquivo em `data/`, que gera a CSS da Central, com `--check` no CI (RNFT-D06: nenhuma cor fora do arquivo de tokens).
+**Fonte única (fase A0, feita na 2.70.0):** os tokens ficam em `data/tokens-marca.json`; `tools/central/tokens.py` gera `tools/central/static/tokens.css` (Central do notebook) e `docs/central/prototipo/tokens.css`, e copia as fontes. O `--check` roda no `just check` e no CI. Um teste falha se aparecer cor escrita direto na CSS ou no JS (RNFT-D06) ou se um par de cores ficar abaixo de 4,5:1 (texto) ou 3:1 (botão, borda de campo e foco), no claro e no escuro.
 
 ## 4. Minha AMtech: telas
 
@@ -177,7 +177,7 @@ Uma versão e um PR por fase, merge seu, e **2 semanas de uso real** entre as fa
 
 | Fase | Entrega | Pronto quando |
 |---|---|---|
-| **A0 · Marca** | Arquivo de tokens da marca AMTECH em `data/` + CSS gerada + `--check`; fontes servidas pelo servidor; a Central v1 passa a usar os tokens (mesmas telas) | Nenhuma cor fora do arquivo de tokens; telas iguais às de hoje, com a paleta certa |
+| **A0 · Marca** (feita na 2.70.0) | Arquivo de tokens da marca AMTECH em `data/` + CSS gerada + `--check`; fontes servidas pelo servidor; a Central v1 passa a usar os tokens (mesmas telas) | Nenhuma cor fora do arquivo de tokens; telas iguais às de hoje, com a paleta certa |
 | **A1 · Início + decidir** | Casca nova (trilho e barra inferior), Início com ≤ 5 blocos, caixa "Para você decidir" | Critério de 1 minuto cumprido no celular e no notebook |
 | **A2 · Delegar** | Conversa sobre o `/prompt` existente, com progresso ao vivo | Os 6 fluxos de pedido do teste passando |
 | **A3 · Estudar** | Modo foco, roteiro do assunto, protocolo de fim de bloco, registrar erro e atrito | Um assunto inteiro (0.1) estudado só pela tela |
