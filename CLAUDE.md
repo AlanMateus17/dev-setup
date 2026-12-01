@@ -48,7 +48,8 @@ O congelamento de 8 semanas **saiu** por decisão do Alan (emenda da [ADR 0022](
 
 Ordem, em PRs pequenos, cada um com uma versão e merge do Alan: PR 4 (perfis no `just ligar`) → PR 5 (extensões do VS Code no WSL) →
 PR 6 (`just instalar`) → instalar e testar perfil por perfil (sempre, trabalho, laboratório) → ADR da arquitetura da Central e plano das
-telas. As regras de segurança, de Git e de versão abaixo continuam valendo.
+telas (feito: ADRs 0026, 0027 e 0028). Depois: A0 (tokens da marca AMTECH e SVGs da logo, ADR 0028) → `just guardar` (estudo e editora) → A1 (casca com menu
+opcional, em Jinja2) → caixa postal na Oracle (quando a conta existir). As regras de segurança, de Git e de versão abaixo continuam valendo.
 
 ## Git: só o Claude mexe, o merge é do Alan
 

@@ -1,0 +1,71 @@
+{
+  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py.",
+  "destinos": [
+    {
+      "id": "inicio", "nome": "Início", "icone": "home", "barra": true,
+      "trabalho": "O que importa agora, em menos de 1 minuto: pedir, decidir e continuar.",
+      "camadas": [],
+      "receitas": ["agora", "decisoes", "feito", "progresso", "rapido", "tarefas", "buscar", "lembrar"],
+      "fluxos": []
+    },
+    {
+      "id": "delegar", "nome": "Delegar", "icone": "send", "barra": true,
+      "trabalho": "Pedir em português e acompanhar: regra fixa (0 tokens) → IA local (R$ 0) → decisão sua.",
+      "camadas": ["ia", "chat", "clc"],
+      "receitas": ["pedir", "fila", "motor", "motor-relatorio", "motor-ok", "motor-refazer", "motor-custo", "triagem", "arquiteto", "arquiteto-claude", "conversa"],
+      "fluxos": ["dev"]
+    },
+    {
+      "id": "estudar", "nome": "Estudar", "icone": "book", "barra": true,
+      "trabalho": "O bloco das 6h sem terminal: trilhas, aula, laboratório, revisão e carreira.",
+      "camadas": ["est"],
+      "receitas": ["professor", "professor-mapa", "recrutador", "akita", "livros", "fontes", "diag", "erro", "erros", "atrito", "atritos", "colher", "ficha"],
+      "fluxos": ["estudo", "vaga", "lab", "reversa", "estudar-atacar", "treino"]
+    },
+    {
+      "id": "criar", "nome": "Criar", "icone": "cap", "barra": true,
+      "trabalho": "Aulas da escola, conteúdo seu, livros da Editora e produtos, a partir do que você estudou.",
+      "camadas": ["cont", "editora", "prod"],
+      "receitas": ["diagrama"],
+      "fluxos": ["livro", "capitulo", "imagem", "conteudo", "venda", "auto"]
+    },
+    {
+      "id": "negocios", "nome": "Negócios", "icone": "trend", "barra": true,
+      "trabalho": "Estou ganhando mais com menos horas? Rendas, clientes, vendas, marketing, sites e finanças.",
+      "camadas": ["neg", "venda", "mkt", "pub", "web", "emp", "oper"],
+      "receitas": ["site", "vitrine"],
+      "fluxos": ["free", "medir", "negocio", "dados", "acervo", "comeco", "pentest", "obra"]
+    },
+    {
+      "id": "sistemas", "nome": "Sistemas", "icone": "code", "barra": false,
+      "trabalho": "Construir e entregar: AM Gestão, repositórios, CI, containers, nuvem e observabilidade.",
+      "camadas": ["app", "nuvem", "cnt", "obs", "dados"],
+      "receitas": ["aprovar", "repos-visibilidade", "ci-local", "check", "coerencia", "docs"],
+      "fluxos": []
+    },
+    {
+      "id": "setup", "nome": "Setup", "icone": "wrench", "barra": false,
+      "trabalho": "Operar o setup no mínimo de tempo: serviços, backup, cofre, segurança, máquina, casa e custos.",
+      "camadas": ["hw", "seg", "win", "lin"],
+      "receitas": ["backup", "backup-externo", "bootstrap-simular", "validar", "verificar", "ligar", "desligar", "ligado", "servico", "instalar", "extensoes-wsl", "lab-fechar", "os-simular", "vault-espelho", "senhas", "senhas-lista", "cofre-fechar", "default"],
+      "fluxos": ["voz-casa"]
+    }
+  ],
+  "papeis": [
+    {"papel": "Product Owner", "requisito": "Abrir no notebook ou no celular e, em menos de 1 minuto, ver o que espera você, aprovar ou recusar e rodar o que mais usa.", "prototipo": "atendido", "falta": "Medir o minuto com você usando a Central de verdade (2 semanas de uso entre fases)."},
+    {"papel": "Arquiteto de Software", "requisito": "Uma fonte para cada coisa: telas (data/central-telas.json), materiais, laboratórios, allowlist; decisões em ADR.", "prototipo": "atendido", "falta": "Unificar as cores de data/marcas/amtech.json e do Aura com a marca AMTECH (ADR 0028, PR próprio)."},
+    {"papel": "UX/UI Designer", "requisito": "pt-BR, uma ação principal por tela, erro diz o que fazer, 390 px, menu fixo opcional, conversa no centro.", "prototipo": "atendido", "falta": "Teste com você no celular de verdade."},
+    {"papel": "Desenvolvedor Back-end", "requisito": "Telas leem data/*.json e nucleo.db por funções que devolvem dados; templates Jinja2; nada executa fora da allowlist.", "prototipo": "falta", "falta": "Fase A1: telas.py em Jinja2 lendo data/central-telas.json."},
+    {"papel": "Desenvolvedor Front-end", "requisito": "390 px sem rolagem lateral, foco visível, contraste ≥ 4,5:1, alvo de 44 px, JS só de arquivo (CSP), PWA.", "prototipo": "parcial", "falta": "Service worker da casca (PWA) e fonte Space Grotesk servida localmente."},
+    {"papel": "DBA", "requisito": "central_preferencias (menu por aparelho), materiais e progresso no nucleo.db, migrações numeradas, banco no backup.", "prototipo": "falta", "falta": "Migrações 3 e 4 da Central."},
+    {"papel": "QA / Testador", "requisito": "Teste que falha sem a mudança; just check verde; fluxos ponta a ponta no navegador.", "prototipo": "parcial", "falta": "O teste de navegador (tools/central/e2e_prototipo.py) roda no notebook, não no CI."},
+    {"papel": "DevOps / SRE", "requisito": "Caixa postal sobe e para por comando, com limite de memória, no just validar e no resumo da manhã.", "prototipo": "falta", "falta": "Depende da conta da Oracle (ADR 0027)."},
+    {"papel": "Segurança e LGPD", "requisito": "Só 127.0.0.1 ou Tailscale; nenhum dado de aluno; cofre só no notebook; materiais fora do Git; caixa postal sem execução.", "prototipo": "atendido", "falta": "Revisar a caixa postal com o atacante do lab antes de ligar."},
+    {"papel": "Redator Técnico", "requisito": "CHANGELOG, ESTADO e a matriz de requisitos gerada (docs/central/requisitos.md), sem editar arquivo gerado.", "prototipo": "atendido", "falta": "—"},
+    {"papel": "Engenheiro de Plataforma", "requisito": "Pasta Entrada do Syncthing, chave HMAC e serviço da caixa postal por script idempotente com --simular.", "prototipo": "falta", "falta": "Script na fase da caixa postal."},
+    {"papel": "Gerente de Release", "requisito": "Uma versão por PR; tag depois do merge; branch apagada.", "prototipo": "atendido", "falta": "—"},
+    {"papel": "Engenheiro de IA / LLMOps", "requisito": "Delegar mostra o degrau (regra, IA local, decisão) e o custo de cada pedido; rota local para o que é sensível.", "prototipo": "parcial", "falta": "Custo real por pedido vindo de central_prompts."},
+    {"papel": "FinOps", "requisito": "Custo do mês (assinaturas, IA, nuvem) visível no Setup e dentro do teto; caixa postal a R$ 0.", "prototipo": "parcial", "falta": "Valores reais medidos (data/custos.json tem a decisão de cada item, não o valor)."},
+    {"papel": "Analista de Negócios / Growth", "requisito": "Cada oferta com a métrica da semana na tela Negócios; horas no setup × horas em renda.", "prototipo": "parcial", "falta": "Números reais (ActivityWatch e vendas) na fase A4."}
+  ]
+}

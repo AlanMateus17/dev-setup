@@ -874,7 +874,7 @@ def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{e(titulo)} · Central AMtech</title><link rel="stylesheet" href="/static/central.css">'
             '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/icone.svg">'
-            '<meta name="theme-color" content="#1f4e79"><script src="/static/central.js" defer></script></head>'
+            '<meta name="theme-color" content="#0B1437"><script src="/static/central.js" defer></script></head>'
             f'<body><header><strong>Central AMtech</strong>{nav}</header><main><h1>{e(titulo)}</h1>{corpo}</main></body></html>')
 
 

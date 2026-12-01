@@ -2,7 +2,7 @@
 
 # Frontend do setup: Minha AMtech e Instituto AMS
 
-[← Central](README.md) · Decisão: [ADR 0024](../adr/0024-frontend-minha-amtech-e-instituto.md) · Protótipo navegável: artefato “Minha AMtech” no claude.ai
+[← Central](README.md) · Decisão: [ADR 0024](../adr/0024-frontend-minha-amtech-e-instituto.md) · Protótipo navegável: [prototipo/index.html](prototipo/index.html) (v2, [ADR 0026](../adr/0026-minha-amtech-v2-padroes-de-plataforma-de-ensino.md))
 
 ## 0. Como este plano foi feito
 
@@ -154,7 +154,7 @@ As 15 do `CLAUDE.md`, mais as que acrescentamos.
 | **Arquiteto** | ADR 0024 (este plano). `data/aura.json` como fonte única dos tokens. As telas novas leem pelas mesmas funções (agenda, núcleo, portfólio), sem cópia de dado. O Instituto é outro repositório |
 | **UX/UI** | Linguagem do usuário em toda tela; modo foco no estudo; no máximo 5 blocos no Início; "Modo técnico" escondido; celular primeiro |
 | **Back-end** | Rotas JSON finas sobre as funções existentes (`/api/hoje`, `/api/estudo`, `/api/rendas`), para a mesma tela servir HTML e o bot do Telegram |
-| **Front-end** | Continuar sem build (HTML do servidor + 1 JS pequeno, ADR 0023); componentes Aura com os 5 estados; skeleton; PWA mínimo (manifest + service worker só da casca). Aposentar o protótipo `docs/central/prototipo/dados.js` (254 KB de 21/11, desatualizado) |
+| **Front-end** | Continuar sem build (HTML do servidor + 1 JS pequeno, ADR 0023); componentes Aura com os 5 estados; skeleton; PWA mínimo (manifest + service worker só da casca). Protótipo v1 aposentado na 2.63.0; o v2 gera os dados de `data/*.json` (`tools/central/prototipo.py --check`) |
 | **DBA** | Nada de dado de aluno no `nucleo.db`: turmas aparecem na Minha AMtech só como números agregados vindos do Instituto. Migração nova para horas por frente (ActivityWatch) |
 | **QA** | Playwright nas 6 telas em 390 px e 1280 px, claro e escuro; pa11y (já existe no modelo de esteira de sites); teste de "1 minuto até aprovar" |
 | **DevOps/SRE** | A Central como serviço (feito na 2.61.0); vigia "a Central respondeu nas últimas 24 h" no resumo da manhã |
@@ -201,7 +201,7 @@ Uma versão e um PR por fase, merge seu, e **2 semanas de uso real** entre as fa
 
 ## 9. Decisões que são suas
 
-1. **Aprovar a direção** (protótipo navegável) e as 5 telas do menu.
+1. ~~**Aprovar a direção** (protótipo navegável) e as 5 telas do menu.~~ Minha AMtech escolhida em 30/11 (ADR 0026); falta aprovar o protótipo v2 no merge.
 2. **Instituto:** primeiro público (sugestão: adultos do mini-curso, antes do EMTI), onde hospedar (sugestão: grátis até a primeira venda) e quando falar com a escola.
 3. **Unificar a cor de destaque pelo Aura** (`#B08D57`) também nos sites da AMtech.
 4. **Ordem das fases:** sugestão A0 → A1 → A2, com uso real entre elas, antes de Estudar e Ensinar.

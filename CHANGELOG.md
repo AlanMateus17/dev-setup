@@ -2,6 +2,31 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.63.0] - 2026-11-30
+
+### Adicionado
+- **Minha AMtech v2: protótipo navegável** (`docs/central/prototipo/`, ADR 0026), uma casca profissional para a Central, com os padrões das plataformas de ensino (Alura, Rocketseat, DIO, Udemy e Estácio) aplicados ao seu dia:
+  - Início com "continue de onde parou", "Para você decidir", a semana contra a meta de 20 h e as rendas da onda 0;
+  - Estudar com Minha jornada (5 níveis do Professor), 16 trilhas e 180 assuntos do mapa, que destravam pela prova do que dependem, mais Revisões, Certificações e Agenda;
+  - aula no formato player (7 passos do método, notas por assunto) e **modo foco** de 25 min com o protocolo de fim de bloco;
+  - **videoaulas** (só suas, tocadas do notebook, com velocidade, legenda .vtt e marcação de momento nas notas; vídeos indicados do Akitando abrem fora), **artigos** (seu texto do mapa-de-estudo, com fontes oficiais, licenças e tempo de leitura) e **laboratórios virtuais** (código no navegador num Web Worker com limite de 2 s; Juice Shop/WebGoat, alvo isolado e terminal do WSL no notebook, subir containers pede o seu ok), juntos na aba Conteúdos;
+  - Delegar (regra 0 tokens → IA local R$ 0 → decisão sua), Ensinar (sem nome de aluno), Rendas, Sistemas, Modo técnico e procura com Ctrl K;
+  - tokens Aura, ícones Lucide, JavaScript só de arquivo (CSP), 390 px sem rolagem lateral; testado no Chrome no celular e no notebook.
+- **ADR 0027**: a Central abre de qualquer lugar sem o notebook ligado (caixa postal na VM grátis da Oracle, só pelo Tailscale, que não executa nada e nunca guarda cofre nem materiais; o notebook busca a fila quando liga); conversa no centro com **menu fixo que você liga e desliga** por aparelho; conteúdo de estudo num formato só para a Central e o Instituto; templates Jinja2 sem build; **entrada única de materiais** (`just guardar`).
+- Protótipo: botão **Menu fixo** (lembrado por aparelho; sem menu, o menu fica no ☰ e no Ctrl K), caixa de pedido no topo do Início (abre a tela certa ou responde) e a tela **Guardar material** (sugere o destino pelo nome, mostra a regra de cada destino e só guarda com tudo escolhido).
+- **ADR 0028 · marca AMTECH e mapa de requisitos:** a Central usa a logo da empresa de TI (símbolo neurônio + placas, nome AMTECH) e a paleta Azul `#1D3BFF`, Marinho `#0B1437` e Gelo `#EEF2FA`, com Space Grotesk nos títulos; o Aura segue nos produtos para clientes. A Central v1 ganha o mesmo ícone e cor.
+- `data/central-telas.json`: 7 destinos (Início, Delegar, Estudar, **Criar**, **Negócios**, Sistemas, **Setup**) cobrindo as 23 camadas, as 59 receitas permitidas e os 22 fluxos; o teste falha se algo ficar sem tela. Gera `docs/central/requisitos.md`, com o que cada um dos 15 papéis exige e o estado no protótipo.
+- Protótipo: abas **Comandos**, **Camadas** (os 481 blocos, com filtro) e **Jornadas** (fluxos passo a passo) em toda tela; Setup com Cofre, Custos e Requisitos; Ctrl K procura nos blocos; rotas antigas levam às novas.
+- `tools/central/e2e_prototipo.py`: teste no Chrome (390 e 1366 px) dos fluxos de todas as telas; roda no notebook, fora do CI.
+- `data/materiais.json`: os 7 destinos (estudo, editora, cursos, aulas, mídia, clientes, pessoal), todos em `~/AMtech` (fora do Git, no backup), cada um com a regra de IA na nuvem; o teste barra destino fora de `~/AMtech` e exige "nunca" para pessoal e cursos.
+- `data/laboratorios.json`: registro dos laboratórios virtuais (fonte única; o teste confere arquivos e assuntos).
+- `tools/central/prototipo.py` gera `dados.js` a partir de `data/*.json` (inclui fontes oficiais, leituras do Akita e laboratórios); o `--check` entra no `just check` e no CI.
+
+### Mudado
+- ADR 0024 aceita para a Minha AMtech (o Instituto AMS continua proposta até a fase I0).
+
+### Removido
+- Protótipo v1 (`dados.js` de 254 KB copiado à mão em 21/11, desatualizado); continua no histórico do Git.
 ## [2.62.3] - 2026-12-01
 
 ### Alterado
