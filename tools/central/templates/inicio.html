@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_comp.html" import decisao, caixa_pedido, anel %}
+{#- Início, como no protótipo (telas.inicio em app.js), com dado real: no máximo 5 blocos (frontend.md, fase A1).
+    Com algo esperando você, "Para você decidir" sobe para logo depois da caixa de pedido: dá para aprovar sem rolar. -#}
+{% block conteudo %}
+<h1>{{ saudacao }}, {{ nome }}</h1>
+<p class="sub">{{ "Uma coisa por vez. Abaixo, só o que importa agora." if s.menu_fixo else "Menu fixo desligado: peça o que quiser. O menu fica no botão ☰ e na busca." }}</p>
+
+{% set bloco_decidir %}
+<section class="cartao" aria-labelledby="t-decidir">
+  <div class="topo-c"><h2 id="t-decidir" class="m0">Para você decidir</h2>{% if n_decidir %}<span class="etiqueta al">{{ n_decidir }}</span>{% endif %}</div>
+  {% if not n_decidir %}<p class="vazio">Nada esperando você. ✅</p>{% endif %}
+  {% if pend and pode_aprovar %}{% for a in pend[:3] %}{{ decisao(a, a.r, s.csrf, "/") }}{% endfor %}
+  {% elif pend %}<p>{{ pend | length }} aprovação(ões) esperando quem pode aprovar.</p>{% endif %}
+  {% if pend | length > 3 %}<a class="btn pq largo" href="/aprovar">Ver todas as {{ pend | length }} aprovações</a>{% endif %}
+  {% if esperando %}<h3 class="mt8">Pedidos esperando o seu clique</h3><ul class="lista">
+    {% for x in esperando %}<li><a class="cresce" href="/prompt/{{ x.id }}">{{ x.texto[:80] }}</a>{{ ic("chev", "i16") }}</li>{% endfor %}</ul>{% endif %}
+  {% if sugestoes %}<h3 class="mt8">Virar regra (economiza tokens)</h3>
+    {% for chave, n, ex in sugestoes %}<p>A IA local resolveu <code class="cmd">{{ chave }}</code> {{ n }} vezes, por exemplo “{{ ex[:80] }}”.
+    Acrescente uma frase assim em <code class="cmd">gatilhos</code> dessa receita em <code class="cmd">data/central.json</code>: da próxima vez vai por regra, com 0 tokens.</p>{% endfor %}{% endif %}
+</section>
+{% endset %}
+
+{% set bloco_semana %}
+<section class="cartao" aria-labelledby="t-semana">
+  <div class="topo-c"><h2 id="t-semana" class="m0">Sua semana</h2></div>
+  {% if semana %}
+  <div class="linha entre"><span><span class="num grande">{{ semana.horas }}</span> / {{ semana.meta }} h</span>
+    {% if semana.seguidos %}<span class="etiqueta ac">{{ ic("flame", "i16") }}{{ semana.seguidos }} dia(s) seguidos</span>{% endif %}</div>
+  <progress class="progresso p mt8" max="100" value="{{ semana.pct }}" aria-label="{{ semana.pct }}% da meta da semana"></progress>
+  <div class="dias">{% for d in semana.dias %}<div class="dia">{{ d.letra }}<i class="{{ d.classe }}" title="{{ d.blocos }} bloco(s)"></i></div>{% endfor %}</div>
+  {% else %}<p class="vazio">Sem dados ainda. Cada bloco que você fecha no Professor (<code class="cmd">just professor bloco</code>) aparece aqui.</p>{% endif %}
+</section>
+{% endset %}
+
+{% set bloco_heroi %}
+<section class="heroi" aria-labelledby="continuar">
+  {% if cont %}
+  <div><span class="rotulo">Continue de onde parou · {{ cont.trilha }}</span>
+    <h2 id="continuar">{{ cont.assunto.id }} · {{ cont.assunto.titulo }}</h2>
+    <p>{{ cont.proximo }}. Bloco de 25 min.</p>
+    <progress class="progresso mb16" max="100" value="{{ cont.pct }}" aria-label="Nível {{ cont.nivel }} de 4"></progress>
+    <div class="linha"><a class="btn a" href="/estudo">{{ ic("play") }}Continuar</a></div>
+  </div>
+  {{ anel(cont.pct, cont.nivel ~ "/4") }}
+  {% else %}
+  <div><span class="rotulo">Estudo</span><h2 id="continuar">Nenhum assunto em andamento</h2>
+    <p>O mapa de estudo ainda não tem nível registrado no nucleo.db, ou tudo que está liberado já foi feito.</p>
+    <div class="linha"><a class="btn a" href="/estudo">{{ ic("book") }}Abrir o Estudo</a></div></div>
+  {% endif %}
+</section>
+{% endset %}
+
+<div class="grade g24">
+  {{ caixa_pedido(s.csrf, chips) }}
+  {% if not s.menu_fixo %}{{ bloco_decidir }}{{ bloco_heroi }}
+  {% else %}
+    {% if pend %}<div class="grade g2">{{ bloco_decidir }}{{ bloco_semana }}</div>{{ bloco_heroi }}
+    {% else %}{{ bloco_heroi }}<div class="grade g2">{{ bloco_decidir }}{{ bloco_semana }}</div>{% endif %}
+  <section class="cartao" aria-labelledby="t-rendas"><div class="topo-c"><h2 id="t-rendas" class="m0">Rendas da onda 0</h2>
+    <a href="/negocios" class="btn pq f">Ver todas {{ ic("chev", "i16") }}</a></div>
+    <div class="grade g4">{% for o in onda0 %}<div><span class="etiqueta {{ 'ok' if o.estagio == 'lancado' else 'ne' }}">{{ estagios.get(o.estagio, o.estagio) }}</span>
+      <h3 class="mt8">{{ o.nome }}</h3><small class="cinza">{{ o.proximo[:90] }}</small></div>{% endfor %}</div></section>
+  {% endif %}
+</div>
+{% endblock %}

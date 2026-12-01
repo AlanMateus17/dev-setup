@@ -37,8 +37,8 @@ class TestCasca(unittest.TestCase):
         self.assertNotIn("<img src=x", html)
         self.assertNotIn('x"><script>', html)
         self.assertNotIn("<b>Alan</b>", html)
-        self.assertIn('<span class="badge">2</span>', html)
-        self.assertIn("Central AMtech</title>", web.pagina("Login", "", None))
+        self.assertIn('<span class="cont">2</span>', html)
+        self.assertIn("Minha AMtech</title>", web.pagina("Login", "", None))
         self.assertNotIn("<nav>", web.pagina("Login", "", None), "sem sessão, sem menu")
 
 
@@ -53,6 +53,30 @@ class TestContrasteDaCasca(unittest.TestCase):
             cores = {**t["claro"], **t[tema]}
             for texto, fundo in pares:
                 self.assertGreaterEqual(tokens.contraste(cores[texto], cores[fundo]), 4.5, f"{tema}: {texto} sobre {fundo}")
+
+
+
+class TestVisualDoPrototipo(unittest.TestCase):
+    def test_icones_e_estilo_iguais_aos_do_prototipo(self):
+        import casca
+        proto = AQUI.parents[1] / "docs" / "central" / "prototipo"
+        js = (proto / "app.js").read_text(encoding="utf-8")
+        bloco = js[js.index("const ICONES = {"):js.index("};", js.index("const ICONES = {"))]
+        self.assertEqual(dict(re.findall(r"^\s+([a-z]+): '([^']*)',?$", bloco, re.M)), casca.ICONES)
+        html = (proto / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("<style>", html, "o visual mora em tools/central/static/amtech.css, fonte única")
+        self.assertIn('href="amtech.css"', html)
+        self.assertTrue((proto / "amtech.css").read_text(encoding="utf-8").endswith(
+            (AQUI / "static" / "amtech.css").read_text(encoding="utf-8")), "cópia do protótipo em dia (tokens.py)")
+
+    def test_assunto_atual_e_semana(self):
+        import minha
+        cat = {"trilhas": [{"id": "0", "assuntos": [{"id": "0.1", "depende": []}, {"id": "0.2", "depende": ["0.1"]},
+                                                    {"id": "0.3", "depende": ["0.2"]}]}]}
+        self.assertEqual(minha.assunto_atual(cat, {})["id"], "0.1")
+        self.assertEqual(minha.assunto_atual(cat, {"0.1": 3})["id"], "0.2", "liberado depois da prova (nível 3)")
+        self.assertEqual(minha.assunto_atual(cat, {"0.1": 3, "0.3": 1})["id"], "0.3", "o começado vem antes")
+        self.assertIsNone(minha.assunto_atual(cat, {"0.1": 3, "0.2": 4, "0.3": 3}))
 
 
 if __name__ == "__main__":

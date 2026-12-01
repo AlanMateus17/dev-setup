@@ -28,6 +28,7 @@ class TestTokens(unittest.TestCase):
         # RNFT-D06: cor só em data/tokens-marca.json; a CSS e o JS da Central usam var(--nome).
         alvos = {
             "tools/central/static/central.css": (V1 / "central.css").read_text(encoding="utf-8"),
+            "tools/central/static/amtech.css": (V1 / "amtech.css").read_text(encoding="utf-8"),
             "docs/central/prototipo/index.html": _estilo_do_html((PROTO / "index.html").read_text(encoding="utf-8")),
             "docs/central/prototipo/app.js": (PROTO / "app.js").read_text(encoding="utf-8"),
         }
@@ -38,7 +39,8 @@ class TestTokens(unittest.TestCase):
 
     def test_toda_variavel_usada_existe(self):
         definidas = set(self.t["claro"]) | set(self.t["medidas"]) | set(self.t["pilhas"])
-        textos = [(V1 / "central.css").read_text(encoding="utf-8"), (PROTO / "index.html").read_text(encoding="utf-8"),
+        textos = [(V1 / "central.css").read_text(encoding="utf-8"), (V1 / "amtech.css").read_text(encoding="utf-8"),
+                  (PROTO / "index.html").read_text(encoding="utf-8"),
                   (PROTO / "app.js").read_text(encoding="utf-8")]
         locais = {m for x in textos for m in re.findall(r"--([a-z0-9-]+)\s*:", x)}
         usadas = {m for x in textos for m in re.findall(r"var\(--([a-z0-9-]+)", x)}
