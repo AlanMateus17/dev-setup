@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{#- Uma trilha do mapa de estudo (telas.trilha no protótipo), com o progresso real. -#}
+{% block conteudo %}
+<div class="migalha"><a href="/estudar">Estudar</a>{{ ic("chev", "i16") }}<span>{{ tr.nome }}</span></div>
+<h1>{{ tr.nome }}</h1><p class="sub">{{ tr.ids | length }} assuntos, na ordem do mapa. Os trancados mostram do que dependem.</p>
+<div class="cartao mb16"><strong>{{ tr.pct }}% concluído</strong><progress class="progresso mt8" max="100" value="{{ tr.pct }}"></progress></div>
+<ol class="cartao lista lista-cartao">{% for i in tr.ids %}{% set a = est.assuntos[i] %}
+  <li><span class="estado {{ a.situacao }}">{{ ic({"feito": "check", "trancado": "lock"}.get(a.situacao, "play"), "i16") }}</span><div class="cresce">
+  {% if a.situacao == "trancado" %}<span>{{ a.id }} · {{ a.titulo }}</span><br><small>{{ a.motivo }}</small>
+  {% else %}<a href="/estudar/aula/{{ a.id }}">{{ a.id }} · {{ a.titulo }}</a><br><small>{{ cat.niveis[a.nivel] }} · {{ "aula escrita" if a.escrito else "aula a escrever" }}</small>{% endif %}</div>
+  {% if a.situacao == "agora" %}<span class="etiqueta ac">agora</span>{% endif %}</li>{% endfor %}</ol>
+{% endblock %}

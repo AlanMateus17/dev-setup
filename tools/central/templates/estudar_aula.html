@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_lab.html" import lab_cartao %}
+{#- Um assunto, como o player do protótipo (telas.aula em app.js): 8 passos, com o nível real do Professor (fase B2).
+    O passo muda pelo link (?passo=N), sem JavaScript; os botões rodam receitas da allowlist pelo /rodar. -#}
+{% block conteudo %}
+<div class="migalha"><a href="/estudar">Estudar</a>{{ ic("chev", "i16") }}<a href="/estudar/trilha/{{ a.trilha }}">{{ nome_trilha(a.trilha) }}</a>{{ ic("chev", "i16") }}<span>{{ a.id }}</span></div>
+{% if a.situacao == "trancado" %}
+<div class="cartao"><span class="estado trancado">{{ ic("lock", "i16") }}</span><h1>{{ a.id }} · {{ a.titulo }}</h1><p>{{ a.motivo }}.</p>
+  <p class="vazio pequeno">A ordem do mapa protege você: o que vem antes é o que faz este assunto ter sentido.</p></div>
+{% else %}
+{% set nome_p, min_p, tipo_p, icone_p = passos[passo] %}
+<div class="player">
+  <div>
+    <section class="cartao palco">
+      <div class="topo-c"><span class="rotulo">{{ nome_p }} · {{ min_p }} min</span><span class="etiqueta ne">{{ cat.niveis[a.nivel] }}</span></div>
+      <h1>{{ a.id }} · {{ a.titulo }}</h1>
+      {% if m %}<h3>Objetivos (no máximo 3)</h3><ul>{% for o in m.objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
+      {% else %}<p class="vazio">Este assunto ainda não tem módulo no Professor{% if not a.escrito %} nem aula escrita{% endif %}.</p>{% endif %}
+
+      {% if tipo_p == "diag" %}
+        <div class="quadro"><b>Pare e responda</b>Sem consultar nada: o que você já sabe sobre “{{ a.titulo }}”? Escreva 3 linhas no seu caderno ou no Obsidian. O diagnóstico decide quanto tempo cada bloco leva.</div>
+      {% elif tipo_p == "video" %}
+        {% set indicados = (m.leituras if m else []) | selectattr("video") | list %}
+        <p>Vídeos <strong>seus</strong> ficam no notebook, fora do Git e fora de IA. A pasta de vídeos ainda não está ligada à Central (fase A3). Vídeo de outra pessoa abre no site dela.</p>
+        {% if m and m.assistir %}<h3>Assistir antes</h3><ul class="lista">{% for v in m.assistir %}<li>{{ ic("video", "i16") }}<div class="cresce"><a href="{{ v.url }}" target="_blank" rel="noopener noreferrer">{{ v.titulo }}</a><br><small>{{ v.plataforma }} · abre fora</small></div></li>{% endfor %}</ul>{% endif %}
+        <h3>Indicados (abrem fora)</h3>
+        {% if indicados %}<ul class="lista">{% for x in indicados %}<li>{{ ic("video", "i16") }}<div class="cresce"><a href="{{ x.url }}" target="_blank" rel="noopener noreferrer">{{ x.titulo }}</a><br><small>Akitando · abre fora</small></div></li>{% endfor %}</ul>
+        {% else %}<p class="vazio">Nenhum vídeo indicado para este assunto no currículo.</p>{% endif %}
+        <div class="quadro"><b>Curso que você assina (Alura)</b>A tela diz qual curso assistir antes e cobra depois, mas o vídeo e a transcrição nunca entram no setup.</div>
+      {% elif tipo_p == "artigo" %}
+        {% set leituras = (m.leituras if m else []) | rejectattr("video") | list %}
+        <p class="vazio pequeno">{{ "Seu texto está em mapa-de-estudo/assuntos/" ~ a.id ~ ".md; a Central ainda não converte o Markdown (fase A3)." if a.escrito else "Texto ainda não escrito no mapa-de-estudo." }}</p>
+        {% if m %}<div class="quadro tenta"><b>Agora você tenta</b>{{ m.pratica }}</div>{% endif %}
+        <h2>Fontes oficiais</h2>
+        {% if docs or (m and m.fontes) %}<ul class="lista">{% for d in docs %}<li>{{ ic("book", "i16") }}<div class="cresce"><a href="{{ d.url }}" target="_blank" rel="noopener noreferrer">{{ d.titulo }}</a><br><small>licença: {{ d.licenca }}</small></div></li>{% endfor %}
+          {% for f in (m.fontes if m else []) %}<li>{{ ic("fora", "i16") }}<div class="cresce"><a href="{{ f }}" target="_blank" rel="noopener noreferrer">{{ f | replace("https://", "") | replace("http://", "") }}</a></div></li>{% endfor %}</ul>
+        {% else %}<p class="vazio">Nenhuma fonte oficial ligada a {{ a.id }} ainda (data/fontes.json).</p>{% endif %}
+        {% if leituras %}<h2>Para ler antes (Akita)</h2><ul class="lista">{% for x in leituras %}<li>{{ ic("artigo", "i16") }}<div class="cresce"><a href="{{ x.url }}" target="_blank" rel="noopener noreferrer">{{ x.titulo }}</a><br><small>~{{ x.min }} min</small></div></li>{% endfor %}</ul>{% endif %}
+      {% elif tipo_p == "lab" %}
+        {% for l in labs %}{{ lab_cartao(l, m, rx, nivel_rot) }}{% else %}<p class="vazio">Nenhum laboratório ligado a {{ a.id }} ainda. A prática do módulo vale como laboratório.</p>{% if m %}<div class="quadro tenta"><b>Prática</b>{{ m.pratica }}</div>{% endif %}{% endfor %}
+      {% elif tipo_p == "exe" %}
+        <p>Os quatro níveis do livro Lógica e Máquina, com gabarito comentado.</p>
+        <ul class="lista">{% for n, d in [("N1", "Reconhecimento"), ("N2", "Aplicação direta"), ("N3", "Combinada e “encontre o erro”"), ("N4", "Problema aberto")] %}<li><span class="nivel">{{ n }}</span><div class="cresce">{{ d }}</div></li>{% endfor %}</ul>
+        <p class="vazio pequeno">As listas vêm do Professor. Errou? Registre no caderno de erros (aba Revisar).</p>
+      {% elif tipo_p == "ficha" %}
+        <p>Feche tudo e escreva a ficha dupla: a ideia, o código, por que importa e a ligação com o próximo assunto.</p>
+        <div class="quadro"><b>Rode no terminal do notebook</b><code class="cmd">just ficha {{ a.id }}</code></div>
+      {% elif tipo_p == "prova" %}
+        <p>A prova decide o nível “passou na prova” e abre os assuntos que dependem deste.</p>
+        {% if m %}<div class="linha">{{ rx.botao("professor", "Gerar a prova", sub="prova", valores=[m.id], icone="award", classe="btn p") }}{{ rx.botao("professor", "Ver a aula no Professor", sub="aula", valores=[m.id]) }}</div>
+        {% else %}<p class="vazio">Sem módulo no Professor, ainda não há prova para {{ a.id }}.</p>{% endif %}
+      {% else %}
+        <p>Colher transforma a sua ficha em aula, lista N1–N4 e cartões. Como gera material para a turma, pede o seu ok.</p>
+        <div class="linha">{{ rx.botao("colher", "Colher " ~ a.id, args={"etapa": a.id}, icone="rotate", classe="btn a") }}</div>
+      {% endif %}
+      <div class="linha entre mt24">
+        {% if passo > 0 %}<a class="btn" href="/estudar/aula/{{ a.id }}?passo={{ passo - 1 }}">Anterior</a>{% else %}<span></span>{% endif %}
+        {% if passo < passos | length - 1 %}<a class="btn p" href="/estudar/aula/{{ a.id }}?passo={{ passo + 1 }}">Próximo passo {{ ic("chev", "i16") }}</a>{% endif %}
+      </div>
+    </section>
+  </div>
+  <aside class="cartao sumario" aria-label="Conteúdo do assunto"><h2>Conteúdo do assunto</h2>
+    <div class="sumario-topo"><progress class="progresso" max="{{ passos | length }}" value="{{ feito_ate }}"></progress><small class="cinza">{{ feito_ate }} de {{ passos | length }} passos · {{ total_min }} min</small></div>
+    {% for nome_x, min_x, tipo_x, icone_x in passos %}<a class="passo" href="/estudar/aula/{{ a.id }}?passo={{ loop.index0 }}"{% if loop.index0 == passo %} aria-current="step"{% endif %}><span class="estado {{ 'feito' if loop.index0 < feito_ate else 'agora' if loop.index0 == passo else 'livre' }}">{{ ic("check" if loop.index0 < feito_ate else icone_x, "i16") }}</span><span class="cresce">{{ nome_x }}</span><small class="cinza">{{ min_x }} min</small></a>{% endfor %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

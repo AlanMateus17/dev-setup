@@ -32,3 +32,43 @@
 <circle class="anel-valor" cx="50" cy="50" r="40" stroke-dasharray="{{ (pct * 2.513) | round(1) }} 251.3" transform="rotate(-90 50 50)"/>
 <text class="anel-texto" x="50" y="56" text-anchor="middle">{{ texto }}</text></svg>
 {%- endmacro %}
+
+{% macro selo(c) -%}
+<a class="selo-estado" href="/setup?aba=requisitos" title="Ver todos os requisitos"><i class="bolinha pronto" aria-hidden="true"></i> {{ c.pronto }} {{ "pronto" if c.pronto == 1 else "prontos" }} · <i class="bolinha parcial" aria-hidden="true"></i> {{ c.parcial }} {{ "parcial" if c.parcial == 1 else "parciais" }} · <i class="bolinha falta" aria-hidden="true"></i> {{ "1 falta" if c.falta == 1 else c.falta ~ " faltam" }}</a>
+{%- endmacro %}
+
+{% macro cabecalho(t, sub="", c=None) -%}
+<h1>{{ t.nome }}</h1><p class="sub sub-curta">{{ sub or t.trabalho }}</p>{% if c %}{{ selo(c) }}{% endif %}
+{%- endmacro %}
+
+{% macro abas(lista, atual, base) -%}
+<nav class="abas" aria-label="Abas">{% for id, nome in lista %}<a class="aba" href="{{ base }}?aba={{ id }}"{% if id == atual %} aria-selected="true" aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
+{%- endmacro %}
+
+{% macro aba_comandos(t, lista, rx) -%}
+<p class="sub sub-curta">Receitas da allowlist (data/central.json) desta tela. Nada fora daqui roda pela Central.</p>
+<ul class="cartao lista lista-cartao">{% for n in t.receitas if n in lista %}{% set r = lista[n] %}
+  <li class="coluna-celular">{{ ic("terminal", "i16") }}<div class="cresce"><code class="cmd">just {{ n }}</code> <span class="etiqueta {{ nivel_cor[r.nivel] }}">{{ nivel_rot[r.nivel] }}</span>{% if r.celular %} <span class="etiqueta ne">no celular</span>{% endif %}<br><small>{{ r.descricao }}</small>
+    {% if r.nivel == "so-terminal" %}<br><small>Rode no terminal do notebook.</small>{% else %}<details class="rodar"><summary class="btn pq p">Rodar</summary>{{ rx.form(n) }}</details>{% endif %}</div></li>
+{% endfor %}</ul>
+{%- endmacro %}
+
+{% macro aba_camadas(camadas, filtro, base) -%}
+<form method="get" action="{{ base }}"><input type="hidden" name="aba" value="camadas"><input class="busca-campo" type="search" name="filtro" value="{{ filtro }}" placeholder="Filtrar ferramentas e peças desta tela" aria-label="Filtrar"></form>
+{% for x in camadas %}<div class="camada-titulo"><h2 class="m0">{{ x.camada.titulo }}</h2><small>{{ x.blocos | length }} de {{ x.total }}</small></div>
+<p class="vazio pequeno">{{ x.camada.ponte }}</p>
+<div class="blocos">{% for b in x.blocos %}<div class="bloco"><h3>{{ b.rotulo }}<span>{% if b.futuro %}<span class="etiqueta ne">futuro</span>{% endif %}{% if b.conta %} <span class="etiqueta ac">conta</span>{% endif %}</span></h3><p>{{ b.descricao }}</p></div>{% endfor %}</div>
+{% else %}<p>Nada com “{{ filtro }}” nesta tela.</p>{% endfor %}
+{%- endmacro %}
+
+{% macro aba_jornadas(jornadas, csrf) -%}
+<p class="sub sub-curta">Fluxos de ponta a ponta do setup (data/ecossistema.json). Abra um e peça ao Delegar o próximo passo.</p>
+{% for j in jornadas %}<details class="jornada"><summary>{{ ic("chev", "i16") }}{{ j.titulo }}<small class="cinza empurra">{{ j.passos | length }} passos</small></summary>
+<ol>{% for p in j.passos %}<li><strong>{{ p.bloco }}</strong> · {{ p.descricao }}</li>{% endfor %}</ol>
+<form class="dentro" method="post" action="/prompt"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn pq p" name="chip" value="próximo passo da jornada: {{ j.titulo }}">{{ ic("send", "i16") }}Pedir o próximo passo</button></form></details>
+{% endfor %}
+{%- endmacro %}
+
+{% macro abas_comuns(aba, t, cat_receitas, rx, camadas, filtro, base, jornadas, csrf) -%}
+{% if aba == "comandos" %}{{ aba_comandos(t, cat_receitas, rx) }}{% elif aba == "camadas" %}{{ aba_camadas(camadas, filtro, base) }}{% elif aba == "jornadas" %}{{ aba_jornadas(jornadas, csrf) }}{% endif %}
+{%- endmacro %}
