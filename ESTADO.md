@@ -123,3 +123,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.68.0 (PR sobre o #58): 25 ideias para a Central (voz local, agente de sites, tutor adaptativo, agentes noturnos, AMtech OS e 12 por área), fora do plano até o Alan aprovar cada uma; aba Setup › Ideias no protótipo.
 - 2026-12-01: v2.69.0 (PR sobre o #59): Central cobre todo módulo de tools/ e dado de data/ (teste falha se faltar); abas Ferramentas (193), Implantação, Recursos, Empresas, Sites de clientes, Radar, Investimentos, Segurança e Celular; RF34 a RF41.
 - 2026-12-01: v2.70.0 (PR sobre o #60): fase A0 feita: data/tokens-marca.json gera a CSS da Central v1 e do protótipo; marca AMTECH na v1 com fontes locais; teste de cor única e contraste (corrigiu borda de campo, foco e botão no escuro). Próximo: A1 (casca real).
+- 2026-12-01: v2.70.1: índice do Akita com os 4 posts de novembro (06, 20 e 25/11) achados no notebook.

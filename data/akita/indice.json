@@ -12392,5 +12392,67 @@
   "categoria": "ia-e-dev-atual",
   "prioridade": 1,
   "palavras": 3508
+ },
+ {
+  "slug": "adicionando-seguranca-de-verdade-nos-seus-apps-gui-linux-vibecoded",
+  "titulo": "Adicionando segurança de verdade nos seus apps GUI de Linux vibecoded",
+  "data": "2026-11-06",
+  "url": "https://akitaonrails.com/2026/11/06/adicionando-seguranca-de-verdade-nos-seus-apps-gui-linux-vibecoded/",
+  "tags": [
+   "seguranca",
+   "linux",
+   "rust",
+   "inteligencia-artificial"
+  ],
+  "video": false,
+  "categoria": "ia-e-dev-atual",
+  "prioridade": 1,
+  "palavras": 4456
+ },
+ {
+  "slug": "llm-benchmark-v5-quanto-custa-ser-competente-o-suficiente",
+  "titulo": "LLM Benchmark v5: Quanto Custa ser Competente o Suficiente?",
+  "data": "2026-11-20",
+  "url": "https://akitaonrails.com/2026/11/20/llm-benchmark-v5-quanto-custa-ser-competente-o-suficiente/",
+  "tags": [
+   "benchmarks-de-llm",
+   "llms",
+   "agentes-de-codigo"
+  ],
+  "video": false,
+  "categoria": "ia-e-dev-atual",
+  "prioridade": 1,
+  "palavras": 3071
+ },
+ {
+  "slug": "entendendo-a-suposta-prova-da-hipotese-de-riemann",
+  "titulo": "Entendendo a suposta prova da hipótese de Riemann",
+  "data": "2026-11-25",
+  "url": "https://akitaonrails.com/2026/11/25/entendendo-a-suposta-prova-da-hipotese-de-riemann/",
+  "tags": [
+   "inteligencia-artificial",
+   "ciencia-da-computacao",
+   "llms"
+  ],
+  "video": false,
+  "categoria": "ia-e-dev-atual",
+  "prioridade": 1,
+  "palavras": 2568
+ },
+ {
+  "slug": "por-que-eu-nao-gosto-do-jensen-huang",
+  "titulo": "Por que eu não gosto do Jensen Huang",
+  "data": "2026-11-25",
+  "url": "https://akitaonrails.com/2026/11/25/por-que-eu-nao-gosto-do-jensen-huang/",
+  "tags": [
+   "inteligencia-artificial",
+   "hardware",
+   "open-source",
+   "linux"
+  ],
+  "video": true,
+  "categoria": "ia-e-dev-atual",
+  "prioridade": 1,
+  "palavras": 3995
  }
 ]
