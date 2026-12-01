@@ -85,6 +85,15 @@ def rodar(fotos: bool) -> list[str]:
             assert tabelas.nth(1).locator("tbody tr").count() == n_rf, "requisitos funcionais"
             pg.click('[data-filtro-req="falta"]')
             assert all("falta" in t for t in pg.locator(".tabela").nth(1).locator("tbody tr").all_inner_texts())
+            # Ideias: todas aparecem, o filtro funciona e "Levar para o plano" só vira decisão (nada muda sem o seu ok)
+            ideias = json.loads((RAIZ / "data/central-telas.json").read_text(encoding="utf-8"))["ideias"]
+            pg.click('[data-aba="setup:ideias"]')
+            assert pg.locator("[data-propor-ideia]").count() == sum(x["estado"] == "proposta" for x in ideias), "ideias"
+            pg.click('[data-filtro-ideia="futuro"]')
+            assert pg.locator("section.cartao h3").count() == sum(x["nivel"] == "futuro" for x in ideias), "filtro de ideias"
+            pg.click('[data-filtro-ideia="todos"]')
+            pg.click('[data-propor-ideia="ID01"]')
+            assert "decidir" in pg.inner_text("#toast").lower()
 
             # Páginas transversais e o selo de estado de cada tela
             for rota in ("perguntar", "auditoria", "configuracoes"):

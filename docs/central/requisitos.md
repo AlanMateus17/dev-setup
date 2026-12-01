@@ -93,6 +93,39 @@ Elementos comuns a todas as páginas: Barra de pedido e Ctrl K; Selo de nível e
 | RNF11 | Observabilidade | Erros e lentidão da própria Central no GlitchTip e no Uptime Kuma, e aviso de manhã | toda falha avisada até o resumo das 6h10 | ○ falta |
 | RNF12 | Portabilidade | Exportar dados, auditoria e materiais sem depender de nenhuma empresa | exportação completa por um comando | ○ falta |
 
+## Ideias (fora do plano até você aprovar)
+
+Cada ideia nasce **proposta**. Só entra no plano em vigor quando o Alan aprovar: aí ganha estado "aprovada", uma fase e requisitos (veto do PO).
+
+### Já existe no mercado, dá para adotar agora
+
+| ID | Ideia | Tela | Usa o que já existe | Regra | Responsável | Custo | Estado |
+|---|---|---|---|---|---|---|---|
+| ID01 | **Jarvis por voz, 100% local**<br>Falar com a Central pelo notebook ou celular ("o que estudo hoje?", "como está o backup?") e ouvir a resposta. Cadeia: Whisper (fala → texto), Wyoming, Home Assistant Assist, Ollama e Piper (texto → fala). | Início | Ollama do WSL, Central (allowlist), política do Jarvis (tools/jarvis/politica.py) | Voz só no seu hardware, sem nuvem. Comando por voz segue o mesmo nível da allowlist: pede-ok continua pedindo o ok no celular; nada de voz de aluno. | Engenheiro de IA / LLMOps | R$ 0 (modelos locais) | proposta |
+| ID02 | **Agente que opera sites por você (DED+, portais)**<br>Preenche e confere telas de sites sem API. Regra de escolha: API onde existe, automação fixa onde a tela é estável, agente só onde a tela muda. | Delegar | Playwright, fila do motor, Para você decidir | Login, CAPTCHA e 2 etapas sempre seus. Roda isolado, sem acesso ao resto do notebook. No DED+, dado de aluno nunca sai do computador nem vai para IA na nuvem, e a limpeza de dados sensíveis roda a cada atualização. Envio final só com o seu ok. | Segurança e LGPD | R$ 0 com modelo local; medir antes de usar modelo pago | proposta |
+| ID03 | **Tutor adaptativo com mapa de pontos fracos**<br>Estima o quanto você domina cada assunto (rastreamento de conhecimento bayesiano, BKT) a partir dos exercícios, fichas e caderno de erros. O simulado puxa das lacunas, não do que você já sabe. | Estudar | tabela dominio do nucleo.db, caderno de erros (just erro), Professor | Só os seus dados de estudo, local. A estimativa aparece com o número de exercícios que a sustenta. | QA / Testador | R$ 0 | proposta |
+| ID04 | **Revisão em áudio para o trajeto**<br>As notas que passaram na validação viram áudios curtos com voz local (Piper), para revisar a caminho da escola ou do restaurante. | Estudar | Validar notas, Piper | Só notas validadas e suas; nada de livro ou curso pago em áudio (direitos). | Redator Técnico | R$ 0 | proposta |
+
+### Avançado, possível em 2027
+
+| ID | Ideia | Tela | Usa o que já existe | Regra | Responsável | Custo | Estado |
+|---|---|---|---|---|---|---|---|
+| ID05 | **Agente observador: tarefa repetida 3 vezes vira script**<br>Percebe quando você repete a mesma sequência e propõe o script ou a receita da allowlist que a elimina. | Setup | ActivityWatch, regra de três, tools/ia/tokens.py | Só local, só nos programas que você liberar, desligado no DED+ e em tudo com dado de aluno ou financeiro. Nunca executa: só propõe.<br>Depende de: caixa postal (RF24), login forte (lacuna P0) | Segurança e LGPD | R$ 0 | proposta |
+| ID06 | **Simulador do negócio**<br>Antes de decidir preço, horas ou oferta, simula cenários com os seus números reais ("R$ 60 por hora com 2 clientes: quando bato a meta?"). | Negócios | data/portfolio.json, roi.py, hora mínima de R$ 45 | Mostra as premissas de cada cenário. É ferramenta de decisão sua, não recomendação de investimento. | Analista de Negócios / Growth | R$ 0 | proposta |
+| ID07 | **Agentes que trabalham enquanto você dorme**<br>A fila noturna roda pedidos já aprovados (garimpo, testes, rascunhos) e entrega às 6h10 o que fez, quanto custou e o que espera a sua decisão. | Delegar | fila do motor, resumo da manhã, Para você decidir | Só pedidos aprovados antes; teto de custo por noite; nada é publicado ou juntado sem você. | DevOps / SRE | Teto definido pelo FinOps | proposta |
+| ID08 | **Aula montada a partir das notas validadas**<br>Plano, slides, lista N1–N4 e roteiro de vídeo saem das notas que passaram na validação. Você revisa e grava. | Criar | colher.py, fábrica de documentos, Validar notas | Modelo da escola, no máximo 3 objetivos, só fontes oficiais ou material seu. | Redator Técnico | R$ 0 (rascunho na IA local) | proposta |
+
+### Futurista (3 a 5 anos)
+
+| ID | Ideia | Tela | Usa o que já existe | Regra | Responsável | Custo | Estado |
+|---|---|---|---|---|---|---|---|
+| ID09 | **AMtech OS**<br>Uma instalação com o dev-setup e a Central embutidos, para usar e vender pronta. | Sistemas | os/instalar.sh, scripts idempotentes, just instalar | Só depois de o setup ser refeito do zero pelo repositório sem passo manual. | Engenheiro de Plataforma | A medir | proposta |
+| ID10 | **Videoaula com a sua voz e avatar**<br>Gera a videoaula a partir do roteiro, com a sua voz e o seu avatar, localmente. | Criar | roteiro da aula, modelo de voz local | Só a sua voz e imagem, com aviso de conteúdo gerado. Nunca voz ou imagem de aluno. | Engenheiro de IA / LLMOps | A medir (exige GPU) | proposta |
+| ID11 | **Realidade mista na oficina**<br>Instruções aparecem sobre a placa ou o circuito; a câmera reconhece e conta as peças do estoque. | Negócios | oficina da garagem, estoque maker | Câmera só na oficina, processamento local. | UX/UI Designer | A medir (óculos ou celular) | proposta |
+| ID12 | **Prova de autoria do conteúdo**<br>Cada aula, livro e post sai com assinatura digital que prova que é seu e lista as fontes usadas. | Criar | fontes citar, sops/age | A chave de assinatura fica no KeePassXC, nunca no repositório. | Segurança e LGPD | R$ 0 | proposta |
+| ID13 | **O setup como produto**<br>Assistente de instalação guiado que monta o setup no computador de um cliente. | Negócios | just instalar, data/ferramentas.json, Central multiusuário (organizacao_id) | Cliente com organização própria no banco; nada do seu cofre ou dos seus dados vai junto. | Analista de Negócios / Growth | A medir | proposta |
+
+
 ## O que cada papel exige da Central
 
 | Papel | Requisito | No protótipo | O que falta |

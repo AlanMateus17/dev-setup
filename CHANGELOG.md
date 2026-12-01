@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.68.0] - 2026-12-01
+
+### Adicionado
+- **13 ideias para a Central**, em `data/central-telas.json`, separadas do plano em vigor:
+  - **Adotar agora:** Jarvis por voz 100% local (Whisper, Wyoming, Home Assistant Assist, Ollama, Piper), agente que opera sites como o DED+ (login sempre seu, isolado), tutor adaptativo com mapa de pontos fracos e revisão em áudio das notas validadas.
+  - **Em 2027:** agente observador que propõe script para tarefa repetida 3 vezes, simulador do negócio, agentes noturnos com relatório às 6h10 e aula montada a partir das notas validadas.
+  - **Futurista:** AMtech OS, videoaula com a sua voz e avatar, realidade mista na oficina, prova de autoria do conteúdo e o setup como produto.
+- Cada ideia diz a tela, o que do setup ela usa, a regra de segurança, o papel responsável, o custo e, quando há, do que depende.
+- Seção "Ideias" no `docs/central/requisitos.md` (gerado) e aba **Setup › Ideias** no protótipo, com filtro por horizonte. O botão "Levar para o plano" só cria uma decisão para você; nada muda no plano sem o seu ok.
+- Teste: toda ideia nasce "proposta" e sem fase, aponta para tela e papel que existem, e não vira requisito sem aprovação (veto do PO). O teste de navegador cobre a aba.
+
 ## [2.67.1] - 2026-12-01
 
 ### Corrigido

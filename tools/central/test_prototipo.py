@@ -102,6 +102,27 @@ class TestPrototipo(unittest.TestCase):
             self.assertTrue(all(e["estado"] in estados for e in t["elementos"]), t["id"])
         self.assertEqual({t["id"] for t in self.d["transversais"]}, {"guardar", "perguntar", "auditoria", "configuracoes"})
 
+    def test_ideias_ficam_fora_do_plano_ate_aprovar(self):
+        # PO: ideia nova não cresce o plano sem decisão do Alan; Segurança: toda ideia diz o seu limite.
+        destinos = {t["id"] for t in self.d["telas"]}
+        papeis = {p["papel"] for p in self.d["papeis"]}
+        ideias = self.d["ideias"]
+        self.assertEqual([x["id"] for x in ideias], [f"ID{n:02d}" for n in range(1, len(ideias) + 1)])
+        for x in ideias:
+            self.assertIn(x["nivel"], {"agora", "2027", "futuro"}, x["id"])
+            self.assertIn(x["destino"], destinos, x["id"])
+            self.assertIn(x["papel"], papeis, x["id"])
+            self.assertTrue(x["o_que"] and x["regra"] and x["usa"] and x["custo"], x["id"])
+            if x["estado"] == "proposta":
+                self.assertNotIn("fase", x, x["id"])
+            else:
+                self.assertEqual(x["estado"], "aprovada", x["id"])
+                self.assertTrue(x.get("fase"), x["id"])
+        textos = " ".join(r["texto"] for r in self.d["rf"])
+        for x in ideias:
+            self.assertNotIn(x["nome"], textos, "ideia virou requisito sem aprovação")
+        self.assertIn("## Ideias (fora do plano até você aprovar)", prototipo.requisitos(self.d))
+
     def test_nada_e_buscado_fora_do_computador(self):
         # Segurança: o protótipo não pode pedir nada a servidor de fora (fonte, script, imagem), senão o IP vaza.
         import re

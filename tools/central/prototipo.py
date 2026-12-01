@@ -111,6 +111,7 @@ def montar(raiz: Path = RAIZ) -> dict:
         "transversais": telas["transversais"],
         "rf": telas["requisitos_funcionais"],
         "rnf": telas["requisitos_nao_funcionais"],
+        "ideias": telas["ideias"],
         "elementos_comuns": telas["elementos_comuns"],
         "livros": [{"id": l["id"], "titulo": l["titulo"], "subtitulo": l.get("subtitulo", "")} for l in livros["livros"]],
         "livros_estado": livros["estado"],
@@ -159,6 +160,16 @@ def requisitos(d: dict) -> str:
     linhas += ["", "## Requisitos não funcionais", "", "| ID | Tipo | Requisito | Meta | Estado |", "|---|---|---|---|---|"]
     for r in d["rnf"]:
         linhas.append(f"| {r['id']} | {r['tipo']} | {r['requisito']} | {r['meta']} | {marca[r['estado']]} {r['estado']} |")
+    nomes_nivel = {"agora": "Já existe no mercado, dá para adotar agora", "2027": "Avançado, possível em 2027", "futuro": "Futurista (3 a 5 anos)"}
+    destino = {t["id"]: t["nome"] for t in d["telas"]}
+    linhas += ["", "## Ideias (fora do plano até você aprovar)", "",
+               "Cada ideia nasce **proposta**. Só entra no plano em vigor quando o Alan aprovar: aí ganha estado \"aprovada\", uma fase e requisitos (veto do PO).", ""]
+    for nivel, titulo in nomes_nivel.items():
+        linhas += [f"### {titulo}", "", "| ID | Ideia | Tela | Usa o que já existe | Regra | Responsável | Custo | Estado |", "|---|---|---|---|---|---|---|---|"]
+        for x in (x for x in d["ideias"] if x["nivel"] == nivel):
+            dep = f"<br>Depende de: {', '.join(x['depende'])}" if x.get("depende") else ""
+            linhas.append(f"| {x['id']} | **{x['nome']}**<br>{x['o_que']} | {destino[x['destino']]} | {', '.join(x['usa'])} | {x['regra']}{dep} | {x['papel']} | {x['custo']} | {x['estado']} |")
+        linhas.append("")
     linhas += ["", "## O que cada papel exige da Central", "", "| Papel | Requisito | No protótipo | O que falta |", "|---|---|---|---|"]
     for p in d["papeis"]:
         linhas.append(f"| {p['papel']} | {p['requisito']} | {p['prototipo']} | {p['falta']} |")
