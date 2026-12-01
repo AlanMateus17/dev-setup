@@ -47,6 +47,14 @@ def montar(raiz: Path = RAIZ) -> dict:
         livros = _ler("data/livros.json")
         custos = _ler("data/custos.json")
         biblioteca = _ler("data/biblioteca.json")
+        ferramentas = _ler("data/ferramentas.json")
+        implantacao = _ler("data/implantacao.json")
+        rapida = _ler("data/implantacao-rapida.json")
+        empresas = _ler("data/empresas.json")
+        kitsites = _ler("data/kitsites.json")
+        vigia = _ler("data/vigia.json")
+        investimentos = _ler("data/investimentos.json")
+        recursos = _ler("data/recursos.json")
         recrutador = _ler("data/recrutador/formatos.json")
     finally:
         RAIZ = antiga
@@ -112,6 +120,7 @@ def montar(raiz: Path = RAIZ) -> dict:
         "rf": telas["requisitos_funcionais"],
         "rnf": telas["requisitos_nao_funcionais"],
         "ideias": telas["ideias"],
+        "cobertura": telas["cobertura"],
         "elementos_comuns": telas["elementos_comuns"],
         "livros": [{"id": l["id"], "titulo": l["titulo"], "subtitulo": l.get("subtitulo", "")} for l in livros["livros"]],
         "livros_estado": livros["estado"],
@@ -121,6 +130,22 @@ def montar(raiz: Path = RAIZ) -> dict:
         "recrutador": {"escala": recrutador["escala"], "pronto": recrutador["pronto"],
                        "formatos": [{"id": f["id"], "nome": f["nome"], "estilo": f.get("estilo", ""), "mercado": f.get("mercado", "")}
                                     for f in recrutador["formatos"]]},
+        "ferramentas": [{"id": f["id"], "nome": f["nome"], "grupo": f.get("grupo", ""), "tipo": f.get("tipo", ""), "perfil": f.get("perfil", ""),
+                         "decisao": f.get("decisao", "normal"), "obrigatoria": bool(f.get("obrigatoria"))} for f in ferramentas["ferramentas"]],
+        "implantacao": [{"id": f["id"], "titulo": f["titulo"], "passos": len(f["passos"]),
+                         "minutos": sum(x.get("tempo_min", 0) for x in f["passos"])} for f in implantacao["fases"]],
+        "rapida": {"objetivo": rapida["objetivo"], "regra": rapida["regra"],
+                   "sessoes": [{"id": x["id"], "titulo": x["titulo"], "minutos": x.get("minutos", 0)} for x in rapida["sessoes"]]},
+        "empresas": [{"id": e["id"], "nome": e["nome"], "estado": e.get("estado", ""), "etapa": e.get("etapa", 0), "faz": e.get("faz", ""),
+                      "para_quem": e.get("para_quem", "")} for e in empresas["empresas"]],
+        "kitsites": {"pacotes": [{"id": k["id"], "nome": k["nome"], "inclui": k["inclui"]} for k in kitsites["pacotes"]],
+                     "entrega": kitsites["checklist_entrega"], "relatorio": kitsites["relatorio"]},
+        "vigia": len(vigia["sites"]),
+        # Investimentos: só o nome das classes e quantas regras há. Nenhum valor, meta ou carteira sai daqui (Segurança).
+        "investimentos": {"aviso": investimentos["aviso"], "classes": [c["nome"] for c in investimentos["classes"]],
+                          "regras": len(investimentos["regras"])},
+        "recursos": {"auditado_em": recursos["auditado_em"], "rotas": [{"tarefa": r["tarefa"], "primaria": r["primaria"], "reserva": r.get("reserva", ""),
+                                                                         "portao": r.get("portao", "")} for r in recursos["rotas"]]},
         "custos": [{"item": i["item"], "hoje": i.get("hoje", ""), "decisao": i.get("decisao", ""), "motivo": i.get("motivo", "")}
                    for i in custos["itens"]],
     }
@@ -170,6 +195,12 @@ def requisitos(d: dict) -> str:
             dep = f"<br>Depende de: {', '.join(x['depende'])}" if x.get("depende") else ""
             linhas.append(f"| {x['id']} | **{x['nome']}**<br>{x['o_que']} | {destino[x['destino']]} | {', '.join(x['usa'])} | {x['regra']}{dep} | {x['papel']} | {x['custo']} | {x['estado']} |")
         linhas.append("")
+    nome_tela = {t["id"]: t["nome"] for t in d["telas"] + d["transversais"]}
+    linhas += ["", "## Módulos e dados do setup na Central", "",
+               "Cada pasta de `tools/` e cada `data/*.json` que o protótipo não lê direto aparece numa tela, ou diz por que fica fora. O teste falha se um novo ficar sem.", "",
+               "| Módulo ou dado | Tela | Aba ou motivo |", "|---|---|---|"]
+    for k, v in sorted(d["cobertura"].items()):
+        linhas.append(f"| `{k}` | {nome_tela[v['tela']] if 'tela' in v else '— (fora)'} | {v.get('aba', '') if 'tela' in v else v['fora']} |")
     linhas += ["", "## O que cada papel exige da Central", "", "| Papel | Requisito | No protótipo | O que falta |", "|---|---|---|---|"]
     for p in d["papeis"]:
         linhas.append(f"| {p['papel']} | {p['requisito']} | {p['prototipo']} | {p['falta']} |")

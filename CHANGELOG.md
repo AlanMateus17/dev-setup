@@ -2,6 +2,20 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.69.0] - 2026-12-01
+
+### Adicionado
+- **A Central passa a cobrir o setup inteiro.** O teste de cobertura também confere cada pasta de `tools/` e cada `data/*.json`: tudo tem tela e aba, ou um motivo escrito para ficar fora (`cobertura` em `data/central-telas.json`). Ficam fora 4: cockpit (será aposentado), construção civil (fase não começou), finanças pessoais (só no notebook, decisão sua) e tags do Git (tarefa do Claude).
+- Abas novas no protótipo:
+  - **Setup › Ferramentas:** as 193 de `data/ferramentas.json` por perfil e grupo, com "Conferir o que está instalado" e "Instalar o que falta" (item 1 do plano em vigor).
+  - **Setup › Implantação:** a trilha rápida e as fases do roteiro, com "Marcar um passo como feito".
+  - **Setup › Recursos:** ferramenta principal e reserva de cada tarefa, e a estimativa "este modelo cabe no meu computador?".
+  - **Negócios › Empresas**, **Sites de clientes** (pacotes, checklist de entrega, laudo, vigia, relatório mensal e avaliador de modelos), **Radar de revenda** e **Investimentos**. Este último mostra só as classes e quantas regras há; valores e carteira não saem do notebook.
+  - **Sistemas › Segurança:** escopo com termo, nota CVSS 3.1 e relatório.
+  - **Delegar › Celular e contexto:** bot do Telegram, fila de pedidos e o pacote de contexto para outra IA (só no terminal).
+  - **Guardar:** organizar a pasta Downloads. **Cofre:** trazer as senhas do Chrome para o KeePassXC.
+- Requisitos RF34 a RF41 e a seção "Módulos e dados do setup na Central" no `requisitos.md` (gerado). O teste de navegador abre cada tela e aba da cobertura e confere as contagens de ferramentas, fases e empresas.
+
 ## [2.68.0] - 2026-12-01
 
 ### Adicionado

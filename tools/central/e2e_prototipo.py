@@ -85,6 +85,29 @@ def rodar(fotos: bool) -> list[str]:
             assert tabelas.nth(1).locator("tbody tr").count() == n_rf, "requisitos funcionais"
             pg.click('[data-filtro-req="falta"]')
             assert all("falta" in t for t in pg.locator(".tabela").nth(1).locator("tbody tr").all_inner_texts())
+            # Cobertura: cada módulo e dado do setup abre na tela e aba indicadas
+            telas_json = json.loads((RAIZ / "data/central-telas.json").read_text(encoding="utf-8"))
+            for chave, v in telas_json["cobertura"].items():
+                if "tela" not in v:
+                    continue
+                ir(v["tela"])
+                if "aba" in v:
+                    pg.click(f'[data-aba="{v["tela"]}:{v["aba"]}"]')
+                    pg.wait_for_timeout(40)
+                    assert pg.locator(f'[data-aba="{v["tela"]}:{v["aba"]}"][aria-selected="true"]').count() == 1, chave
+            ir("setup")
+            pg.click('[data-aba="setup:ferramentas"]')
+            n_ferr = len(json.loads((RAIZ / "data/ferramentas.json").read_text(encoding="utf-8"))["ferramentas"])
+            assert pg.locator("[data-ferramenta]").count() == n_ferr, "ferramentas"
+            pg.click('[data-filtro-ferr="laboratorio"]')
+            assert 0 < pg.locator("[data-ferramenta]").count() < n_ferr, "filtro de ferramentas"
+            pg.click('[data-aba="setup:implantacao"]')
+            assert pg.locator("[data-fase]").count() == len(json.loads((RAIZ / "data/implantacao.json").read_text(encoding="utf-8"))["fases"])
+            ir("negocios")
+            pg.click('[data-aba="negocios:empresas"]')
+            assert pg.locator("[data-empresa]").count() == len(json.loads((RAIZ / "data/empresas.json").read_text(encoding="utf-8"))["empresas"])
+            ir("setup")
+
             # Ideias: todas aparecem, o filtro funciona e "Levar para o plano" só vira decisão (nada muda sem o seu ok)
             ideias = json.loads((RAIZ / "data/central-telas.json").read_text(encoding="utf-8"))["ideias"]
             pg.click('[data-aba="setup:ideias"]')

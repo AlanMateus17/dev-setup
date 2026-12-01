@@ -123,6 +123,28 @@ class TestPrototipo(unittest.TestCase):
             self.assertNotIn(x["nome"], textos, "ideia virou requisito sem aprovação")
         self.assertIn("## Ideias (fora do plano até você aprovar)", prototipo.requisitos(self.d))
 
+    def test_todo_modulo_e_dado_do_setup_tem_tela(self):
+        # Cada pasta de tools/ e cada data/*.json que o protótipo não lê tem tela e aba, ou um motivo escrito para ficar fora.
+        raiz = prototipo.RAIZ
+        cob = json.loads((raiz / "data" / "central-telas.json").read_text(encoding="utf-8"))["cobertura"]
+        fonte = (raiz / "tools" / "central" / "prototipo.py").read_text(encoding="utf-8")
+        app = (prototipo.SAIDA.parent / "app.js").read_text(encoding="utf-8")
+        modulos = {f"tools/{p.name}" for p in (raiz / "tools").iterdir() if p.is_dir() and not p.name.startswith(("_", "."))}
+        dados = {f"data/{p.name}" for p in (raiz / "data").glob("*.json") if f"data/{p.name}" not in fonte}
+        self.assertEqual(sorted((modulos | dados) - set(cob)), [], "sem tela na cobertura")
+        self.assertEqual(sorted(k for k in cob if not (raiz / k).exists()), [], "cobertura aponta para o que não existe")
+        telas = {t["id"] for t in self.d["telas"]} | {t["id"] for t in self.d["transversais"]}
+        padrao = {"comandos", "camadas", "jornadas", "guardar", "varredura"}
+        for k, v in cob.items():
+            if "fora" in v:
+                self.assertGreater(len(v["fora"]), 30, k)
+                continue
+            self.assertIn(v["tela"], telas, k)
+            if "aba" in v:
+                self.assertTrue(v["aba"] in padrao or f'["{v["aba"]}", "' in app, f"{k}: aba {v['aba']} não existe")
+        fora = [k for k, v in cob.items() if "fora" in v]
+        self.assertLessEqual(len(fora), 5, "fora demais: a Central precisa cobrir o setup")
+
     def test_nada_e_buscado_fora_do_computador(self):
         # Segurança: o protótipo não pode pedir nada a servidor de fora (fonte, script, imagem), senão o IP vaza.
         import re

@@ -420,7 +420,8 @@
       </section>
       <section class="cartao"><h2>Para onde cada coisa vai</h2><ul class="lista">${DESTINOS.slice().sort((a, b) => a.ordem - b.ordem).map((d) => `<li><span class="etiqueta ${d.ia_nuvem === "nunca" ? "er" : d.ia_nuvem === "sim" ? "ok" : "al"}">${esc(d.nome)}</span><div class="cresce"><small>${esc(d.exemplos)}</small><br><code class="cmd">${esc(d.pasta)}</code> · <small>${esc(IA_TXT[d.ia_nuvem])}</small></div></li>`).join("")}</ul>
         <div class="quadro"><b>Do celular, sem nuvem</b>Solte o arquivo na pasta Entrada do Syncthing. Ele chega em <code class="cmd">${esc(D.materiais.entrada_celular)}</code> quando o notebook estiver ligado e aparece aqui para você decidir o destino.</div></section>
-    </div>`; }
+    </div>
+    <section class="cartao" style="margin-top:16px"><h2>${ic("caixa", "i16")} Organizar a pasta Downloads</h2><p style="color:var(--texto-2);margin:0 0 8px">tools/organizar separa os Downloads por tipo. Por padrão só mostra o que faria; mover pede o seu ok.</p><button class="btn pq" type="button" data-toast="No notebook: python3 tools/organizar/downloads.py (só mostra). Com --aplicar, move de verdade.">Ver o que seria organizado</button></section>`; }
   function pintarArquivos() {
     const el = $("#lista-arquivos"); if (!el) return;
     el.innerHTML = arquivos.length ? arquivos.map((f, i) => { const d = DESTINOS.find((x) => x.id === f.destino);
@@ -439,7 +440,11 @@
       <div class="msg">Oi, Alan. O que você quer que eu faça? Rodo sozinho só o que é automático; o resto pede um clique ou vai para “Para você decidir”.</div>
     </div>
     <form class="caixa-pedido" id="form-pedido"><input id="pedido" placeholder="Ex.: como está o backup?" aria-label="O que você quer fazer?" autocomplete="off"><button class="btn p" type="submit">${ic("send")}Pedir</button></form>
-    <div class="chips">${["o que estudo hoje?", "guardar um material", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"].map((c) => `<button class="chip" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div></section>`]]);
+    <div class="chips">${["o que estudo hoje?", "guardar um material", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"].map((c) => `<button class="chip" type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div></section>`],
+    ["celular", "Celular e contexto", () => `<div class="grade g3" style="align-items:start">
+        <section class="cartao"><h2>${ic("bell", "i16")} Bot do Telegram</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">Responde só ao seu chat e só a comandos fixos (tools/remoto). Nada de comando livre.</p><span class="etiqueta al">parcial</span></section>
+        <section class="cartao"><h2>${ic("clock", "i16")} Fila de pedidos do celular</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">Cada pedido vira um ramo com as mudanças, feito pela melhor IA disponível, e espera o seu ok.</p><button class="btn pq p" type="button" data-receita="fila">Ver a fila</button></section>
+        <section class="cartao"><h2>${ic("artigo", "i16")} Contexto para outra IA</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">Pacote curto para abrir uma conversa nova sem colar o repositório inteiro (tools/sessao). Roda só no terminal, por decisão da allowlist.</p><code class="cmd">python3 tools/sessao/contexto.py --inicio</code></section></div>`]]);
 
   function rotear(texto) {
     const t = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -529,6 +534,25 @@
         <div class="cartao"><span class="rotulo">Horas em renda</span><p class="num" style="font-size:24px;margin:4px 0">—</p><small style="color:var(--texto-2)">ActivityWatch (fase A4)</small></div>
         <div class="cartao"><span class="rotulo">Portão</span><p class="num" style="font-size:24px;margin:4px 0">3 meses</p><small style="color:var(--texto-2)">por oferta</small></div></div>
         <div class="colunas">${col("Construção", D.ofertas.filter((o) => o.estagio === "construcao"))}${col("Validação", D.ofertas.filter((o) => o.estagio === "validacao"))}${col("Lançado", D.ofertas.filter((o) => o.estagio === "lancado"))}${col("Ideia e fila", outros)}</div>`; }],
+    ["empresas", "Empresas", () => `<p class="sub" style="margin-bottom:12px">As ${D.empresas.length} empresas do Grupo AMtech Digital (data/empresas.json). CNPJ só quando cada uma faturar. A planta de cada uma (produtos, sistemas, processos, custos) vem na conversa das empresas.</p>
+        <div class="grade g-cards">${D.empresas.map((e) => `<section class="cartao" data-empresa><div class="topo-c"><h3 style="margin:0">${esc(e.nome)}</h3><span class="etiqueta ${e.estado === "ativa" ? "ok" : "ne"}">${esc(e.estado)} · etapa ${e.etapa}</span></div><p style="margin:8px 0 6px">${esc(e.faz)}</p><small style="color:var(--texto-2)">Para: ${esc(e.para_quem)}</small></section>`).join("")}</div>`],
+    ["sites", "Sites de clientes", () => `<p class="sub" style="margin-bottom:12px">Kit de sites (data/kitsites.json): a renda da onda 0. Cada entrega passa pelo checklist e sai com laudo.</p>
+        <div class="grade g3">${D.kitsites.pacotes.map((k) => `<section class="cartao"><h3>${esc(k.nome)}</h3><ul class="lista">${k.inclui.map((i) => `<li style="padding:4px 0"><small>${esc(i)}</small></li>`).join("")}</ul></section>`).join("")}</div>
+        <div class="grade g2" style="margin-top:16px;align-items:start">
+          <section class="cartao"><h2>${ic("check", "i16")} Checklist de entrega</h2><ol class="lista">${D.kitsites.entrega.map((i, n) => `<li><span class="estado livre">${n + 1}</span><div class="cresce"><small>${esc(i)}</small></div></li>`).join("")}</ol>
+            <div class="linha" style="margin-top:8px"><button class="btn p pq" type="button" data-receita="site">${ic("code", "i16")}Novo site de cliente</button><button class="btn pq" type="button" data-toast="No notebook: python3 tools/kitsites/conferir.py URL gera o laudo em Markdown (nota de 0 a 100). Entrega só com 80 ou mais.">Gerar o laudo</button></div></section>
+          <section class="cartao"><h2>${ic("bell", "i16")} Vigia dos sites</h2><p style="margin:0 0 8px">${D.vigia ? `${D.vigia} sites vigiados.` : "Nenhum site vigiado ainda. O primeiro cliente entra aqui: no ar, certificado e tempo de resposta."}</p>
+            <h3>Relatório mensal ao cliente</h3><ul class="lista">${D.kitsites.relatorio.map((i) => `<li style="padding:4px 0"><small>${esc(i)}</small></li>`).join("")}</ul>
+            <h3 style="margin-top:12px">Avaliador de modelos</h3><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">tools/avaliador julga uma pasta de modelos de site: útil, adaptar ou descartar.</p><button class="btn pq" type="button" data-toast="No notebook: python3 tools/avaliador/avaliar.py PASTA. Só lê a pasta; não apaga nada.">Avaliar modelos</button></section></div>`],
+    ["radar", "Radar de revenda", () => `<section class="cartao" style="max-width:720px"><h2>${ic("target", "i16")} Vale a pena revender?</h2>
+        <p style="color:var(--texto-2);margin:0 0 8px">tools/radar avalia um anúncio (preço, frete, tempo seu) e só aprova o que passa da hora mínima de R$ 45.</p>
+        <div class="caixa-pedido" style="margin-top:0"><input placeholder="Cole o link ou o texto do anúncio" aria-label="Anúncio" autocomplete="off"><button class="btn p" type="button" data-toast="No notebook: python3 tools/radar/radar.py. Mostra a conta inteira: custo, horas e quanto sobra por hora.">Avaliar</button></div>
+        <p style="font-size:13px;color:var(--texto-2);margin:8px 0 0">A decisão de comprar é sua; o radar só faz a conta.</p></section>`],
+    ["investimentos", "Investimentos", () => `<section class="cartao" style="max-width:720px"><h2>${ic("trend", "i16")} Suas metodologias, nas 4 classes do ARCA</h2>
+        <p style="margin:0 0 8px">${esc(D.investimentos.aviso)}</p>
+        <div class="chips" style="margin:0 0 8px">${D.investimentos.classes.map((c) => `<span class="etiqueta ne">${esc(c)}</span>`).join("")}</div>
+        <p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">${D.investimentos.regras} regras suas aplicadas ao mesmo tempo. Valores, metas e carteira ficam só no notebook: não aparecem neste protótipo publicado nem vão para IA na nuvem.</p>
+        <button class="btn pq" type="button" data-toast="No notebook: python3 tools/investimentos/investimentos.py com a sua planilha local. Resultado só na tela; a decisão é sua.">Aplicar às minhas planilhas</button></section>`],
     ["clientes", "Clientes", () => `<section class="cartao"><h2>Clientes</h2><p style="color:var(--texto-2)">Cada cliente tem a pasta ~/AMtech/clientes/&lt;cliente&gt; (briefing, contrato, entregas), acessos no KeePassXC e projeto no Plane. Nada de cliente vai para IA na nuvem sem termo assinado.</p>
         <div class="linha"><button class="btn p" type="button" data-receita="site">${ic("code", "i16")}Novo site de cliente</button><a class="btn" href="#guardar">${ic("caixa", "i16")}Guardar material de cliente</a></div></section>`],
   ]);
@@ -539,6 +563,11 @@
         <li><span class="estado agora">${ic("clock", "i16")}</span><div class="cresce">PR #53 · Minha AMtech v2 (protótipo)<br><small>CI verde · espera o seu merge</small></div><button class="btn pq" type="button" data-decidir>Decidir</button></li>
         <li><span class="estado livre">${ic("code", "i16")}</span><div class="cresce">Fila vazia<br><small>o motor escolhe Claude, grátis ou local por tarefa</small></div></li></ul></section>`],
     ["garimpo", "Garimpo", garimpo],
+    ["seguranca", "Segurança", () => `<p class="sub" style="margin-bottom:12px">Pentest só com termo assinado (tools/seguranca). Nos seus sistemas, use o laboratório; no de terceiros, nada roda fora do escopo.</p>
+        <div class="grade g3" style="align-items:start">
+          <section class="cartao"><h2>${ic("lock", "i16")} 1. Escopo</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">A guarda de escopo (escopo.py) confere o termo: cliente, alvos, datas e o que é proibido. Fora dele, nada roda.</p><span class="etiqueta er">sem termo, sem teste</span></section>
+          <section class="cartao"><h2>${ic("target", "i16")} 2. Nota CVSS 3.1</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">A calculadora dá a nota base de cada achado, na escala usada em relatórios e CVEs.</p><button class="btn pq" type="button" data-toast="No notebook: python3 tools/seguranca/cvss.py VETOR. Na Central de verdade, vira um formulário aqui.">Calcular uma nota</button></section>
+          <section class="cartao"><h2>${ic("artigo", "i16")} 3. Relatório</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">O relatório junta escopo, achados com nota e correções. Binário de cliente nunca vai para IA na nuvem.</p><a class="btn pq" href="#lab/lab-seguranca">${ic("play", "i16")}Abrir o laboratório</a></section></div>`],
   ]);
 
   const INDICADORES = ["commit em 6 meses", "licença MIT/Apache/BSD", "poucas dependências", "tipagem forte", "sem vulnerabilidade (OSV)"];
@@ -556,6 +585,7 @@
 
   let filtroReq = "todos";
   let filtroIdeia = "todos";
+  let filtroFerr = "todos";
   function tabelaRequisitos() {
     const ok = (e) => filtroReq === "todos" || e === filtroReq;
     const c = contagem(D.rf);
@@ -569,6 +599,9 @@
       <div class="grade g-cards">${D.telas.concat(D.transversais).map((t) => { const els = t.elementos.filter((e) => ok(e.estado)); return els.length ? `<section class="cartao"><h3>${esc(t.nome)}</h3><ul class="lista">${els.map((e) => `<li style="padding:6px 0">${MARCA[e.estado]} <small>${esc(e.nome)}</small></li>`).join("")}</ul></section>` : ""; }).join("")}</div>
       <p style="font-size:13px;color:var(--texto-2);margin-top:12px">Em toda página: ${D.elementos_comuns.map(esc).join(" · ")}.</p>`;
   }
+  function coberturaSetup() { const itens = Object.entries(D.cobertura); const fora = itens.filter(([, v]) => v.fora);
+    return `<section class="cartao" style="margin-top:16px"><h2>Módulos e dados do setup</h2><p style="margin:0 0 8px"><span class="num">${itens.length - fora.length}</span> de ${itens.length} pastas de tools/ e arquivos de data/ têm tela; o teste falha se um novo ficar sem. Ficam fora, com motivo:</p>
+      <ul class="lista">${fora.map(([k, v]) => `<li><div class="cresce"><code class="cmd">${esc(k)}</code><br><small>${esc(v.fora)}</small></div></li>`).join("")}</ul></section>`; }
   const TRANSV = (id) => D.transversais.find((t) => t.id === id);
   function cabecalhoT(id) { const t = TRANSV(id); return `<h1>${esc(t.nome)}</h1><p class="sub" style="margin-bottom:8px">${esc(t.trabalho)}</p>${selo(t.elementos)}`; }
 
@@ -610,11 +643,30 @@
         <section class="cartao"><h2>${ic("wrench", "i16")} Modo técnico</h2><p style="color:var(--texto-2)">As telas da Central v1 (Comandos, Serviços, Auditoria, Núcleo, Roteiro, Ajuda) continuam para quando algo der errado.</p><div class="linha"><a class="btn pq" href="#auditoria">${ic("rotate", "i16")}Auditoria</a><a class="btn pq" href="#configuracoes">${ic("wrench", "i16")}Configurações</a></div></section></div>`],
     ["cofre", "Cofre", () => `<section class="cartao" style="max-width:640px"><h2>${ic("lock", "i16")} Cofre (KeePassXC)</h2>
         <p style="color:var(--texto-2)">A Central lê o seu cofre .kdbx pelo keepassxc-cli e não guarda nada (ADR 0025). Desbloqueio por sessão, de 5 a 60 min; no celular, cada senha pede a senha mestra de novo; 5 erros trancam por 15 min. Nunca vai para a caixa postal.</p>
+        <div class="quadro"><b>Trazer as senhas do Chrome</b>tools/organizar/senhas_csv.py prepara a exportação do Chrome/Google para importar no KeePassXC. Roda só no notebook, e o arquivo exportado é apagado no fim.</div>
         <button class="btn p" type="button" data-toast="No protótipo o cofre não abre. Na Central do notebook, o botão pede a senha mestra numa janela própria.">${ic("lock", "i16")}Abrir o cofre</button></section>`],
     ["custos", "Custos", () => { const cont = {}; D.custos.forEach((c) => (cont[c.decisao] = (cont[c.decisao] || 0) + 1));
       return `<p class="sub" style="margin-bottom:12px">${D.custos.length} itens de data/custos.json, com a decisão de cada um. O valor real de cada mês ainda falta medir (FinOps).</p>
         <div class="chips" style="margin:0 0 12px">${Object.entries(cont).map(([k, v]) => `<span class="etiqueta ne">${esc(k)} · ${v}</span>`).join("")}</div>
         <table class="tabela cartao"><thead><tr><th>Item</th><th>Hoje</th><th>Decisão</th><th>Motivo</th></tr></thead><tbody>${D.custos.map((c) => `<tr><td><strong>${esc(c.item)}</strong></td><td>${esc(c.hoje)}</td><td><span class="etiqueta ${c.decisao === "manter" ? "ok" : "ne"}">${esc(c.decisao)}</span></td><td><small>${esc(c.motivo)}</small></td></tr>`).join("")}</tbody></table>`; }],
+    ["ferramentas", "Ferramentas", () => { const perfis = ["sempre", "trabalho", "laboratorio", "sob-demanda"];
+      const lista = D.ferramentas.filter((f) => filtroFerr === "todos" || (filtroFerr === "parada" ? f.decisao !== "normal" : f.perfil === filtroFerr));
+      const grupos = {}; lista.forEach((f) => (grupos[f.grupo] = grupos[f.grupo] || []).push(f));
+      const cont = (p) => D.ferramentas.filter((f) => f.perfil === p).length;
+      return `<p class="sub" style="margin-bottom:12px">${D.ferramentas.length} ferramentas de data/ferramentas.json, o item 1 do plano em vigor. O protótipo não sabe o que está instalado no seu notebook: na Central de verdade, cada linha mostra "instalada", "falta" ou "parada", conferida pelo just validar.</p>
+        <div class="grade g4" style="margin-bottom:12px">${perfis.map((p) => `<div class="cartao"><span class="rotulo">${esc(p === "laboratorio" ? "laboratório" : p)}</span><p class="num" style="font-size:24px;margin:4px 0">${cont(p)}</p></div>`).join("")}</div>
+        <div class="linha" style="margin-bottom:12px"><button class="btn p" type="button" data-receita="validar">${ic("check", "i16")}Conferir o que está instalado</button><button class="btn" type="button" data-receita="instalar">${ic("terminal", "i16")}Instalar o que falta do perfil</button></div>
+        <div class="chips" role="group" aria-label="Filtrar por perfil" style="margin:0 0 12px">${[["todos", "Todas"], ["sempre", "Sempre"], ["trabalho", "Trabalho"], ["laboratorio", "Laboratório"], ["sob-demanda", "Sob demanda"], ["parada", "Paradas por decisão"]].map(([id, n]) => `<button class="chip" type="button" data-filtro-ferr="${id}" aria-pressed="${id === filtroFerr}">${n}</button>`).join("")}</div>
+        ${Object.entries(grupos).map(([g, fs]) => `<details class="cartao jornada" style="margin-bottom:8px"><summary><strong>${esc(g)}</strong> <span class="num" style="color:var(--texto-2)">${fs.length}</span></summary><ul class="lista">${fs.map((f) => `<li data-ferramenta><div class="cresce">${esc(f.nome)}<br><small>${esc(f.tipo)} · ${esc(f.perfil)}${f.obrigatoria ? " · obrigatória" : ""}</small></div>${f.decisao !== "normal" ? `<span class="etiqueta al">${esc(f.decisao)}</span>` : '<span class="etiqueta ne">conferir</span>'}</li>`).join("")}</ul></details>`).join("")}`; }],
+    ["implantacao", "Implantação", () => { const total = D.implantacao.reduce((s, f) => s + f.passos, 0);
+      return `<section class="cartao" style="margin-bottom:16px"><h2>${ic("play", "i16")} Trilha rápida</h2><p style="margin:0 0 8px">${esc(D.rapida.objetivo)}</p><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">${esc(D.rapida.regra)}</p>
+          <ol class="lista">${D.rapida.sessoes.map((x, i) => `<li><span class="estado livre">${i + 1}</span><div class="cresce"><strong>${esc(x.titulo)}</strong><br><small>${x.minutos} min</small></div></li>`).join("")}</ol>
+          <button class="btn pq p" type="button" data-receita="feito">${ic("check", "i16")}Marcar um passo como feito</button></section>
+        <section class="cartao"><h2>Roteiro completo</h2><p style="font-size:13px;color:var(--texto-2);margin:0 0 8px">${D.implantacao.length} fases e ${total} passos de data/implantacao.json. Na Central de verdade, cada fase mostra o que já foi feito (just feito ID).</p>
+          <ul class="lista">${D.implantacao.map((f) => `<li data-fase><div class="cresce"><strong>${esc(f.titulo)}</strong><br><small>${f.passos} passos${f.minutos ? " · ~" + Math.round(f.minutos / 60 * 10) / 10 + " h" : ""}</small></div></li>`).join("")}</ul></section>`; }],
+    ["recursos", "Recursos", () => `<p class="sub" style="margin-bottom:12px">Auditoria de recursos (data/recursos.json, auditada em ${esc(D.recursos.auditado_em)}): cada tarefa tem uma ferramenta principal e uma reserva, e nada depende dos créditos de uma só.</p>
+        <table class="tabela cartao"><thead><tr><th>Tarefa</th><th>Principal</th><th>Reserva</th><th>Portão</th></tr></thead><tbody>${D.recursos.rotas.map((r) => `<tr><td><strong>${esc(r.tarefa)}</strong></td><td><small>${esc(r.primaria)}</small></td><td><small>${esc(r.reserva)}</small></td><td><small>${esc(r.portao)}</small></td></tr>`).join("")}</tbody></table>
+        <section class="cartao" style="margin-top:16px"><h2>${ic("terminal", "i16")} Este modelo cabe no meu computador?</h2><p style="color:var(--texto-2);margin:0 0 8px">tools/ia estima a memória para rodar e para treinar (QLoRA) antes de baixar um modelo.</p><button class="btn pq" type="button" data-toast="No notebook: python3 tools/ia/cabe.py MODELO. Na Central de verdade, vira um campo aqui.">Estimar um modelo</button></section>`],
     ["ideias", "Ideias", () => { const NIV = [["agora", "Adotar agora"], ["2027", "Em 2027"], ["futuro", "Futurista"]];
       const nomeDe = (id) => (D.telas.find((t) => t.id === id) || {}).nome || id;
       return `<p class="sub" style="margin-bottom:12px">${D.ideias.length} ideias de data/central-telas.json, fora do plano em vigor. Cada uma só entra quando você aprovar; aí ganha fase e requisitos.</p>
@@ -632,6 +684,7 @@
           <div class="cartao"><span class="rotulo">Jornadas com tela</span><p class="num" style="font-size:24px;margin:4px 0">${D.fluxos.length}/${D.fluxos.length}</p></div>
           <div class="cartao"><span class="rotulo">Papéis</span><p class="num" style="font-size:24px;margin:4px 0">${n.atendido} · ${n.parcial} · ${n.falta}</p><small style="color:var(--texto-2)">atendido · parcial · falta</small></div></div>
         <table class="tabela cartao"><thead><tr><th>Papel</th><th>Requisito</th><th>No protótipo</th><th>O que falta</th></tr></thead><tbody>${D.papeis.map((p) => `<tr><td><strong>${esc(p.papel)}</strong></td><td>${esc(p.requisito)}</td><td><span class="etiqueta ${{ atendido: "ok", parcial: "al", falta: "er" }[p.prototipo]}">${p.prototipo}</span></td><td><small>${esc(p.falta)}</small></td></tr>`).join("")}</tbody></table>
+        ${coberturaSetup()}
         ${tabelaRequisitos()}
         <p style="font-size:13px;color:var(--texto-2)">Matriz completa: docs/central/requisitos.md (gerada de data/central-telas.json; o teste falha se uma camada, receita ou jornada ficar sem tela).</p>`; }],
   ]);
@@ -737,10 +790,11 @@
 
   // Delegação de eventos: nada de onclick no HTML (CSP)
   document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-filtro-ideia],[data-propor-ideia],[data-filtro-req],[data-menu-config],[data-ir-requisitos],[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
+    const el = e.target.closest("[data-filtro-ferr],[data-filtro-ideia],[data-propor-ideia],[data-filtro-req],[data-menu-config],[data-ir-requisitos],[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
     if (!el) return;
     if (el.dataset.filtroReq) { filtroReq = el.dataset.filtroReq; render(); $(`[data-filtro-req="${filtroReq}"]`).focus(); }
     else if (el.hasAttribute("data-menu-config")) alternarMenu();
+    else if (el.hasAttribute("data-filtro-ferr")) { filtroFerr = el.dataset.filtroFerr; render(); }
     else if (el.hasAttribute("data-filtro-ideia")) { filtroIdeia = el.dataset.filtroIdeia; render(); }
     else if (el.hasAttribute("data-propor-ideia")) { const x = D.ideias.find((i) => i.id === el.dataset.proporIdeia);
       if (x && !decisoes.some((d) => d.id === "i-" + x.id)) decisoes.unshift({ id: "i-" + x.id, titulo: "Levar para o plano: " + x.nome, detalhe: "Vira estado aprovada, ganha fase e requisitos num PR pequeno, com a sua decisão registrada.", nivel: "pede-ok", validade: 60 });
