@@ -141,7 +141,7 @@ class TestCentral(unittest.TestCase):
             self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})
         inicio = self.c.get("/").text
         main = inicio.split('<main id="conteudo"', 1)[1]
-        self.assertLessEqual(main.count("<section"), 5, "Início com no máximo 5 blocos")
+        self.assertLessEqual(main.count("<section"), 6, "Início com os blocos do protótipo: pedido, continuar, decidir, semana, hoje, rendas")
         self.assertLess(main.index("Para você decidir"), main.index('class="heroi"'), "com pendência, decidir sobe")
         ids = re.findall(r'action="/aprovar/([0-9a-f]+)"', main)
         self.assertEqual(len(ids), 2, "aprova ali mesmo, sem trocar de tela")
@@ -196,11 +196,49 @@ class TestCentral(unittest.TestCase):
         self.assertIn('name="sub_1" value="mat-linguagem"', aula, "a prova vai para o Professor com o módulo certo")
         self.assertIn("3 de 8 passos", aula, "nível 1 = 3 passos feitos")
         lab = self.c.get("/estudar/lab/js-navegador").text
-        self.assertIn('href="/prototipo/#lab/js-navegador"', lab, "o lab de JS abre no protótipo isolado")
+        self.assertIn("data-rodar", lab, "o lab de JS roda na própria página")
+        self.assertIn("Rodar e testar", lab)
+        w = self.c.get("/static/lab-worker.js")
+        self.assertIn("unsafe-eval", w.headers["content-security-policy"], "só o worker tem unsafe-eval")
+        self.assertIn("connect-src 'none'", w.headers["content-security-policy"])
+        self.assertNotIn("unsafe", self.c.get("/estudar/lab/js-navegador").headers["content-security-policy"])
         r = self.c.post("/rodar", data={"csrf": self.csrf, "receita": "professor", "subcomando": "prova", "sub_1": "mat-linguagem"},
                         follow_redirects=False)
         self.assertEqual(r.status_code, 303, "o botão da prova passa na allowlist")
         self.assertEqual(self.c.get("/estudo").status_code, 200, "a tela antiga continua no ar")
+
+    def test_paginas_e_recursos_do_prototipo(self):
+        import tempfile
+        import web as web_mod
+        for rota in ("/guardar", "/perguntar", "/configuracoes", "/gaveta", "/paleta.json"):
+            self.assertIn(self.c.get(rota, follow_redirects=False).status_code, (303, 401), rota)
+        self.entrar()
+        for rota, trecho in (("/guardar", "Para onde cada coisa vai"), ("/guardar?aba=varredura", "O que o setup vasculha"),
+                             ("/perguntar", 'name="subcomando" value="buscar"'), ("/configuracoes", "Menu fixo neste aparelho"),
+                             ("/", "Modo foco"), ("/", "Ver e decidir"), ("/estudar?aba=revisar", "Fazer simulado intercalado"),
+                             ("/estudar?aba=validar", "Glossário"), ("/estudar?aba=leituras", "Registro de leitura"),
+                             ("/estudar/aula/0.1", 'data-nota="0.1"')):
+            self.assertIn(trecho, self.c.get(rota).text, rota)
+        self.assertIn("alan (dono)", self.c.get("/configuracoes").text, "usuários reais do banco")
+        self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})
+        gaveta = self.c.get("/gaveta").text
+        self.assertIn('action="/aprovar/', gaveta, "a gaveta traz os formulários de sempre")
+        itens = self.c.get("/paleta.json").json()
+        self.assertTrue(any(i["ir"] == "/estudar/aula/0.2" for i in itens), "assuntos do mapa na paleta")
+        self.assertTrue(any(i.get("bloco") for i in itens), "blocos das camadas na paleta")
+        self.assertTrue(any(i["ir"] == "/perguntar" for i in itens))
+        with tempfile.TemporaryDirectory() as pasta:
+            web_mod.ENTRADA_CENTRAL = Path(pasta)
+            arq = {"arquivo": ("apostila.txt", b"conteudo", "text/plain")}
+            self.assertEqual(self.c.post("/guardar/enviar", data={"destino": "estudo"}, files=arq).status_code, 403, "sem CSRF")
+            r = self.c.post("/guardar/enviar", data={"csrf": self.csrf, "destino": "estudo"}, files=arq)
+            self.assertEqual(r.status_code, 200)
+            salvos = list(Path(pasta).glob("*-estudo-apostila.txt"))
+            self.assertEqual(len(salvos), 1, "o arquivo espera em entrada-central, com o destino no nome")
+            self.assertEqual(salvos[0].read_bytes(), b"conteudo")
+            r = self.c.post("/guardar/enviar", data={"csrf": self.csrf, "destino": "estudo"},
+                            files={"arquivo": ("../../fora.txt", b"x", "text/plain")})
+            self.assertTrue(all(p.parent == Path(pasta) for p in Path(pasta).rglob("*")), "nome com ../ não sai da pasta")
 
     def test_leitor_ve_mas_nao_aprova_no_inicio(self):
         self.entrar()

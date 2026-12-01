@@ -12,7 +12,7 @@
   {% if not n_decidir %}<p class="vazio">Nada esperando você. ✅</p>{% endif %}
   {% if pend and pode_aprovar %}{% for a in pend[:3] %}{{ decisao(a, a.r, s.csrf, "/") }}{% endfor %}
   {% elif pend %}<p>{{ pend | length }} aprovação(ões) esperando quem pode aprovar.</p>{% endif %}
-  {% if pend | length > 3 %}<a class="btn pq largo" href="/aprovar">Ver todas as {{ pend | length }} aprovações</a>{% endif %}
+  <a class="btn pq largo mt8" href="/aprovar" data-decidir>Ver e decidir{% if pend | length > 3 %} (todas as {{ pend | length }}){% endif %}</a>
   {% if esperando %}<h3 class="mt8">Pedidos esperando o seu clique</h3><ul class="lista">
     {% for x in esperando %}<li><a class="cresce" href="/prompt/{{ x.id }}">{{ x.texto[:80] }}</a>{{ ic("chev", "i16") }}</li>{% endfor %}</ul>{% endif %}
   {% if sugestoes %}<h3 class="mt8">Virar regra (economiza tokens)</h3>
@@ -33,6 +33,11 @@
 </section>
 {% endset %}
 
+{% set bloco_hoje %}
+<section class="cartao" aria-labelledby="t-hoje"><div class="topo-c"><h2 id="t-hoje" class="m0">Hoje</h2><span class="etiqueta ne">sua rotina</span></div>
+  <ul class="lista"><li>{{ ic("book", "i16") }}<div class="cresce">6h30 · bloco de estudo</div></li><li>{{ ic("cap", "i16") }}<div class="cresce">Escola · aulas do EMTI</div></li><li>{{ ic("moon", "i16") }}<div class="cresce">22h30 · backup e silêncio</div></li></ul></section>
+{% endset %}
+
 {% set bloco_heroi %}
 <section class="heroi" aria-labelledby="continuar">
   {% if cont %}
@@ -40,7 +45,8 @@
     <h2 id="continuar">{{ cont.assunto.id }} · {{ cont.assunto.titulo }}</h2>
     <p>{{ cont.proximo }}. Bloco de 25 min.</p>
     <progress class="progresso mb16" max="100" value="{{ cont.pct }}" aria-label="Nível {{ cont.nivel }} de 4"></progress>
-    <div class="linha"><a class="btn a" href="/estudo">{{ ic("play") }}Continuar</a></div>
+    <div class="linha"><a class="btn a" href="/estudar/aula/{{ cont.assunto.id }}">{{ ic("play") }}Continuar</a>
+      <button class="btn f branco" type="button" data-foco="{{ cont.assunto.id }}" data-titulo="{{ cont.assunto.titulo }}" data-modulo="{{ cont.modulo.id if cont.modulo else '' }}">{{ ic("focus") }}Modo foco</button></div>
   </div>
   {{ anel(cont.pct, cont.nivel ~ "/4") }}
   {% else %}
@@ -55,8 +61,8 @@
   {{ caixa_pedido(s.csrf, chips) }}
   {% if not s.menu_fixo %}{{ bloco_decidir }}{{ bloco_heroi }}
   {% else %}
-    {% if pend %}<div class="grade g2">{{ bloco_decidir }}{{ bloco_semana }}</div>{{ bloco_heroi }}
-    {% else %}{{ bloco_heroi }}<div class="grade g2">{{ bloco_decidir }}{{ bloco_semana }}</div>{% endif %}
+    {% if pend %}<div class="grade g3">{{ bloco_decidir }}{{ bloco_semana }}{{ bloco_hoje }}</div>{{ bloco_heroi }}
+    {% else %}{{ bloco_heroi }}<div class="grade g3">{{ bloco_decidir }}{{ bloco_semana }}{{ bloco_hoje }}</div>{% endif %}
   <section class="cartao" aria-labelledby="t-rendas"><div class="topo-c"><h2 id="t-rendas" class="m0">Rendas da onda 0</h2>
     <a href="/negocios" class="btn pq f">Ver todas {{ ic("chev", "i16") }}</a></div>
     <div class="grade g4">{% for o in onda0 %}<div><span class="etiqueta {{ 'ok' if o.estagio == 'lancado' else 'ne' }}">{{ estagios.get(o.estagio, o.estagio) }}</span>

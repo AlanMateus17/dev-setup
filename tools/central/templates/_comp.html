@@ -19,11 +19,11 @@
 <section class="pedido-topo" aria-label="O que você quer fazer?">
   <form class="caixa-pedido" method="post" action="/prompt" data-pensando="Pensando… (a IA local pode levar até 1 minuto)">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <input name="texto" maxlength="1000" placeholder="O que você quer fazer? Ex.: o que estudo hoje? como está o backup?" aria-label="O que você quer fazer?" autocomplete="off">
+    <input name="texto" maxlength="1000" placeholder="O que você quer fazer? Ex.: guardar um material, o que estudo hoje?" aria-label="O que você quer fazer?" autocomplete="off">
     <button class="btn p">{{ ic("send") }}Pedir</button>
   </form>
   <form class="chips" method="post" action="/prompt"><input type="hidden" name="csrf" value="{{ csrf }}">
-    {% for c in chips %}<button class="chip" name="chip" value="{{ c }}">{{ c }}</button>{% endfor %}</form>
+    {% for c, href in chips %}{% if href %}<a class="chip" href="{{ href }}">{{ c }}</a>{% else %}<button class="chip" name="chip" value="{{ c }}">{{ c }}</button>{% endif %}{% endfor %}</form>
 </section>
 {%- endmacro %}
 
@@ -41,6 +41,10 @@
 <h1>{{ t.nome }}</h1><p class="sub sub-curta">{{ sub or t.trabalho }}</p>{% if c %}{{ selo(c) }}{% endif %}
 {%- endmacro %}
 
+{% macro cabecalho_t(t, c) -%}
+<h1>{{ t.nome }}</h1><p class="sub sub-curta">{{ t.trabalho }}</p>{{ selo(c) }}
+{%- endmacro %}
+
 {% macro abas(lista, atual, base) -%}
 <nav class="abas" aria-label="Abas">{% for id, nome in lista %}<a class="aba" href="{{ base }}?aba={{ id }}"{% if id == atual %} aria-selected="true" aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
 {%- endmacro %}
@@ -49,7 +53,7 @@
 <p class="sub sub-curta">Receitas da allowlist (data/central.json) desta tela. Nada fora daqui roda pela Central.</p>
 <ul class="cartao lista lista-cartao">{% for n in t.receitas if n in lista %}{% set r = lista[n] %}
   <li class="coluna-celular">{{ ic("terminal", "i16") }}<div class="cresce"><code class="cmd">just {{ n }}</code> <span class="etiqueta {{ nivel_cor[r.nivel] }}">{{ nivel_rot[r.nivel] }}</span>{% if r.celular %} <span class="etiqueta ne">no celular</span>{% endif %}<br><small>{{ r.descricao }}</small>
-    {% if r.nivel == "so-terminal" %}<br><small>Rode no terminal do notebook.</small>{% else %}<details class="rodar"><summary class="btn pq p">Rodar</summary>{{ rx.form(n) }}</details>{% endif %}</div></li>
+    {% if r.nivel == "so-terminal" %}<details class="rodar"><summary class="btn pq">Ver</summary><small>Roda só no terminal do Ubuntu, por decisão da allowlist: <code class="cmd">just {{ n }}</code></small></details>{% else %}<details class="rodar"><summary class="btn pq p">Rodar</summary>{{ rx.form(n) }}</details>{% endif %}</div></li>
 {% endfor %}</ul>
 {%- endmacro %}
 

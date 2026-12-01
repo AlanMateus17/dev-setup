@@ -12,7 +12,7 @@
 <div class="player">
   <div>
     <section class="cartao palco">
-      <div class="topo-c"><span class="rotulo">{{ nome_p }} · {{ min_p }} min</span><span class="etiqueta ne">{{ cat.niveis[a.nivel] }}</span></div>
+      <div class="topo-c"><span class="rotulo">{{ nome_p }} · {{ min_p }} min</span><span class="linha"><span class="etiqueta ne">{{ cat.niveis[a.nivel] }}</span><button class="btn pq" type="button" data-foco="{{ a.id }}" data-titulo="{{ a.titulo }}" data-modulo="{{ m.id if m else '' }}">{{ ic("focus", "i16") }}Modo foco</button></span></div>
       <h1>{{ a.id }} · {{ a.titulo }}</h1>
       {% if m %}<h3>Objetivos (no máximo 3)</h3><ul>{% for o in m.objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
       {% else %}<p class="vazio">Este assunto ainda não tem módulo no Professor{% if not a.escrito %} nem aula escrita{% endif %}.</p>{% endif %}
@@ -54,10 +54,13 @@
         <div class="linha">{{ rx.botao("colher", "Colher " ~ a.id, args={"etapa": a.id}, icone="rotate", classe="btn a") }}</div>
       {% endif %}
       <div class="linha entre mt24">
-        {% if passo > 0 %}<a class="btn" href="/estudar/aula/{{ a.id }}?passo={{ passo - 1 }}">Anterior</a>{% else %}<span></span>{% endif %}
+        {% if passo > 0 %}<a class="btn" href="/estudar/aula/{{ a.id }}?passo={{ passo - 1 }}">Anterior</a>{% else %}<button class="btn" type="button" disabled>Anterior</button>{% endif %}
         {% if passo < passos | length - 1 %}<a class="btn p" href="/estudar/aula/{{ a.id }}?passo={{ passo + 1 }}">Próximo passo {{ ic("chev", "i16") }}</a>{% endif %}
       </div>
     </section>
+    <section class="cartao notas mt16"><div class="topo-c"><h2 class="m0">{{ ic("pencil", "i16") }} Suas notas deste assunto</h2><small class="cinza">ficam neste navegador</small></div>
+      <label for="nota" class="rotulo">Marcadas em: {{ nome_p }}</label>
+      <textarea id="nota" data-nota="{{ a.id }}" placeholder="Escreva com as suas palavras."></textarea></section>
   </div>
   <aside class="cartao sumario" aria-label="Conteúdo do assunto"><h2>Conteúdo do assunto</h2>
     <div class="sumario-topo"><progress class="progresso" max="{{ passos | length }}" value="{{ feito_ate }}"></progress><small class="cinza">{{ feito_ate }} de {{ passos | length }} passos · {{ total_min }} min</small></div>

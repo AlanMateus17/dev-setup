@@ -16,7 +16,9 @@
     {% for d in destinos %}<a class="nav" href="{{ d.url }}"{% if d.id == atual %} aria-current="page"{% endif %}>{{ ic(d.icone) }}{{ d.nome }}</a>
     {% endfor %}
     <div class="rodape">
-      <a class="nav" href="/aprovar"{% if voltar == "/aprovar" %} aria-current="page"{% endif %}>{{ ic("bell") }}Para você decidir{% if pendentes %}<span class="cont">{{ pendentes }}</span>{% endif %}</a>
+      <a class="nav" href="/aprovar" data-decidir{% if voltar == "/aprovar" %} aria-current="page"{% endif %}>{{ ic("bell") }}Para você decidir<span class="cont">{{ pendentes or 0 }}</span></a>
+      <a class="nav" href="/guardar"{% if voltar.startswith("/guardar") %} aria-current="page"{% endif %}>{{ ic("caixa") }}Guardar material</a>
+      <a class="nav" href="/perguntar"{% if voltar == "/perguntar" %} aria-current="page"{% endif %}>{{ ic("search") }}Perguntar</a>
       <form method="post" action="/sair"><input type="hidden" name="csrf" value="{{ s.csrf }}"><button class="nav" title="Sair da conta {{ s.nome }}">{{ ic("fora") }}Sair</button></form>
     </div>
   </nav>
@@ -25,13 +27,14 @@
       {{ logo("icone", "AMTECH") }}
       <a class="icone-btn so-sem-menu" href="/menu" aria-label="Abrir o menu">{{ ic("menu") }}</a>
       <a class="icone-btn so-celular" href="/menu" aria-label="Procurar tela ou comando">{{ ic("search") }}</a>
-      <form class="busca" method="get" action="/menu" role="search">{{ ic("search", "i16") }}<input name="q" value="{{ busca }}" placeholder="Procurar tela ou comando…" aria-label="Procurar tela ou comando"></form>
+      <form class="busca" method="get" action="/menu" role="search" data-paleta>{{ ic("search", "i16") }}<input name="q" value="{{ busca }}" placeholder="Procurar assunto, tela ou comando…" aria-label="Procurar (Ctrl+K)"><kbd>Ctrl K</kbd></form>
+      {% if silencio %}<span class="silencio">{{ ic("moon", "i16") }}Silêncio até 6h30</span>{% endif %}
       <span class="espaco"></span>
       <form method="post" action="/preferencias/menu" class="inline"><input type="hidden" name="csrf" value="{{ s.csrf }}">
         <input type="hidden" name="menu_fixo" value="{{ 0 if s.menu_fixo else 1 }}"><input type="hidden" name="voltar" value="{{ voltar }}">
-        <button class="btn pq" id="alternar-menu" aria-pressed="{{ 'true' if s.menu_fixo else 'false' }}" title="Ligar ou desligar o menu fixo neste aparelho">{{ ic("sidebar", "i16") }}<span id="rotulo-menu">{{ 'Esconder menu' if s.menu_fixo else 'Mostrar menu' }}</span></button></form>
-      <a class="icone-btn" href="/aprovar" aria-label="Para você decidir{% if pendentes %}: {{ pendentes }}{% endif %}">{{ ic("bell") }}{% if pendentes %}<span class="ponto"></span>{% endif %}</a>
-      <a class="avatar" href="/menu" title="Menu e conta de {{ s.nome }}" aria-label="Menu e conta de {{ s.nome }}">{{ s.nome[:2] | upper }}</a>
+        <button class="btn pq" id="alternar-menu" aria-pressed="{{ 'true' if s.menu_fixo else 'false' }}" title="Ligar ou desligar o menu fixo neste aparelho">{{ ic("sidebar", "i16") }}<span id="rotulo-menu">Menu fixo</span></button></form>
+      <a class="icone-btn" href="/aprovar" data-decidir aria-label="Para você decidir{% if pendentes %}: {{ pendentes }}{% endif %}">{{ ic("bell") }}{% if pendentes %}<span class="ponto"></span>{% endif %}</a>
+      <a class="avatar" href="/configuracoes" title="Configurações" aria-label="Configurações de {{ s.nome }}">{{ s.nome[:2] | upper }}</a>
     </header>
     <main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
   </div>
@@ -39,5 +42,16 @@
 <nav class="barra" aria-label="Menu do celular">
 {% for d in destinos if d.barra %}<a href="{{ d.url }}"{% if d.id == atual %} aria-current="page"{% endif %}>{{ ic(d.icone) }}{{ d.nome }}</a>
 {% endfor %}</nav>
+<div class="veu" id="veu"></div>
+<aside class="gaveta" id="gaveta" aria-label="Para você decidir" aria-hidden="true">
+  <header>{{ ic("bell") }}<h2 class="m0 cresce">Para você decidir</h2><button class="icone-btn" id="fechar-gaveta" type="button" aria-label="Fechar">{{ ic("x") }}</button></header>
+  <div class="corpo" id="decisoes"></div>
+</aside>
+<div class="paleta" id="paleta" role="dialog" aria-label="Procurar">
+  <input id="paleta-busca" type="search" placeholder="Procure um assunto, uma tela ou uma ação" autocomplete="off" aria-label="Procurar">
+  <ul id="paleta-lista"></ul>
+</div>
+<div class="foco" id="foco" role="dialog" aria-label="Modo foco" data-csrf="{{ s.csrf }}"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 {% else %}<main id="conteudo" class="sem-sessao">{% block publico %}{% endblock %}</main>{% endif %}
 </body></html>
