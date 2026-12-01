@@ -564,7 +564,13 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         com_aula = [a for tr in cat["trilhas"] for a in tr["assuntos"] if a["escrito"]]
         return {"com_aula": com_aula}
 
+    def montar_negocios(s, c, cat):
+        return {"ofertas": cat["ofertas"]}
+
     PAGINAS_DESTINO = {"delegar": ([("conversa", "Conversa"), ("celular", "Celular e contexto")], montar_delegar),
+                       "negocios": ([("rendas", "Rendas"), ("empresas", "Empresas"), ("sites", "Sites de clientes"), ("radar", "Radar de revenda"),
+                                     ("investimentos", "Investimentos"), ("clientes", "Clientes")], montar_negocios),
+                       "sistemas": ([("projetos", "Projetos"), ("garimpo", "Garimpo"), ("seguranca", "Segurança")], lambda s, c, cat: {}),
                        "criar": ([("aulas", "Aulas"), ("conteudo", "Conteúdo"), ("livros", "Livros")], montar_criar)}
 
     def pagina_destino(d: dict):

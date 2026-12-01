@@ -282,3 +282,4 @@ a.passo{text-decoration:none;color:inherit}
 .estreito{max-width:820px}.grande-24{font-size:24px;margin:4px 0}.grande-28{font-size:28px;margin:4px 0}.hoje-dia{color:var(--link)}.li-curto{min-height:0;padding:6px 0}
 @media (max-width:768px){.coluna-celular{flex-wrap:wrap}}
 a.chip{text-decoration:none;color:inherit}
+.mb24{margin-bottom:24px}.mb8{margin-bottom:8px}

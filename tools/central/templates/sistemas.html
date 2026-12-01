@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_comp.html" import cabecalho, abas, abas_comuns %}
+{#- Sistemas, como no protótipo (telas.sistemas em app.js). Projetos e PRs, garimpo (G1/G2) e segurança. -#}
+{% set indicadores = ["commit em 6 meses", "licença MIT/Apache/BSD", "poucas dependências", "tipagem forte", "sem vulnerabilidade (OSV)"] %}
+{% block conteudo %}
+{{ cabecalho(t, "", contagem) }}
+{{ abas(lista_abas, aba, "/sistemas") }}
+<div role="tabpanel">
+{% if aba == "projetos" %}
+  <div class="grade g3">{% for n, d, e in [("AM Gestão", "Produto único: PDV, pedidos e financeiro", "construção"), ("Minha AMtech", "Este painel (Central v2)", "em construção"), ("Instituto AMS", "Portal do aluno, outro repositório", "fase I0")] %}<section class="cartao"><span class="etiqueta ne">{{ e }}</span><h2 class="mt8">{{ n }}</h2><p class="vazio mb12">{{ d }}</p><a class="btn pq" href="/delegar">{{ ic("send", "i16") }}Pedir código</a></section>{% endfor %}</div>
+  <section class="cartao mt16"><div class="topo-c"><h2 class="m0">Fila e PRs</h2></div><ul class="lista">
+    <li><span class="estado agora">{{ ic("clock", "i16") }}</span><div class="cresce">Aprovações e PRs esperando você<br><small>{{ pendentes or 0 }} na sua fila de decisão · a lista de PRs do GitHub entra na fase M4 (só leitura)</small></div><a class="btn pq" href="/aprovar" data-decidir>Decidir</a></li>
+    <li><span class="estado livre">{{ ic("code", "i16") }}</span><div class="cresce">Fila de pedidos de código<br><small>o motor escolhe Claude, grátis ou local por tarefa</small></div>{{ rx.botao("fila", "Ver a fila", classe="btn pq") }}</li></ul></section>
+{% elif aba == "garimpo" %}
+  <section class="cartao"><h2>{{ ic("search", "i16") }} O que você precisa?</h2>
+    <div class="caixa-pedido m0"><input id="garimpo-pedido" placeholder="Ex.: parser de NFC-e em TypeScript" aria-label="O que garimpar" autocomplete="off"><button class="btn p" type="button" data-aviso="Falta (fase G1): a busca no GitHub (só repositórios públicos, token só de leitura), no grep.app e no Núcleo, com nota pelos 5 indicadores, ainda não existe.">{{ ic("search", "i16") }}Garimpar</button></div>
+    <p class="vazio pequeno mt8">G1 busca no GitHub (só repositórios públicos, token só de leitura), no grep.app e no Núcleo, e dá nota pelos 5 indicadores. Não clona nada.</p></section>
+  <section class="cartao mt16"><div class="topo-c"><h2 class="m0">Relatório</h2><span class="etiqueta ne">formato do relatório, sem busca ainda</span></div>
+    <table class="tabela"><thead><tr><th>Candidato</th><th>Licença</th>{% for i in indicadores %}<th>{{ i }}</th>{% endfor %}<th>Uso</th></tr></thead><tbody>
+    {% for n, l in [("Candidato com licença permissiva", "MIT"), ("Candidato com licença copyleft", "GPL-3.0")] %}<tr><td><strong>{{ n }}</strong></td><td>{{ l }}</td>{% for i in indicadores %}<td>—</td>{% endfor %}<td>{% if l.startswith("GPL") %}<span class="etiqueta al">só estudo</span>{% else %}<button class="btn pq p" type="button" data-aviso="Falta (fase G2): testar clona num Podman sem internet e sem as suas chaves, e vai para “Para você decidir”.">Testar</button>{% endif %}</td></tr>{% endfor %}</tbody></table>
+    <p class="vazio pequeno">As linhas mostram só a regra de uso por licença; os indicadores aparecem quando a busca da fase G1 existir.</p></section>
+  <section class="cartao mt16"><h2>{{ ic("lock", "i16") }} G2 · do isolamento ao PR</h2><ol class="lista">
+    {% for x in ["Clone num container Podman sem internet e sem as suas chaves", "tree-sitter recorta só o que foi pedido", "O agente escreve os testes; se falhar, próximo candidato", "Syft (SBOM), ScanCode (licença), OSV-Scanner e Trivy (vulnerabilidades), Semgrep e gitleaks", "PR em rascunho com src/lib/vendor/, licença e origem; o merge é seu"] %}<li><span class="estado livre">{{ loop.index }}</span><div class="cresce">{{ x }}</div></li>{% endfor %}</ol></section>
+{% elif aba == "seguranca" %}
+  <p class="sub sub-curta">Pentest só com termo assinado (tools/seguranca). Nos seus sistemas, use o laboratório; no de terceiros, nada roda fora do escopo.</p>
+  <div class="grade g3 alinha-topo">
+    <section class="cartao"><h2>{{ ic("lock", "i16") }} 1. Escopo</h2><p class="vazio pequeno">A guarda de escopo (escopo.py) confere o termo: cliente, alvos, datas e o que é proibido. Fora dele, nada roda.</p><span class="etiqueta er">sem termo, sem teste</span></section>
+    <section class="cartao"><h2>{{ ic("target", "i16") }} 2. Nota CVSS 3.1</h2><p class="vazio pequeno">A calculadora dá a nota base de cada achado, na escala usada em relatórios e CVEs.</p><button class="btn pq" type="button" data-copiar-texto="python3 tools/seguranca/cvss.py VETOR" title="Copia o comando para o terminal do notebook">Calcular uma nota</button></section>
+    <section class="cartao"><h2>{{ ic("artigo", "i16") }} 3. Relatório</h2><p class="vazio pequeno">O relatório junta escopo, achados com nota e correções. Binário de cliente nunca vai para IA na nuvem.</p><a class="btn pq" href="/estudar/lab/lab-seguranca">{{ ic("play", "i16") }}Abrir o laboratório</a></section></div>
+{% else %}{{ abas_comuns(aba, t, cat.receitas.lista, rx, camadas, filtro, "/sistemas", jornadas, s.csrf) }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_comp.html" import cabecalho, abas, abas_comuns %}
+{#- Negócios, como no protótipo (telas.negocios em app.js), com o catálogo real de data/*.json. As ferramentas que rodam só no
+    notebook (radar, laudo, avaliador, investimentos) têm botão que copia o comando: valores e carteira nunca passam pela tela. -#}
+{% block conteudo %}
+{{ cabecalho(t, "", contagem) }}
+{{ abas(lista_abas, aba, "/negocios") }}
+<div role="tabpanel">
+{% if aba == "rendas" %}
+  <div class="grade g4 mb24">
+    <div class="cartao"><span class="rotulo">Hora mínima</span><p class="num grande-24">R$ 45</p><small class="cinza">regra do plano</small></div>
+    <div class="cartao"><span class="rotulo">Teto extra</span><p class="num grande-24">7 h/sem</p><small class="cinza">regra do plano</small></div>
+    <div class="cartao"><span class="rotulo">Horas em renda</span><p class="num grande-24">—</p><small class="cinza">ActivityWatch (fase A4)</small></div>
+    <div class="cartao"><span class="rotulo">Portão</span><p class="num grande-24">3 meses</p><small class="cinza">por oferta</small></div></div>
+  {% set grupos = [("Construção", ofertas | selectattr("estagio", "equalto", "construcao") | list), ("Validação", ofertas | selectattr("estagio", "equalto", "validacao") | list), ("Lançado", ofertas | selectattr("estagio", "equalto", "lancado") | list), ("Ideia e fila", ofertas | rejectattr("estagio", "in", ["construcao", "validacao", "lancado"]) | list)] %}
+  <div class="colunas">{% for titulo, lista in grupos %}<div class="coluna"><h3>{{ titulo }}<span class="num">{{ lista | length }}</span></h3>
+    {% for o in lista %}<div class="cartao"><span class="etiqueta {{ 'ac' if o.onda == 0 else 'ne' }}">onda {{ o.onda }}</span><h3 class="mt8">{{ o.nome }}</h3><small class="cinza">{{ cat.frentes.get(o.frente, o.frente) }}</small>{% if o.metrica %}<p class="pequeno mt8">{{ ic("target", "i16") }} {{ o.metrica }}</p>{% endif %}</div>{% endfor %}</div>{% endfor %}</div>
+{% elif aba == "empresas" %}
+  <p class="sub sub-curta">As {{ cat.empresas | length }} empresas do Grupo AMtech Digital (data/empresas.json). CNPJ só quando cada uma faturar. A planta de cada uma (produtos, sistemas, processos, custos) vem na conversa das empresas.</p>
+  <div class="grade g-cards">{% for e in cat.empresas %}<section class="cartao"><div class="topo-c"><h3 class="m0">{{ e.nome }}</h3><span class="etiqueta {{ 'ok' if e.estado == 'ativa' else 'ne' }}">{{ e.estado }} · etapa {{ e.etapa }}</span></div><p class="mt8">{{ e.faz }}</p><small class="cinza">Para: {{ e.para_quem }}</small></section>{% endfor %}</div>
+  <p class="vazio pequeno mt12"><a href="/empresas">Ver a tela antiga de Empresas</a></p>
+{% elif aba == "sites" %}
+  <p class="sub sub-curta">Kit de sites (data/kitsites.json): a renda da onda 0. Cada entrega passa pelo checklist e sai com laudo.</p>
+  <div class="grade g3">{% for k in cat.kitsites.pacotes %}<section class="cartao"><h3>{{ k.nome }}</h3><ul class="lista">{% for i in k.inclui %}<li class="li-curto"><small>{{ i }}</small></li>{% endfor %}</ul></section>{% endfor %}</div>
+  <div class="grade g2 mt16 alinha-topo">
+    <section class="cartao"><h2>{{ ic("check", "i16") }} Checklist de entrega</h2><ol class="lista">{% for i in cat.kitsites.entrega %}<li><span class="estado livre">{{ loop.index }}</span><div class="cresce"><small>{{ i }}</small></div></li>{% endfor %}</ol>
+      <div class="linha mt8"><details class="rodar"><summary class="btn p pq">{{ ic("code", "i16") }}Novo site de cliente</summary>{{ rx.form("site") }}</details>
+        <button class="btn pq" type="button" data-copiar-texto="python3 tools/kitsites/conferir.py URL" title="Copia o comando para o terminal do notebook">Gerar o laudo</button></div>
+      <p class="vazio pequeno mt8">O laudo roda no notebook (nota de 0 a 100); entrega só com 80 ou mais.</p></section>
+    <section class="cartao"><h2>{{ ic("bell", "i16") }} Vigia dos sites</h2><p>{{ (cat.vigia ~ " sites vigiados.") if cat.vigia else "Nenhum site vigiado ainda. O primeiro cliente entra aqui: no ar, certificado e tempo de resposta." }}</p>
+      <h3>Relatório mensal ao cliente</h3><ul class="lista">{% for i in cat.kitsites.relatorio %}<li class="li-curto"><small>{{ i }}</small></li>{% endfor %}</ul>
+      <h3 class="mt12">Avaliador de modelos</h3><p class="vazio pequeno">tools/avaliador julga uma pasta de modelos de site: útil, adaptar ou descartar. Só lê a pasta; não apaga nada.</p>
+      <button class="btn pq" type="button" data-copiar-texto="python3 tools/avaliador/avaliar.py PASTA" title="Copia o comando para o terminal do notebook">Avaliar modelos</button></section></div>
+{% elif aba == "radar" %}
+  <section class="cartao estreito"><h2>{{ ic("target", "i16") }} Vale a pena revender?</h2>
+    <p class="vazio">tools/radar avalia um anúncio (preço, frete, tempo seu) e só aprova o que passa da hora mínima de R$ 45.</p>
+    <div class="caixa-pedido m0"><input id="anuncio" placeholder="Cole o link ou o texto do anúncio" aria-label="Anúncio" autocomplete="off"><button class="btn p" type="button" data-copiar-texto="python3 tools/radar/radar.py" title="Copia o comando para o terminal do notebook">Avaliar</button></div>
+    <p class="vazio pequeno mt8">O radar roda no notebook e mostra a conta inteira: custo, horas e quanto sobra por hora. A decisão de comprar é sua; o radar só faz a conta.</p></section>
+{% elif aba == "investimentos" %}
+  <section class="cartao estreito"><h2>{{ ic("trend", "i16") }} Suas metodologias, nas 4 classes do ARCA</h2>
+    <p>{{ cat.investimentos.aviso }}</p>
+    <div class="chips mb8">{% for c in cat.investimentos.classes %}<span class="etiqueta ne">{{ c }}</span>{% endfor %}</div>
+    <p class="vazio pequeno">{{ cat.investimentos.regras }} regras suas aplicadas ao mesmo tempo. Valores, metas e carteira ficam só no notebook: não aparecem na Central nem vão para IA na nuvem.</p>
+    <button class="btn pq" type="button" data-copiar-texto="python3 tools/investimentos/investimentos.py" title="Copia o comando para o terminal do notebook">Aplicar às minhas planilhas</button></section>
+{% elif aba == "clientes" %}
+  <section class="cartao"><h2>Clientes</h2><p class="vazio">Cada cliente tem a pasta ~/AMtech/clientes/&lt;cliente&gt; (briefing, contrato, entregas), acessos no KeePassXC e projeto no Plane. Nada de cliente vai para IA na nuvem sem termo assinado.</p>
+    <div class="linha"><details class="rodar"><summary class="btn p">{{ ic("code", "i16") }}Novo site de cliente</summary>{{ rx.form("site") }}</details><a class="btn" href="/guardar">{{ ic("caixa", "i16") }}Guardar material de cliente</a></div></section>
+{% else %}{{ abas_comuns(aba, t, cat.receitas.lista, rx, camadas, filtro, "/negocios", jornadas, s.csrf) }}{% endif %}
+</div>
+{% endblock %}
