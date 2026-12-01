@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.79.0] - 2026-12-01
+
+### Adicionado
+- **Paridade, passo 2: Delegar e Criar com tudo do protótipo.** O `just paridade` dá **0** nas duas telas e em todas as abas delas. O total cai de 1.209 para 935.
+  - **Delegar › Conversa:** a conversa é o histórico real do `/prompt`, com os 8 últimos pedidos. Cada resposta mostra o degrau (regra fixa, IA local, decisão sua) e o custo, e "Executar plano" abre o pedido. Também a caixa e os chips do protótipo.
+  - **Delegar › Celular e contexto:** o Bot do Telegram (parcial), a Fila (`just fila` pelo `/rodar`) e o comando do contexto para outra IA.
+  - **Criar › Aulas:** os assuntos que já têm texto escrito. "Liberar" roda `just colher <etapa>`, que pede o seu ok. "Suas turmas" mostra "sem dados ainda" e nunca dado de aluno. "Gerar documento da escola" copia o comando da fábrica.
+  - **Criar › Conteúdo:** o mesmo do protótipo. **Criar › Livros:** o estado da editora e os livros do catálogo.
+  - As abas Comandos, Camadas e Jornadas das duas telas, iguais às do Estudar.
+- Roteador comum das telas de destino (`PAGINAS_DESTINO` em `web.py`): cada destino tem abas próprias, um montador com dado real e um template. Negócios, Sistemas e Setup entram nos próximos PRs.
+- Teste `test_delegar_e_criar_do_prototipo`: falha sem a mudança e passa com ela.
+
 ## [2.78.0] - 2026-12-01
 
 ### Adicionado

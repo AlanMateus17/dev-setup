@@ -1,7 +1,7 @@
 # Paridade protótipo × Central
 
 Gerado por `tools/central/paridade.py`. Não edite. Cada linha é algo que o protótipo mostra e a Central ainda não.
-**Total que falta: 1209.**
+**Total que falta: 935.**
 
 
 ## inicio (`/`): completo
@@ -38,301 +38,27 @@ Gerado por `tools/central/paridade.py`. Não edite. Cada linha é algo que o pro
 
 ## guardar › varredura (`/guardar?aba=varredura`): completo
 
-## delegar › conversa (`/delegar?aba=conversa`): faltam 15
-- aba: Conversa
-- aba: Celular e contexto
-- aba: Comandos (11)
-- aba: Camadas (3)
-- aba: Jornadas (1)
-- botão: Conversa
-- botão: Celular e contexto
-- botão: Comandos (11)
-- botão: Camadas (3)
-- botão: Jornadas (1)
-- botão: Pedir
-- botão: guardar um material
-- botão: aprovar o PR 53
-- botão: criar uma landing page para o mini-curso
-- link: 2 prontos · 2 parciais · 2 faltam
+## delegar › conversa (`/delegar?aba=conversa`): completo
 
-## delegar › celular (`/delegar?aba=celular`): faltam 15
-- título: Bot do Telegram
-- título: Fila de pedidos do celular
-- título: Contexto para outra IA
-- aba: Conversa
-- aba: Celular e contexto
-- aba: Comandos (11)
-- aba: Camadas (3)
-- aba: Jornadas (1)
-- botão: Conversa
-- botão: Celular e contexto
-- botão: Comandos (11)
-- botão: Camadas (3)
-- botão: Jornadas (1)
-- botão: Ver a fila
-- link: 2 prontos · 2 parciais · 2 faltam
+## delegar › celular (`/delegar?aba=celular`): completo
 
-## delegar › comandos (`/delegar?aba=comandos`): faltam 12
-- aba: Conversa
-- aba: Celular e contexto
-- aba: Comandos (11)
-- aba: Camadas (3)
-- aba: Jornadas (1)
-- botão: Conversa
-- botão: Celular e contexto
-- botão: Comandos (11)
-- botão: Camadas (3)
-- botão: Jornadas (1)
-- botão: Rodar
-- link: 2 prontos · 2 parciais · 2 faltam
+## delegar › comandos (`/delegar?aba=comandos`): completo
 
-## delegar › camadas (`/delegar?aba=camadas`): faltam 70
-- título: Agentes de IA e sandbox
-- título: Modelos locais: Qwen · Gemma · Llama
-- título: Base de conhecimento (RAG) das suas notas
-- título: Claude Code conta
-- título: ai-jail
-- título: ai-memory
-- título: Servidores MCP
-- título: CLAUDE.md, agentes e skills (seus)
-- título: Ollama
-- título: Gateway de modelos (LiteLLM)
-- título: Evals dos agentes (promptfoo)
-- título: MCP próprio (seus dados)
-- título: Claude Agent SDK
-- título: Cluster de IA na rede
-- título: ai-usagebar (Akita)
-- título: Pacote de contexto + ESTADO.md
-- título: Strata (MoE grande) futuro
-- título: OpenClaw (agente 24 h) futuro
-- título: Jarvis (porta única dos agentes) futuro
-- título: Voz local: Whisper, Piper, openWakeWord futuro
-- título: MCP do Home Assistant futuro
-- título: Claude Code por voz (/voice + falar.py)
-- título: MCP do IfcOpenShell
-- título: Repomix (contexto enxuto para IA)
-- título: Aider + Ollama (nível R$ 0)
-- título: llm (IA nos pipes do terminal)
-- título: Orquestrador de agentes (24 h) futuro
-- título: Assistentes de IA (chat, pesquisa e estudo)
-- título: Claude (app) conta
-- título: ChatGPT conta
-- título: Gemini (pago) conta
-- título: NotebookLM conta
-- título: Grok conta
-- título: DeepSeek conta
-- título: Codex (OpenAI) conta
-- título: Agentes de código do Google conta
-- título: Perplexity conta
-- título: GitHub Copilot conta
-- título: Claude: recursos, conectores e plugins
-- título: Projects + memória conta
-- título: Artifacts (Docs, Slides, Sheets…) conta
-- título: Pesquisa aprofundada conta
-- título: Tarefas agendadas conta
-- título: Claude in Chrome + uso do computador conta
-- título: Claude (assinatura e API) conta
-- título: Conector Google (Gmail, Drive…) conta
-- título: Conectores Canva + Figma conta
-- título: Conector MailerLite conta
-- título: Vercel · AWS · Microsoft Learn conta
-- título: Conector Upwork conta
-- título: Lovable + Supabase conta
-- título: Notion · monday · GitBook · Stripe conta
-- título: Plugins: small- business + marketing
-- título: Plugins: engineering + design
-- título: Plugins: finance + Fiscal.ai
-- título: Plugins: Hostinger · Adobe · Cloudinary
-- título: Conector Cloudflare conta
-- título: Conector vidIQ conta
-- aba: Conversa
-- aba: Celular e contexto
-- aba: Comandos (11)
-- aba: Camadas (3)
-- aba: Jornadas (1)
-- botão: Conversa
-- botão: Celular e contexto
-- botão: Comandos (11)
-- botão: Camadas (3)
-- botão: Jornadas (1)
-- link: 2 prontos · 2 parciais · 2 faltam
-- campo: Filtrar
+## delegar › camadas (`/delegar?aba=camadas`): completo
 
-## delegar › jornadas (`/delegar?aba=jornadas`): faltam 12
-- aba: Conversa
-- aba: Celular e contexto
-- aba: Comandos (11)
-- aba: Camadas (3)
-- aba: Jornadas (1)
-- botão: Conversa
-- botão: Celular e contexto
-- botão: Comandos (11)
-- botão: Camadas (3)
-- botão: Jornadas (1)
-- botão: Codar com agente e publicar 9 passos
-- link: 2 prontos · 2 parciais · 2 faltam
+## delegar › jornadas (`/delegar?aba=jornadas`): completo
 
-## criar › aulas (`/criar?aba=aulas`): faltam 17
-- título: Pronto para virar aula
-- título: Suas turmas
-- aba: Aulas
-- aba: Conteúdo
-- aba: Livros
-- aba: Comandos (1)
-- aba: Camadas (3)
-- aba: Jornadas (6)
-- botão: Aulas
-- botão: Conteúdo
-- botão: Livros
-- botão: Comandos (1)
-- botão: Camadas (3)
-- botão: Jornadas (6)
-- botão: Liberar
-- botão: Gerar documento da escola
-- link: 1 pronto · 2 parciais · 3 faltam
+## criar › aulas (`/criar?aba=aulas`): completo
 
-## criar › conteudo (`/criar?aba=conteudo`): faltam 17
-- título: Videoaulas e posts
-- título: Pipeline de conteúdo
-- aba: Aulas
-- aba: Conteúdo
-- aba: Livros
-- aba: Comandos (1)
-- aba: Camadas (3)
-- aba: Jornadas (6)
-- botão: Aulas
-- botão: Conteúdo
-- botão: Livros
-- botão: Comandos (1)
-- botão: Camadas (3)
-- botão: Jornadas (6)
-- botão: Guardar um conteúdo
-- link: 1 pronto · 2 parciais · 3 faltam
-- link: Guardar um conteúdo
+## criar › conteudo (`/criar?aba=conteudo`): completo
 
-## criar › livros (`/criar?aba=livros`): faltam 14
-- título: Lógica e Máquina
-- aba: Aulas
-- aba: Conteúdo
-- aba: Livros
-- aba: Comandos (1)
-- aba: Camadas (3)
-- aba: Jornadas (6)
-- botão: Aulas
-- botão: Conteúdo
-- botão: Livros
-- botão: Comandos (1)
-- botão: Camadas (3)
-- botão: Jornadas (6)
-- link: 1 pronto · 2 parciais · 3 faltam
+## criar › livros (`/criar?aba=livros`): completo
 
-## criar › comandos (`/criar?aba=comandos`): faltam 14
-- aba: Aulas
-- aba: Conteúdo
-- aba: Livros
-- aba: Comandos (1)
-- aba: Camadas (3)
-- aba: Jornadas (6)
-- botão: Aulas
-- botão: Conteúdo
-- botão: Livros
-- botão: Comandos (1)
-- botão: Camadas (3)
-- botão: Jornadas (6)
-- botão: Rodar
-- link: 1 pronto · 2 parciais · 3 faltam
+## criar › comandos (`/criar?aba=comandos`): completo
 
-## criar › camadas (`/criar?aba=camadas`): faltam 69
-- título: Produção de conteúdo
-- título: OBS Studio
-- título: DaVinci Resolve ou Kdenlive
-- título: Audacity
-- título: Canva · Krita · Inkscape conta
-- título: Whisper (local)
-- título: Voz clonada (ElevenLabs) conta
-- título: Fábrica de aulas
-- título: Penpot (design)
-- título: Editora AMS Silva (produção de livros)
-- título: Selo Editora AMS Silva
-- título: Repositório do livro
-- título: Seu modelo de criação
-- título: Fonte única (Markdown + Pandoc)
-- título: Exercícios em YAML
-- título: Pranchas TikZ e SVG
-- título: Classe LaTeX do livro
-- título: Pipeline do livro (CI)
-- título: Revisão automática (LanguageTool, Vale)
-- título: Agentes da editora
-- título: Leitores beta e revisão técnica
-- título: Errata e edições
-- título: ISBN + código de barras (CBL) conta
-- título: Ficha catalográfica
-- título: Depósito legal
-- título: Amazon KDP conta
-- título: Gráfica sob demanda (Brasil) futuro conta
-- título: Kit edição especial futuro
-- título: Curso por seção futuro
-- título: Edição do professor futuro
-- título: Traduções (espanhol, inglês) futuro
-- título: Quadro de referências
-- título: Matriz de editais
-- título: Projeto do capítulo
-- título: Mapa de pré-requisitos
-- título: Seu método (metodo.yaml)
-- título: Acervos de imagens (APIs) conta
-- título: Busca automática de imagens
-- título: Filtro de licença e fichas
-- título: Folha de contato (artefato)
-- título: Créditos e legendas
-- título: Figuras por código (Matplotlib…)
-- título: CircuiTikZ
-- título: Geradores de tabelas
-- título: Manim (animações) futuro
-- título: Texto alternativo
-- título: Produtos (o que você vende)
-- título: Mini-curso Lógica de Programação
-- título: Formações (TI, Matemática, Finanças) futuro
-- título: Templates e código-fonte
-- título: Livro Lógica e Máquina
-- título: Aulas particulares
-- título: Sites para pequenas empresas
-- título: Sistemas AM (SaaS) futuro
-- título: Esteira de sites (issue → PR → ar)
-- aba: Aulas
-- aba: Conteúdo
-- aba: Livros
-- aba: Comandos (1)
-- aba: Camadas (3)
-- aba: Jornadas (6)
-- botão: Aulas
-- botão: Conteúdo
-- botão: Livros
-- botão: Comandos (1)
-- botão: Camadas (3)
-- botão: Jornadas (6)
-- link: 1 pronto · 2 parciais · 3 faltam
-- campo: Filtrar
+## criar › camadas (`/criar?aba=camadas`): completo
 
-## criar › jornadas (`/criar?aba=jornadas`): faltam 19
-- aba: Aulas
-- aba: Conteúdo
-- aba: Livros
-- aba: Comandos (1)
-- aba: Camadas (3)
-- aba: Jornadas (6)
-- botão: Aulas
-- botão: Conteúdo
-- botão: Livros
-- botão: Comandos (1)
-- botão: Camadas (3)
-- botão: Jornadas (6)
-- botão: Do livro ao leitor 8 passos
-- botão: Produzir um capítulo do livro 9 passos
-- botão: Ilustrar um capítulo 7 passos
-- botão: Do trabalho ao conteúdo 8 passos
-- botão: Vender o mini-curso 12 passos
-- botão: Publicar automaticamente no melhor horário 8 passos
-- link: 1 pronto · 2 parciais · 3 faltam
+## criar › jornadas (`/criar?aba=jornadas`): completo
 
 ## negocios › rendas (`/negocios?aba=rendas`): faltam 30
 - título: Construção 2

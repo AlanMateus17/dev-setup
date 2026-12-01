@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_comp.html" import cabecalho, abas, abas_comuns %}
+{#- Delegar, como no protótipo (telas.delegar em app.js): a conversa é o histórico real de /prompt, com o degrau de cada resposta. -#}
+{% block conteudo %}
+{{ cabecalho(t, "Escreva do seu jeito. A Central tenta a regra fixa (0 tokens), depois a IA local (R$ 0) e nunca chama IA paga sozinha.", contagem) }}
+{{ abas(lista_abas, aba, "/delegar") }}
+<div role="tabpanel">
+{% if aba == "conversa" %}
+  <section class="cartao"><div class="conversa" id="conversa">
+    <div class="msg">Oi, {{ s.nome | capitalize }}. O que você quer que eu faça? Rodo sozinho só o que é automático; o resto pede um clique ou vai para “Para você decidir”.</div>
+    {% for m in conversa %}<div class="msg eu">{{ m.texto }}</div>
+    <div class="msg"><div class="degraus"><span class="etiqueta {{ m.cor }}">{{ m.degrau }} · {{ m.custo }}</span></div>{{ m.resposta or (m.passos ~ " passo(s) no plano") }}
+      <div class="linha mt8"><a class="btn pq{{ ' p' if m.passos and not m.executado }}" href="/prompt/{{ m.id }}">{{ "Executar plano" if m.passos and not m.executado else "Ver o pedido" }}</a></div></div>{% endfor %}
+  </div>
+  <form class="caixa-pedido" method="post" action="/prompt" data-pensando="Pensando… (a IA local pode levar até 1 minuto)"><input type="hidden" name="csrf" value="{{ s.csrf }}">
+    <input id="pedido" name="texto" maxlength="1000" placeholder="Ex.: como está o backup?" aria-label="O que você quer fazer?" autocomplete="off"><button class="btn p">{{ ic("send") }}Pedir</button></form>
+  <form class="chips" method="post" action="/prompt"><input type="hidden" name="csrf" value="{{ s.csrf }}">{% for c in chips %}<button class="chip" name="chip" value="{{ c }}">{{ c }}</button>{% endfor %}</form></section>
+{% elif aba == "celular" %}
+  <div class="grade g3 alinha-topo">
+    <section class="cartao"><h2>{{ ic("bell", "i16") }} Bot do Telegram</h2><p class="vazio pequeno">Responde só ao seu chat e só a comandos fixos (tools/remoto). Nada de comando livre.</p><span class="etiqueta al">parcial</span></section>
+    <section class="cartao"><h2>{{ ic("clock", "i16") }} Fila de pedidos do celular</h2><p class="vazio pequeno">Cada pedido vira um ramo com as mudanças, feito pela melhor IA disponível, e espera o seu ok.</p>{{ rx.botao("fila", "Ver a fila", classe="btn pq p") }}</section>
+    <section class="cartao"><h2>{{ ic("artigo", "i16") }} Contexto para outra IA</h2><p class="vazio pequeno">Pacote curto para abrir uma conversa nova sem colar o repositório inteiro (tools/sessao). Roda só no terminal, por decisão da allowlist.</p><code class="cmd">python3 tools/sessao/contexto.py --inicio</code></section></div>
+{% else %}{{ abas_comuns(aba, t, cat.receitas.lista, rx, camadas, filtro, "/delegar", jornadas, s.csrf) }}{% endif %}
+</div>
+{% endblock %}
