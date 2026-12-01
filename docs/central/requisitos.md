@@ -26,7 +26,7 @@ Cada uma das 23 camadas, 59 receitas permitidas e 22 fluxos do setup tem uma tel
 |---|---|
 | **Início** | ✅ Caixa de pedido<br>✅ Para você decidir<br>✅ Continuar o estudo<br>○ Saúde dos serviços<br>○ Agenda do dia real<br>◐ Avisos da noite |
 | **Delegar** | ✅ Conversa<br>✅ Degrau usado (regra, IA local, decisão)<br>○ Passos, diff, testes e custo de cada pedido<br>○ Parar e refazer<br>◐ Histórico de pedidos |
-| **Estudar** | ✅ Jornada e trilhas<br>✅ Aula com videoaula, artigo e laboratório<br>✅ Modo foco<br>◐ Revisões (Anki)<br>✅ Certificações<br>○ Agenda da Licenciatura<br>◐ Recrutador (respostas de entrevista) |
+| **Estudar** | ✅ Hoje: bloco do dia pela rotina, o que ler e o que assistir<br>✅ Jornada e trilhas<br>✅ Aula com videoaula, artigo e laboratório<br>✅ Modo foco com protocolo<br>◐ Revisão espaçada (Anki)<br>◐ Caderno de erros<br>○ Simulado intercalado<br>◐ Leituras: biblioteca e registro de leitura<br>○ Validação de notas contra as fontes e revisão humana<br>○ Glossário: cada termo e onde você usa<br>◐ Carreira: entrevistas do Recrutador<br>✅ Certificações<br>◐ Progresso: horas, níveis, retenção e previsão<br>○ Agenda da Licenciatura |
 | **Criar** | ✅ Aulas para liberar<br>○ Calendário de publicação<br>○ Portão de qualidade antes de publicar<br>◐ Livros por capítulo<br>◐ Produtos e ofertas<br>○ Banco de mídia |
 | **Negócios** | ✅ Rendas por estágio<br>○ Clientes: funil, proposta, contrato, entrega, NPS<br>○ Vendas e cobrança<br>○ Marketing e campanhas<br>○ Sites dos clientes no ar<br>○ Finanças e carnê-leão<br>○ Revisão da semana |
 | **Sistemas** | ✅ Projetos<br>○ Nota de qualidade de cada repositório<br>◐ PRs e fila<br>◐ Garimpo<br>○ Deploys<br>○ Erros em produção<br>○ Modelos de projeto novo |
@@ -67,6 +67,14 @@ Elementos comuns a todas as páginas: Barra de pedido e Ctrl K; Selo de nível e
 | RF23 | Operação | Custo do mês contra o teto | ◐ parcial | A1 |
 | RF24 | Operação | Abrir a Central com o notebook desligado (caixa postal só lê e enfileira) | ○ falta | caixa postal |
 | RF25 | Operação | Usuários, papéis e organizações, para clientes e professores depois | ◐ parcial | A1 |
+| RF26 | Estudo | Plano do dia pela rotina real: bloco, assunto, o que ler e o curso indicado | ◐ parcial | A3 |
+| RF27 | Estudo | Caderno de erros: cada erro vira questão da próxima prova e cartão de revisão | ◐ parcial | A3 |
+| RF28 | Estudo | Simulado intercalado misturando assuntos já estudados | ○ falta | A3 |
+| RF29 | Estudo | Registro de leitura ligado ao livro e ao assunto, só com as suas palavras | ◐ parcial | M1 |
+| RF30 | Estudo | Validar cada nota: afirmação com fonte conferida, contradições apontadas pela IA local e fila de revisão humana | ○ falta | P0 |
+| RF31 | Estudo | Glossário: cada termo com a definição da fonte e onde você vai usá-lo no setup | ○ falta | A3 |
+| RF32 | Estudo | Simulação de entrevista pelos 9 formatos do Recrutador, pronto quando as 3 últimas tiverem nota 3 ou 4 | ◐ parcial | A3 |
+| RF33 | Estudo | Progresso com horas por trilha, retenção nas revisões e previsão de término pelo currículo | ◐ parcial | A3 |
 
 ## Requisitos não funcionais
 

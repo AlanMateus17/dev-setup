@@ -81,7 +81,8 @@ def rodar(fotos: bool) -> list[str]:
             pg.click('[data-aba="setup:requisitos"]')
             tabelas = pg.locator(".tabela")
             assert tabelas.nth(0).locator("tbody tr").count() == 15, "papéis"
-            assert tabelas.nth(1).locator("tbody tr").count() == 25, "requisitos funcionais"
+            n_rf = len(json.loads((RAIZ / "data/central-telas.json").read_text(encoding="utf-8"))["requisitos_funcionais"])
+            assert tabelas.nth(1).locator("tbody tr").count() == n_rf, "requisitos funcionais"
             pg.click('[data-filtro-req="falta"]')
             assert all("falta" in t for t in pg.locator(".tabela").nth(1).locator("tbody tr").all_inner_texts())
 
@@ -119,6 +120,20 @@ def rodar(fotos: bool) -> list[str]:
                 {"name": "Certificado Alura - Python.pdf", "mimeType": "application/pdf", "buffer": b"x"},
                 {"name": "contracheque-outubro.pdf", "mimeType": "application/pdf", "buffer": b"x"}])
             assert pg.eval_on_selector_all("[data-destino]", "e => e.map(x => x.value)") == ["cursos", "pessoal"]
+
+            # Estudar ampliado: todas as abas abrem; Leituras e Carreira mostram os dados reais
+            ir("estudar")
+            for aba in ("hoje", "trilhas", "conteudos", "revisar", "leituras", "validar", "carreira", "progresso"):
+                pg.click(f'[data-aba="estudar:{aba}"]')
+                pg.wait_for_timeout(60)
+                assert pg.locator(f'[data-aba="estudar:{aba}"][aria-selected="true"]').count() == 1, aba
+            pg.click('[data-aba="estudar:leituras"]')
+            assert "Matemática Básica" in pg.inner_text("main")
+            pg.click('[data-aba="estudar:carreira"]')
+            assert pg.locator("text=Simular").count() == 9
+            pg.click('[data-aba="estudar:revisar"]')
+            pg.click('[data-receita="erro"]')
+            assert "just erro" in pg.inner_text("#toast")
 
             # Varredura automática e garimpo (ADR 0029)
             ir("guardar")
