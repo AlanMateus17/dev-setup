@@ -17,6 +17,7 @@ declare -A GERAR=(
   [casa]="PAPERLESS_SECRET"
   [jarvis]=""
   [ia]="LITELLM_MASTER_KEY"
+  [central]="CENTRAL_DB_SENHA"
 )
 [[ -n "$PASTA" && -v "GERAR[$PASTA]" ]] || { echo "Uso: gerar-env.sh <${!GERAR[*]}> [--simular]" >&2; exit 64; }
 DIR="$RAIZ/infra/$PASTA"

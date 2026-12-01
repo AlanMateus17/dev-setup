@@ -2659,6 +2659,25 @@
    "doc": "Estoque da casa"
   },
   {
+   "id": "docker-central-central-db",
+   "nome": "central-db",
+   "tipo": "docker",
+   "grupo": "infra/central",
+   "fonte": "infra/central/compose.yaml",
+   "codigo_aberto": true,
+   "obrigatoria": true,
+   "perfil": "sempre",
+   "decisao": "normal",
+   "conferir": {
+    "container": "central/central-db"
+   },
+   "instalar": "docker compose -f infra/central/compose.yaml pull central-db",
+   "ligar": "docker compose -f infra/central/compose.yaml up -d central-db",
+   "ram_mb": 60,
+   "disco_gb": 0.42,
+   "doc": "PostgreSQL 17 da Central (ADR 0030); esquema pelo Prisma em apps/central-db"
+  },
+  {
    "id": "docker-dados-metabase",
    "nome": "metabase",
    "tipo": "docker",

@@ -2,7 +2,7 @@
 
 # Senhas do setup: o que guardar e como cada uma é preenchida
 
-267 itens: 230 contas em sites, 20 segredos que o setup gera, 5 chaves de provedores, 4 chaves e tokens, 7 anotações e 1 que fica só na memória. Nenhuma senha aparece aqui.
+268 itens: 230 contas em sites, 21 segredos que o setup gera, 5 chaves de provedores, 4 chaves e tokens, 7 anotações e 1 que fica só na memória. Nenhuma senha aparece aqui.
 
 Para ver o que já está no cofre e o que falta: `just senhas`. Para pegar uma senha: `just senha NOME`.
 
@@ -325,6 +325,7 @@ Para ver o que já está no cofre e o que falta: `just senhas`. Para pegar uma s
 | automacao · N8N_CHAVE | gerar | `20 Setup técnico/automacao/N8N_CHAVE` |
 | Bot do Telegram (token do @BotFather) | chave | Fora por enquanto: o número do Alan está banido no Telegram; os avisos vão para o ntfy. |
 | casa · PAPERLESS_SECRET | gerar | `20 Setup técnico/casa/PAPERLESS_SECRET` |
+| central · CENTRAL_DB_SENHA | gerar | `20 Setup técnico/central/CENTRAL_DB_SENHA` |
 | Chave do age (arquivos cifrados) | anotacao |  |
 | ia · ANTHROPIC_API_KEY | externa | `20 Setup técnico/ia/ANTHROPIC_API_KEY` |
 | ia · CLOUDFLARE_API_KEY | externa | `20 Setup técnico/ia/CLOUDFLARE_API_KEY` |

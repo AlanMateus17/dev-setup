@@ -5,7 +5,7 @@
 #   bash scripts/wsl/ligar-tudo.sh --status    # só mostra o que está no ar
 #   bash scripts/wsl/ligar-tudo.sh --desligar  # para os serviços (não desinstala nada)
 # Perfil (data/ferramentas.json), em qualquer posição: sempre (padrão), trabalho, sob-demanda, laboratorio.
-#   bash scripts/wsl/ligar-tudo.sh trabalho             # o de sempre + os serviços Docker do perfil trabalho
+#   bash scripts/wsl/ligar-tudo.sh trabalho             # o de sempre (com o Postgres da Central) + os serviços Docker do perfil trabalho
 #   bash scripts/wsl/ligar-tudo.sh laboratorio --simular
 #   bash scripts/wsl/ligar-tudo.sh --desligar trabalho  # para só os containers do perfil
 # O que está parado por decisão (ADR 0022), como o LiteLLM, não sobe em nenhum perfil.
@@ -49,6 +49,8 @@ status() {
     else printf '  [--]   %s parado\n' "$u"; fi
   done
   curl -fsS -m 3 http://localhost:11434/api/tags >/dev/null 2>&1 && ok "Ollama responde" || printf '  [--]   Ollama não responde\n'
+  if docker compose -f "$RAIZ/infra/central/compose.yaml" exec -T central-db pg_isready -q -U amtech -d central >/dev/null 2>&1; then ok "Postgres da Central responde"
+  else printf '  [--]   Postgres da Central fora do ar (just ligar)\n'; fi
   curl -fsS -m 3 http://localhost:4000/health/liveliness >/dev/null 2>&1 && ok "LiteLLM responde" || printf '  [--]   LiteLLM fora do ar (a fila usa Gemini direto ou o local)\n'
   python3 "$RAIZ/tools/remoto/fila.py" listar 2>/dev/null | tail -4
 }
@@ -59,6 +61,8 @@ case "$MODO" in
     if [[ "$PERFIL" != "sempre" ]]; then python3 "$FERRAMENTAS" --perfil "$PERFIL" --acao desligar; exit $?; fi
     systemctl --user stop amtech-remoto amtech-fila amtech-bot amtech-central 2>/dev/null
     (cd "$RAIZ/infra/ia" && docker compose down 2>/dev/null)
+    # Containers do perfil sempre (o Postgres da Central): param, os dados ficam no volume
+    { tem docker && docker info >/dev/null 2>&1; } && python3 "$FERRAMENTAS" --perfil sempre --acao desligar
     echo "Serviços parados. Para ligar de novo: just ligar"; exit 0 ;;
 esac
 
@@ -168,11 +172,16 @@ elif tem powershell.exe && tem wslpath; then
     && touch "$CFG/windows-ok" && ok "tarefa de inicialização criada no Windows" || erro "manter-ligado.ps1 (rode de novo e aceite a permissão)"
 else falta "No PowerShell: powershell -ExecutionPolicy Bypass -File $PS1"; fi
 
-etapa "8/8 Serviços Docker do perfil: $PERFIL"
-if [[ "$PERFIL" == "sempre" ]]; then ok "perfil sempre: nenhum serviço Docker (trabalho: just ligar trabalho)"
-elif ! { tem docker && docker info >/dev/null 2>&1; }; then erro "Docker desligado: abra o Docker Desktop e rode de novo"
-elif sim; then python3 "$FERRAMENTAS" --perfil "$PERFIL" --acao ver
-else python3 "$FERRAMENTAS" --perfil "$PERFIL" --acao ligar || erro "algum compose do perfil $PERFIL não subiu (veja acima)"; fi
+# O perfil sempre também tem Docker (o Postgres da Central, ADR 0030): sobe em todo just ligar, antes do perfil pedido.
+PERFIS_DOCKER=(sempre); [[ "$PERFIL" != "sempre" ]] && PERFIS_DOCKER+=("$PERFIL")
+etapa "8/8 Serviços Docker: ${PERFIS_DOCKER[*]}"
+if ! { tem docker && docker info >/dev/null 2>&1; }; then erro "Docker desligado: abra o Docker Desktop e rode de novo"
+else
+  for p in "${PERFIS_DOCKER[@]}"; do
+    if sim; then python3 "$FERRAMENTAS" --perfil "$p" --acao ver
+    else python3 "$FERRAMENTAS" --perfil "$p" --acao ligar || erro "algum compose do perfil $p não subiu (veja acima)"; fi
+  done
+fi
 
 status
 echo

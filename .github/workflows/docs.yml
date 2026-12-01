@@ -9,6 +9,20 @@ jobs:
   check:
     name: Validar dados e documentação gerada
     runs-on: ubuntu-latest
+    # Postgres descartável para o teste ponta a ponta do banco da Central (tools/central/test_pg.py, ADR 0030)
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: amtech
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U amtech" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CENTRAL_PG_TESTE: postgresql://amtech:ci@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,6 +35,39 @@ jobs:
       # A lista de verificações vive só no justfile (receita check): o CI roda a mesma coisa que você roda antes do commit.
       - name: just check
         run: just check
+
+  prisma:
+    name: Prisma da Central (esquema × migrações)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: amtech
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: central
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U amtech" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CENTRAL_DATABASE_URL: postgresql://amtech:ci@127.0.0.1:5432/central
+    defaults:
+      run:
+        working-directory: apps/central-db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - name: O schema.prisma é válido
+        run: npx prisma validate
+      - name: As migrações aplicam do zero
+        run: npx prisma migrate deploy
+      # Se o schema.prisma e a migração divergirem, o diff sai com código 2 e mostra o SQL que falta.
+      - name: Nenhuma diferença entre o banco migrado e o schema.prisma
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code --script
 
   scripts:
     name: Validar scripts e Docker Compose
@@ -66,6 +113,8 @@ jobs:
           docker compose -f infra/lab-seguranca/compose.yaml config --quiet
           docker compose -f infra/lab-alvo/compose.yaml config --quiet
           JARVIS_DIR=/tmp/jarvis docker compose -f infra/jarvis/compose.yaml --profile zigbee --profile cameras config --quiet
+      - name: Docker Compose da Central (Postgres)
+        run: CENTRAL_DB_SENHA=ci docker compose -f infra/central/compose.yaml config --quiet
       - name: Docker Compose da soberania e do PocketBase
         run: |
           cp infra/soberania/.env.example /tmp/soberania.env && sed -i 's/=$/=ci/' /tmp/soberania.env

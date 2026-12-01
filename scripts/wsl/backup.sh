@@ -19,14 +19,18 @@ read -r -a PASTAS <<< "${BACKUP_PASTAS:?defina BACKUP_PASTAS}"
 # O banco do núcleo (decisões, eventos, auditoria, passos feitos) fica fora das pastas acima: entra sempre,
 # como cópia consistente (API de backup do SQLite), mesmo com o banco aberto pela fila ou pelo bot.
 BANCO="${NUCLEO_DB:-$HOME/.local/share/nucleo/nucleo.db}"
+COPIA="$(dirname "$BANCO")/copia-backup"
 if [[ -f "$BANCO" ]]; then
-  COPIA="$(dirname "$BANCO")/copia-backup"
   if [[ "${1:-}" != "--simular" ]]; then
     mkdir -p "$COPIA"
     python3 -c 'import sqlite3,sys; o=sqlite3.connect(sys.argv[1]); d=sqlite3.connect(sys.argv[2]); o.backup(d); d.close(); o.close()' "$BANCO" "$COPIA/nucleo.db"
   fi
-  PASTAS+=("$COPIA")
 fi
+# Postgres da Central (ADR 0030): pg_dump do container na mesma pasta. Fora do ar, avisa e segue (o just validar mostra).
+# Se o dump falhar com o banco no ar, o resto do backup continua e o erro fica no log.
+if [[ "${1:-}" == "--simular" ]]; then echo "pg_dump da Central em $COPIA/central.dump (se o container estiver no ar)"
+else python3 "$RAIZ/tools/central/pg.py" dump "$COPIA/central.dump" --se-no-ar || echo "AVISO: pg_dump da Central falhou (veja acima); o resto do backup segue"; fi
+[[ -d "$COPIA" ]] && PASTAS+=("$COPIA")
 # Cofre do KeePassXC e chave do age (fora das pastas acima): entram sempre, onde estiverem. A lista vem do validar.py,
 # a mesma que o just validar confere no último snapshot.
 mapfile -t CRITICOS < <(python3 "$RAIZ/tools/validar/validar.py" --criticos)

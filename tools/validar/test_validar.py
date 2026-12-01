@@ -1,3 +1,4 @@
+import json
 import time
 import io
 import os
@@ -272,6 +273,31 @@ class TestDecisoes(unittest.TestCase):
         dec = v.decisoes()
         self.assertEqual(dec["cli-keepassxc-cli"][0], "normal")   # emenda da ADR 0022
         self.assertEqual(dec["cli-mise-bore"][0], "parada")
+
+
+class TestPostgresDaCentral(unittest.TestCase):
+    """ADR 0030, N1: o just validar mostra o Postgres da Central (no ar e migrações do Prisma em dia)."""
+
+    def test_fora_do_ar_pede_just_ligar(self):
+        st, motivo = v.estado_central_pg({"no_ar": False, "aplicadas": None, "pendentes": ["0001_central_v1"]})
+        self.assertEqual(st, v.MIM)
+        self.assertIn("just ligar", motivo)
+
+    def test_migracao_pendente_pede_migrar(self):
+        st, motivo = v.estado_central_pg({"no_ar": True, "aplicadas": [], "pendentes": ["0001_central_v1"]})
+        self.assertEqual(st, v.MIM)
+        self.assertIn("just central-db migrar", motivo)
+
+    def test_sem_ler_migracoes_e_falha(self):
+        self.assertEqual(v.estado_central_pg({"no_ar": True, "aplicadas": None, "pendentes": []})[0], v.FALHA)
+
+    def test_em_dia_e_ok(self):
+        self.assertEqual(v.estado_central_pg({"no_ar": True, "aplicadas": ["0001_central_v1"], "pendentes": []}), (v.OK, ""))
+
+    def test_postgres_da_central_e_obrigatorio_e_do_perfil_sempre(self):
+        dados = json.loads((v.RAIZ / "data/ferramentas.json").read_text(encoding="utf-8"))
+        f = next(f for f in dados["ferramentas"] if f["id"] == "docker-central-central-db")
+        self.assertEqual((f["perfil"], f["obrigatoria"], f["decisao"]), ("sempre", True, "normal"))
 
 
 if __name__ == "__main__":

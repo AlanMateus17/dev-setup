@@ -118,6 +118,18 @@
    "tela": true
   },
   {
+   "id": "central-central-db",
+   "nome": "central-db",
+   "grupo": "central",
+   "servico": "central-db",
+   "porta": 5434,
+   "interna": 5432,
+   "protocolo": "tcp",
+   "perfil": null,
+   "compose": "infra/central/compose.yaml",
+   "tela": true
+  },
+  {
    "id": "dados-metabase",
    "nome": "metabase",
    "grupo": "dados",
