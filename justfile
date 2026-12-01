@@ -263,7 +263,7 @@ backup:
 backup-externo *opcao:
     bash scripts/wsl/backup-externo.sh "$@"
 
-# Liga o setup: just ligar (sempre: Ollama, fila, bot, Remote Control)  ·  com Docker: just ligar trabalho | sob-demanda | laboratorio  ·  só ver: just ligar trabalho --simular
+# Liga o setup: just ligar (sempre: Ollama, fila, bot, Remote Control e o Postgres da Central)  ·  com Docker: just ligar trabalho | sob-demanda | laboratorio  ·  só ver: just ligar trabalho --simular
 ligar *opcao:
     bash scripts/wsl/ligar-tudo.sh "$@"
 
@@ -335,6 +335,10 @@ validar *opcao:
 # Central AMtech (ADR 0023) em http://127.0.0.1:8700, só nesta máquina: just central  ·  outra porta: just central --porta 8701
 central *opcao:
     uv run --quiet --no-project --with-requirements tools/central/requirements.txt python tools/central/central.py servir "$@"
+
+# Postgres da Central (ADR 0030, N1): just central-db estado · just central-db migrar · just central-db restaurar-teste · just central-db dump ARQUIVO
+central-db *opcao:
+    python3 tools/central/pg.py "$@"
 
 # Paridade protótipo × Central (com a Central no ar): lista tudo que o protótipo tem e a Central ainda não, em docs/central/paridade.md
 # just paridade   ·   outra porta: just paridade --base http://127.0.0.1:8700

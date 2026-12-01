@@ -234,6 +234,38 @@
    "args": [],
    "motivo": "é a própria Central"
   },
+  "central-db": {
+   "area": "setup",
+   "nivel": "automatico",
+   "celular": true,
+   "descricao": "Postgres da Central (ADR 0030): estado, migrações do Prisma e teste de restauração",
+   "args": [],
+   "subcomandos": {
+    "estado": [],
+    "migrar": [],
+    "restaurar-teste": []
+   },
+   "subcomandos_pede_ok": [
+    "migrar",
+    "restaurar-teste"
+   ],
+   "timeout": 900,
+   "gatilhos_sub": {
+    "estado": [
+     "estado do postgres",
+     "banco da central",
+     "postgres da central"
+    ],
+    "migrar": [
+     "migrar o banco da central",
+     "aplicar as migracoes"
+    ],
+    "restaurar-teste": [
+     "testar a restauracao do postgres",
+     "teste de restauracao da central"
+    ]
+   }
+  },
   "paridade": {
    "area": "setup",
    "nivel": "so-terminal",

@@ -8244,6 +8244,16 @@
      "nota": "Com a Central no ar. Pede a senha da Central no terminal; abre o protótipo e a Central num navegador sem janela e compara tela por tela."
     },
     {
+     "id": "central-n1",
+     "titulo": "N1 · Postgres da Central: senha, subir, migrar e testar a restauração",
+     "quem": "voce",
+     "pronto": "Pronto quando just central-db estado mostra 'migrações aplicadas: 1' sem pendentes e just central-db restaurar-teste diz 'restauração conferida'",
+     "tempo_min": 15,
+     "blocos": [],
+     "comando": "cd ~/dev/dev-setup && bash scripts/wsl/gerar-env.sh central && just ligar && just central-db migrar && just central-db restaurar-teste",
+     "nota": "ADR 0030. Guarde a CENTRAL_DB_SENHA no KeePassXC. A Central ainda usa o nucleo.db até a N2; o Postgres já entra no backup diário (pg_dump)."
+    },
+    {
      "id": "central-f1",
      "titulo": "F1 · Portal Homepage gerado dos dados (:3010)",
      "quem": "claude",

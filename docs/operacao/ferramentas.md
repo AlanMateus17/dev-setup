@@ -4,7 +4,7 @@
 
 [← Índice da documentação](../README.md) · Fonte: [`data/ferramentas.json`](../../data/ferramentas.json) · Conferir no PC: `python3 tools/ferramentas/ferramentas.py --estado`
 
-**193 ferramentas.** Obrigatória = o setup conta com ela. Decisão *parada* ou *adiada* = escolha do Alan; não conta como falta no `just validar`.
+**194 ferramentas.** Obrigatória = o setup conta com ela. Decisão *parada* ou *adiada* = escolha do Alan; não conta como falta no `just validar`.
 
 | Tipo | Total | Obrigatórias | Paradas ou adiadas |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | Pacotes do Ubuntu (apt) | 45 | 27 | 0 |
 | CLIs do Ubuntu | 54 | 9 | 1 |
 | Serviços do Ubuntu | 6 | 2 | 1 |
-| Serviços Docker | 39 | 0 | 0 |
+| Serviços Docker | 40 | 1 | 0 |
 
 ## Programas do Windows
 
@@ -200,10 +200,11 @@ Também no Ubuntu = instalada no VS Code do WSL por `just extensoes-wsl`.
 
 | Perfil | Serviços | RAM (estimada) | Imagens (estimadas) |
 |---|---|---|---|
+| Sempre ligado (`just ligar sempre`) | 1 | 0.1 GB | 0.4 GB |
 | Ligado para trabalhar (`just ligar trabalho`) | 22 | 3.1 GB | 11.5 GB |
 | Só quando um trabalho pedir (`just ligar sob-demanda`) | 2 | 0.9 GB | 1.0 GB |
 | Só para estudo e laboratório (`just ligar laboratorio`) | 15 | 5.3 GB | 16.5 GB |
-| **Todos juntos** | 39 | 9.3 GB | 28.9 GB |
+| **Todos juntos** | 40 | 9.4 GB | 29.4 GB |
 
 | Serviço | Grupo | Perfil | Porta | Para quê | Decisão | Ligar |
 |---|---|---|---|---|---|---|
@@ -215,6 +216,7 @@ Também no Ubuntu = instalada no VS Code do WSL por `just extensoes-wsl`.
 | paperless-redis | infra/casa | laboratorio | — | Fila do Paperless |  | `docker compose -f infra/casa/compose.yaml up -d paperless-redis` |
 | paperless | infra/casa | laboratorio | 8010 | Documentos digitalizados com OCR |  | `docker compose -f infra/casa/compose.yaml up -d paperless` |
 | grocy | infra/casa | laboratorio | 9283 | Estoque da casa |  | `docker compose -f infra/casa/compose.yaml up -d grocy` |
+| central-db | infra/central | sempre | 5434 | PostgreSQL 17 da Central (ADR 0030); esquema pelo Prisma em apps/central-db |  | `docker compose -f infra/central/compose.yaml up -d central-db` |
 | metabase | infra/dados | sob-demanda | 3012 | Painéis de dados |  | `docker compose -f infra/dados/compose.yaml up -d metabase` |
 | litellm | infra/ia | trabalho | 4000 | Gateway de modelos de IA com teto de gasto |  | `docker compose -f infra/ia/compose.yaml up -d litellm` |
 | whisper | infra/jarvis | laboratorio | 10300 | Fala para texto na GPU (Jarvis) |  | `docker compose -f infra/jarvis/compose.yaml up -d whisper` |

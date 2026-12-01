@@ -388,6 +388,7 @@
       "receitas": [
         "backup",
         "backup-externo",
+        "central-db",
         "bootstrap-simular",
         "validar",
         "verificar",

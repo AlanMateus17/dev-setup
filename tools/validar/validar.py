@@ -3,7 +3,7 @@
 
     just validar                 # caminho crítico + testes de todos os módulos, imprime a matriz
     just validar --rapido        # pula o just check (o mais lento)
-    just validar --restaurar     # também restaura o último snapshot REAL numa pasta temporária (demora)
+    just validar --restaurar     # também restaura o último snapshot REAL numa pasta temporária (demora) e testa a restauração do Postgres da Central
 
 Nunca lê nem imprime segredo: do KeePassXC só confere que o cofre existe; o restic usa o arquivo de senha
 sem mostrá-lo; o ensaio de backup roda num repositório descartável, com senha aleatória, numa pasta temporária.
@@ -301,6 +301,25 @@ def ensaio_backup() -> tuple[str, str]:
         return (OK, "") if n else (FALHA, "backup rodou, mas o evento backup.concluido não chegou ao núcleo")
 
 
+# ------------------------------------------------------------------ Postgres da Central (ADR 0030, N1)
+def _pg():
+    sys.path.insert(0, str(RAIZ / "tools" / "central"))
+    import pg  # noqa: E402
+    return pg
+
+
+def estado_central_pg(est: dict | None = None) -> tuple[str, str]:
+    """No ar e com as migrações do Prisma em dia (fonte: apps/central-db/prisma/migrations)."""
+    est = _pg().estado() if est is None else est
+    if not est["no_ar"]:
+        return MIM, "Postgres da Central fora do ar: just ligar (senha no .env: bash scripts/wsl/gerar-env.sh central)"
+    if est["aplicadas"] is None:
+        return FALHA, "Postgres da Central no ar, mas não deu para ler o _prisma_migrations"
+    if est["pendentes"]:
+        return MIM, f"{len(est['pendentes'])} migração(ões) do Prisma pendente(s) na Central: just central-db migrar"
+    return OK, ""
+
+
 # ------------------------------------------------------------------ decisões do Alan (data/ferramentas.json)
 def decisoes() -> dict[str, tuple[str, str]]:
     """id -> (decisão, nome). Parada ou adiada por decisão não conta como falta."""
@@ -404,6 +423,9 @@ def checar(rapido: bool, restaurar: bool) -> list[Resultado]:
     if restaurar and conf.exists():
         rc, ult = rodar(f'set -a; . "{conf}"; set +a; bash scripts/wsl/teste-restauracao.sh', 3600)
         R.append(Resultado(i, "pc", OK if rc == 0 else FALHA, "" if rc == 0 else f"restauração real: {ult}"))
+    if restaurar and dec.get("docker-central-central-db", ("normal",))[0] == "normal":
+        ok, msg = _pg().restaurar_teste()
+        R.append(Resultado(i, "pc", OK if ok else FALHA, "" if ok else f"restauração do Postgres da Central: {msg}"))
     agendado = linha_agendada("backup.sh", cron)
     log_ok = recente(Path.home() / "backup-ultimo.log", 36)
     ev = ultimo_evento("backup.concluido")
@@ -441,6 +463,10 @@ def checar(rapido: bool, restaurar: bool) -> list[Resultado]:
     else:
         R.append(Resultado(i, "pc", MIM, "python3 tools/nucleo/nucleo.py iniciar"))
     R.append(por_comando(i, "pc", ["just", "agora"]))
+    if dec.get("docker-central-central-db", ("normal",))[0] == "normal":
+        R.append(Resultado(i, "pc", *estado_central_pg()))
+    else:
+        R.append(Resultado(i, "pc", NAO, "Postgres da Central parado por decisão do Alan"))
     n_cron = sum(1 for l in (cron or "").splitlines() if "# amtech-setup" in l)
     timer = rodar("systemctl --user is-active amtech-conteudo.timer", 20)[0] == 0
     R.append(Resultado(i, "sozinho", OK if n_cron >= 3 else MIM, "" if n_cron >= 3 else f"{n_cron}/3 rotinas no cron; {cron_msg}"))
@@ -593,7 +619,7 @@ def imprimir(final: dict[str, dict[str, Resultado]]) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rapido", action="store_true", help="pula o just check")
-    ap.add_argument("--restaurar", action="store_true", help="restaura o último snapshot real numa pasta temporária")
+    ap.add_argument("--restaurar", action="store_true", help="restaura o último snapshot real numa pasta temporária e testa a restauração do Postgres da Central")
     ap.add_argument("--criticos", action="store_true", help="lista (um por linha) o cofre e a chave do age que o backup leva")
     a = ap.parse_args(argv)
     if a.criticos:

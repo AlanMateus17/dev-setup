@@ -1,0 +1,155 @@
+// Esquema do banco da Central no PostgreSQL (ADR 0030, fase N1). O Prisma é o dono do esquema e das migrações.
+// Origem: as 5 migrações SQLite de tools/central/banco.py, num esquema só (0001_central_v1).
+// O FastAPI lê e grava com SQL (psycopg) nestas tabelas a partir da N2; o Next.js, a partir da N4.
+//
+// Escolhas que valem para todas as tabelas:
+// - nomes de tabela e coluna iguais aos do SQLite (o código Python não muda de SQL na N2, só de driver);
+// - datas em TIMESTAMP(0) sem fuso, porque o código grava a hora local, como hoje;
+// - exceção: central_auditoria.quando continua texto, porque o texto exato entra no hash assinado da corrente;
+// - JSON gravado como texto no SQLite vira Json (jsonb), menos o que entra em hash;
+// - as regras CHECK (nível do papel e estado da aprovação) ficam no SQL da migração, porque o Prisma não as descreve.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../gerado"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Organizacao {
+  id       Int       @id @default(autoincrement())
+  nome     String    @unique
+  criada   DateTime  @db.Timestamp(0)
+  usuarios Usuario[]
+
+  @@map("central_organizacoes")
+}
+
+model Papel {
+  id           String    @id
+  nivel_max    String
+  pode_aprovar Boolean   @default(false)
+  descricao    String    @default("")
+  usuarios     Usuario[]
+
+  @@map("central_papeis")
+}
+
+model Usuario {
+  id             Int           @id @default(autoincrement())
+  organizacao_id Int
+  nome           String
+  senha_hash     String
+  papel          String
+  ativo          Boolean       @default(true)
+  criado         DateTime      @db.Timestamp(0)
+  falhas         Int           @default(0)
+  bloqueado_ate  DateTime?     @db.Timestamp(0)
+  organizacao    Organizacao   @relation(fields: [organizacao_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  papel_ref      Papel         @relation(fields: [papel], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessoes        Sessao[]
+  preferencias   Preferencia[]
+
+  @@unique([organizacao_id, nome])
+  @@map("central_usuarios")
+}
+
+model Sessao {
+  token_hash     String   @id
+  usuario_id     Int
+  organizacao_id Int
+  csrf           String
+  criada         DateTime @db.Timestamp(0)
+  ultimo_uso     DateTime @db.Timestamp(0)
+  ip             String   @default("")
+  usuario        Usuario  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("central_sessoes")
+}
+
+model Execucao {
+  id             String    @id
+  organizacao_id Int
+  usuario_id     Int?
+  receita        String
+  args           Json
+  nivel          String
+  origem         String
+  inicio         DateTime  @db.Timestamp(0)
+  fim            DateTime? @db.Timestamp(0)
+  codigo         Int?
+  saida          String    @default("")
+
+  @@map("central_execucoes")
+}
+
+model Aprovacao {
+  id             String    @id
+  organizacao_id Int
+  receita        String
+  args           Json
+  pedido_por     Int?
+  origem         String
+  criado         DateTime  @db.Timestamp(0)
+  expira         DateTime  @db.Timestamp(0)
+  estado         String    @default("pendente")
+  decidido_por   Int?
+  decidido_em    DateTime? @db.Timestamp(0)
+  execucao_id    String?
+  pedido         Json      @default("{}")
+
+  @@map("central_aprovacoes")
+}
+
+model Auditoria {
+  id             Int     @id @default(autoincrement())
+  quando         String
+  organizacao_id Int?
+  usuario_id     Int?
+  origem         String
+  acao           String
+  alvo           String  @default("")
+  nivel          String  @default("")
+  resultado      String  @default("")
+  hash_anterior  String
+  hash           String
+  assinatura     Int     @default(1)
+
+  @@map("central_auditoria")
+}
+
+model Prompt {
+  id             String    @id
+  organizacao_id Int
+  usuario_id     Int?
+  texto          String
+  origem         String
+  plano          Json
+  tokens         Int       @default(0)
+  criado         DateTime  @db.Timestamp(0)
+  executado      DateTime? @db.Timestamp(0)
+  execucoes      Json      @default("[]")
+
+  @@index([organizacao_id, origem, criado], map: "central_prompts_origem")
+  @@map("central_prompts")
+}
+
+model Config {
+  chave String @id
+  valor String
+
+  @@map("central_config")
+}
+
+model Preferencia {
+  usuario_id Int
+  aparelho   String
+  menu_fixo  Boolean  @default(true)
+  atualizado DateTime @db.Timestamp(0)
+  usuario    Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([usuario_id, aparelho])
+  @@map("central_preferencias")
+}

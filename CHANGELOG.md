@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.83.0] - 2026-12-01
+
+### Adicionado
+- **N1 da ADR 0030: o Postgres da Central existe, com esquema do Prisma, backup e teste de restauração.** A Central continua usando o `nucleo.db` até a N2.
+  - **Banco:** `infra/central/compose.yaml`, PostgreSQL 17 só em `127.0.0.1:5434`, com 256 MB de limite e volume nomeado. A senha vem do `bash scripts/wsl/gerar-env.sh central` e vai para o KeePassXC.
+  - **Esquema:** `apps/central-db/` (Prisma 7.10.1). Traz o `schema.prisma` e a migração `0001_central_v1`, com as 10 tabelas `central_*` das 5 migrações SQLite, os papéis e a organização. As datas viram `TIMESTAMP(0)`, os flags viram `BOOLEAN` e os JSON viram `JSONB`. O `quando` da auditoria continua texto, porque entra no hash assinado.
+  - **`just central-db estado | migrar | restaurar-teste | dump ARQUIVO`** (`tools/central/pg.py`). Fala com o container, sem precisar de cliente Postgres no notebook. Nunca mostra a senha.
+  - **`just ligar`:** o perfil sempre agora também sobe o Docker do perfil sempre, ou seja, o Postgres da Central. O `just ligado` mostra se ele responde, e o `just desligar` para o container. Os dados ficam no volume.
+  - **Backup:** o `scripts/wsl/backup.sh` faz `pg_dump` para a mesma pasta da cópia do `nucleo.db`, e ela vai para o restic. Com o banco fora do ar, avisa e segue.
+  - **`just validar`:** mostra o Postgres no item 5 (no ar e migrações do Prisma em dia). Com `--restaurar`, faz o dump, restaura num banco temporário, confere linha por tabela e apaga o temporário.
+  - **CI:** o `just check` roda contra um Postgres 17 de serviço, com migração, regras CHECK, chave estrangeira e restauração de ponta a ponta. Um job novo roda `prisma validate`, `migrate deploy` e `migrate diff --exit-code`, que falha se o `schema.prisma` e a migração divergirem.
+- Registros: porta 5434 em `data/portas.json`, `docker-central-central-db` em `data/ferramentas.json` (obrigatória, perfil sempre), receita `central-db` na allowlist (`estado` automático; `migrar` e `restaurar-teste` pedem ok) e na tela Setup, e o passo `central-n1` no roteiro.
+
 ## [2.82.0] - 2026-12-01
 
 ### Adicionado

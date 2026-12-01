@@ -1,0 +1,30 @@
+# Banco da Central (ADR 0030, fase N1): PostgreSQL 17 só em 127.0.0.1, com limite de memória e volume nomeado.
+# Rode no Ubuntu, na raiz do dev-setup:
+#   bash scripts/wsl/gerar-env.sh central        (cria infra/central/.env com a senha, sem mostrar)
+#   docker compose -f infra/central/compose.yaml up -d     (ou só: just ligar)
+#   just central-db migrar                        (aplica as migrações do Prisma)
+# O esquema é do Prisma (apps/central-db/prisma). O backup diário (scripts/wsl/backup.sh) faz pg_dump e manda para o restic.
+name: central
+
+services:
+  central-db:
+    mem_limit: 256m
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: amtech
+      POSTGRES_PASSWORD: ${CENTRAL_DB_SENHA:?defina CENTRAL_DB_SENHA no .env (bash scripts/wsl/gerar-env.sh central)}
+      POSTGRES_DB: central
+      TZ: America/Sao_Paulo
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - central-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amtech -d central"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  central-dados:
