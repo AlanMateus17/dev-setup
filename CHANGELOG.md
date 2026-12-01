@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.71.0] - 2026-12-01
+
+### Adicionado
+- **Fase A1, parte 1 (casca em Jinja2, ADR 0027).** A página da Central do notebook sai de `tools/central/templates/base.html`, com autoescape ligado. As telas ficam iguais: o HTML gerado é o mesmo, conferido byte a byte, sem contar as quebras de linha. O corpo de cada tela ainda vem do código antigo e passa para templates aos poucos.
+- Dependências fixas novas no `requirements.txt` da Central: `jinja2==3.1.6` e `markupsafe==3.0.3`.
+- Teste `test_casca.py`:
+  - nenhum template com script inline, evento `on...=`, `style=` ou `|safe` (CSP da ADR 0023);
+  - título, nome e CSRF escapados na página;
+  - sem sessão, sem menu.
+- `test_tokens.py` passa a conferir a casca no template e as cores dos templates.
+
 ## [2.70.1] - 2026-12-01
 
 ### Corrigido

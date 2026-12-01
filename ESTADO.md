@@ -124,3 +124,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.69.0 (PR sobre o #59): Central cobre todo módulo de tools/ e dado de data/ (teste falha se faltar); abas Ferramentas (193), Implantação, Recursos, Empresas, Sites de clientes, Radar, Investimentos, Segurança e Celular; RF34 a RF41.
 - 2026-12-01: v2.70.0 (PR sobre o #60): fase A0 feita: data/tokens-marca.json gera a CSS da Central v1 e do protótipo; marca AMTECH na v1 com fontes locais; teste de cor única e contraste (corrigiu borda de campo, foco e botão no escuro). Próximo: A1 (casca real).
 - 2026-12-01: v2.70.1: índice do Akita com os 4 posts de novembro (06, 20 e 25/11) achados no notebook.
+- 2026-12-01: v2.71.0: A1 parte 1: casca da Central em Jinja2 (templates/base.html, autoescape), telas iguais; teste de CSP nos templates. Próximo: trilho, barra e menu fixo.

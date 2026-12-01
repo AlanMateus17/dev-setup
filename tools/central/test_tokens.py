@@ -10,6 +10,7 @@ import tokens  # noqa: E402
 COR = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])|rgba?\(")
 PROTO = tokens.RAIZ / "docs" / "central" / "prototipo"
 V1 = tokens.RAIZ / "tools" / "central" / "static"
+TEMPLATES = tokens.RAIZ / "tools" / "central" / "templates"
 
 
 def _estilo_do_html(texto: str) -> str:
@@ -30,6 +31,8 @@ class TestTokens(unittest.TestCase):
             "docs/central/prototipo/index.html": _estilo_do_html((PROTO / "index.html").read_text(encoding="utf-8")),
             "docs/central/prototipo/app.js": (PROTO / "app.js").read_text(encoding="utf-8"),
         }
+        for arq in sorted(TEMPLATES.glob("*.html")):  # templates Jinja2 da casca (A1): estilo só pela CSS
+            alvos[f"tools/central/templates/{arq.name}"] = _estilo_do_html(arq.read_text(encoding="utf-8"))
         for nome, texto in alvos.items():
             self.assertEqual(COR.findall(texto), [], nome)
 
@@ -48,9 +51,9 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(tokens.contraste("#FFFFFF", "#000000"), 21.0)
 
     def test_paginas_carregam_os_tokens_e_a_cor_do_tema_bate(self):
-        web = (tokens.RAIZ / "tools" / "central" / "web.py").read_text(encoding="utf-8")
+        casca = (TEMPLATES / "base.html").read_text(encoding="utf-8")  # desde a A1, a casca é o template base
         for trecho in ('href="/static/tokens.css"', 'class="tema-auto"', f'content="{self.t["claro"]["primaria"]}"'):
-            self.assertTrue(trecho in web, f"web.py sem {trecho}")
+            self.assertTrue(trecho in casca, f"templates/base.html sem {trecho}")
         manifesto = json.loads((V1 / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(manifesto["theme_color"], self.t["claro"]["primaria"])
         html = (PROTO / "index.html").read_text(encoding="utf-8")
