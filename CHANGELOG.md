@@ -80,6 +80,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Removido
 - Protótipo v1 (`dados.js` de 254 KB copiado à mão em 21/11, desatualizado); continua no histórico do Git.
+## [2.62.3] - 2026-12-01
+
+### Alterado
+- CI (`docs.yml`): o job de dados roda `just check` em vez de repetir a lista de verificações. A lista agora vive só no `justfile`; antes as duas já tinham divergido (o CI não rodava `tools/git/versoes.py --check`) e alguns testes rodavam duas vezes.
+- Modelos da Fábrica de aulas numa fonte só: `tools/fabrica/modelos/` (cópias idênticas) saiu; o teste e o `plano_semanal.py` usam `infra/templates/repo-aulas/ementas/exemplo.toml` e `regras/alan.toml`.
+- Os três `LEIA.md` idênticos do esqueleto `repo-aulas` (`aulas/`, `documentos/`, `modelos-escola/`) agora dizem o que vai em cada pasta.
+
 ## [2.62.2] - 2026-11-29
 
 ### Corrigido
