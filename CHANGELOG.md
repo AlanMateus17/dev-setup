@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.65.0] - 2026-11-30
+
+### Adicionado
+- **Avaliação da Central com pesquisa de mercado** (`docs/avaliacao/2026-11-30-central-mercado.md`): comparação com Homepage/Homarr/Glance, Khoj/AnythingLLM/Open WebUI, Backstage, OpenHands Agent Canvas e msgvault/mbsync, e 11 lacunas priorizadas. As P0 são perguntar aos seus materiais com citação, portão de qualidade antes de publicar, ver os passos e o diff do agente e login forte para o acesso de fora; elas esperam a sua decisão.
+- Leitura de tudo o que é seu, com os limites de cada fonte: celular só nas pastas escolhidas (iPhone limitado), Drive, e-mails pessoais, e-mail da escola fora por padrão e GitHub.
+- ADR 0029 ganha a decisão 1b: **M3** (e-mails pessoais por mbsync + notmuch, só leitura, nunca em IA na nuvem) e **M4** (GitHub pelo `gh` só leitura); `data/materiais.json` com as duas fontes novas.
+
 ## [2.64.0] - 2026-11-30
 
 ### Adicionado

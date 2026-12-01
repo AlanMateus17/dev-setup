@@ -38,6 +38,15 @@ O repositório já tem quase tudo, mas nada roda sozinho:
 - **Curso pago e livro de terceiros** (reconhecidos por ISBN, "direitos reservados" ou plataforma no nome) vão para o destino como
   referência, **sem** conversão para IA (regra "Nunca").
 
+### 1b. E-mails e GitHub (acrescentado depois da avaliação de 30/11)
+
+- **M3 · e-mails:** os e-mails pessoais (Gmail) viram um arquivo local com **mbsync + notmuch**, só leitura, com senha de app ou OAuth guardada no KeePassXC. Anexos e e-mails úteis entram no mesmo lote de decisões.
+  - O **msgvault** fica como alternativa (busca e MCP prontos), mas é alfa e tem um comando que apaga e-mails no Gmail: esse comando nunca entra na allowlist.
+  - O **e-mail da escola fica fora** até você decidir, porque tem dado de aluno e o administrador pode bloquear o acesso.
+  - E-mail nunca vai para IA na nuvem.
+- **M4 · GitHub:** o `gh`, com token só leitura, lê os seus repositórios (`data/repos.json`), issues, PRs e gists. As estrelas viram referências para o garimpo.
+- Avaliação completa e limites de cada fonte: [docs/avaliacao/2026-11-30-central-mercado.md](../avaliacao/2026-11-30-central-mercado.md).
+
 ### 2. Garimpo de código aberto: a fase 2 do Núcleo, em duas etapas
 
 | Etapa | O que entrega | Nível |

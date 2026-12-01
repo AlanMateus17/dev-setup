@@ -82,7 +82,7 @@ class TestPrototipo(unittest.TestCase):
         self.assertTrue(v["fontes"])
         for f in v["fontes"]:
             self.assertTrue(f["somente_leitura"], f["id"])
-            self.assertIn(f["fase"], ("M1", "M2"), f["id"])
+            self.assertIn(f["fase"], ("M1", "M2", "M3", "M4"), f["id"])
         drive = next(f for f in v["fontes"] if f["tipo"] == "drive")
         self.assertEqual(drive["escopo"], "drive.readonly")
         self.assertLessEqual(v["lote_maximo"], 500)
