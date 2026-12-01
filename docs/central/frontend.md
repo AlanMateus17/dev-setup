@@ -45,7 +45,7 @@ E um quinto, que deve ocupar **o mínimo**: **operar o setup** (backup, serviço
 ```mermaid
 flowchart LR
   subgraph Notebook["Seu notebook (127.0.0.1 + Tailscale)"]
-    M["Minha AMtech<br/>painel do dono · paleta Aura fixa"]
+    M["Minha AMtech<br/>painel do dono · marca AMTECH"]
     C["Central (motor)<br/>allowlist · aprovações · auditoria · pedido em português"]
     N[("nucleo.db")]
     M --> C --> N
@@ -62,7 +62,7 @@ flowchart LR
 | | **Minha AMtech** | **Instituto AMS** |
 |---|---|---|
 | Quem usa | Só você (e, no futuro, quem você der papel) | Alunos e, depois, outros professores |
-| Tipo de superfície (RNFT-D03) | Painel administrativo: **paleta Aura fixa** | Superfície pública: **cor da marca do Instituto** |
+| Tipo de superfície (RNFT-D03) | Painel do dono: **marca AMTECH** (ADR 0028) | Superfície pública: **cor da marca do Instituto** |
 | Onde roda | Notebook, `127.0.0.1:8700`; celular pelo Tailscale | Internet, sem nenhuma ligação com o seu computador |
 | Stack | A Central que já existe (FastAPI + HTML do servidor, ADR 0023) | Stack de produto da ADR 0017 (TypeScript, Next.js, PostgreSQL/Supabase), começando pelo modelo Astro que já existe em `infra/templates/site-marca` para as páginas públicas |
 | Executa algo? | Sim, só pela allowlist | **Nunca.** Recebe conteúdo publicado por PR |
@@ -73,53 +73,44 @@ flowchart LR
 - Alunos, muitos menores no EMTI, não podem ter caminho até ela.
 - O próprio catálogo de softwares já trata a Plataforma do Instituto (`ed-instituto`) e o AM Mentor (`ed-ammentor`) como produtos da suíte AM Escola, à parte.
 
-## 3. Design system: Aura, fonte única
+## 3. Marca e design system
 
-Você já tem um design system: o **Aura** (vault, `04-documentos-transversais/rnf-transversais-design-tema.md` e `kaixara-frontend-documento-unico.md`). O frontend segue esse sistema, sem inventar outro:
+> **Atualizado em 01/12/2026 pela [ADR 0028](../adr/0028-marca-amtech-e-mapa-de-requisitos-da-central.md).** A primeira versão deste plano usava a paleta Aura na Minha AMtech; a ADR 0028 trocou para a marca AMTECH, porque a regra da logo proíbe mudar a cor dela.
 
-| Item | Valor (Aura) |
-|---|---|
-| Primária | `#0E3A45` (hover `#0A2C35`) |
-| Texto | grafite `#2D3436` |
-| Fundo | off-white `#F7F5F0` |
-| Acento (pontual, nunca dominante) | `#B08D57` |
-| Semânticas fixas (RNFT-D02) | erro `#C0392B`, sucesso `#2E7D5B`, alerta `#C99A3E`, informação `#3B6FA0` |
-| Estado | aberta `#3B6FA0`, confirmada `#2E7D5B`, cancelada `#7A8A8C`, divergência `#C99A3E`; foco `2px solid #4A9DD6` |
-| Gráficos | `--viz-1..5` na ordem `#B08D57 #4A9DD6 #C96A3F #8A6FD6 #5AA88A` |
-| Tipografia | Inter (título 600/24px, corpo 400/14px); números em JetBrains Mono 500 |
-| Grade, borda, ícone | Grade de 4 px; borda 8 px (4 px em elemento pequeno); só ícones Lucide (16, 20 e 28 px) |
-| Sombra, camadas, movimento | sm/lg, z-index 10/20/30/31/40, 120/220/380 ms com `cubic-bezier(0.2,0,0,1)` |
-| Comportamento | 5 estados por componente; toast em vez de modal; skeleton em vez de spinner; alvo de toque de 44 px; confirmação destrutiva com nome ("Cancelar a aula de terça?") |
+| Onde | Design system | Por quê |
+|---|---|---|
+| **Minha AMtech** (Central) | **Marca AMTECH**: Marinho `#0B1437`, Azul `#1D3BFF`, Gelo `#EEF2FA`, Branco; texto secundário `#3B4668` e `#A9B6DA` | É a ferramenta da própria AMtech e leva a logo |
+| **Produtos para clientes** (AM Gestão e suítes) | **Aura** (vault, `rnf-transversais-design-tema.md`, RNFT-D01 a D07) | Continua valendo, sem mudança |
+| **Instituto AMS** (portal do aluno) | Cor da marca do Instituto (superfície pública, RNFT-D03) | Decisão na fase I0 |
 
-**Sugestão (Arquiteto):** gravar esses valores **uma vez** em `data/aura.json` e gerar dele:
-- `tools/central/static/aura.css` (Minha AMtech);
-- o preset de tema do Instituto.
+**O que a Minha AMtech herda do Aura:**
+- Cores semânticas: erro `#C0392B`, sucesso `#2E7D5B`, alerta `#C99A3E`, informação `#3B6FA0` e foco `2px solid #4A9DD6`. Elas comunicam estado, não marca.
+- Grade de 4 px, borda de 8 px, só ícones Lucide, 5 estados por componente, toast em vez de modal, skeleton em vez de spinner, alvo de toque de 44 px e confirmação destrutiva com nome.
 
-O `--check` no CI garante a RNFT-D06 (nenhuma cor fora do arquivo de tokens). Hoje há três versões diferentes da mesma marca:
-- o Aura, com acento `#B08D57`;
-- `data/marcas/amtech.json`, com destaque `#9A6A26`;
-- o CSS da Central v1, com uma cor própria.
+**Tipografia:** Space Grotesk (títulos), Inter (texto) e JetBrains Mono (números e comandos), todas com licença OFL e **servidas pelo próprio servidor**: nada é buscado no Google (Segurança). No protótipo ficam em `prototipo/fontes/`.
+
+**Fonte única (fase A0):** os tokens ficam gravados uma vez, num arquivo em `data/`, que gera a CSS da Central, com `--check` no CI (RNFT-D06: nenhuma cor fora do arquivo de tokens).
 
 ## 4. Minha AMtech: telas
 
-O menu tem **5 destinos e uma caixa de entrada**. O técnico (Comandos, Serviços, Auditoria, Núcleo) continua existindo, mas atrás de **"Modo técnico"**, porque não é o seu dia a dia.
+O menu tem **7 destinos**: Início, Delegar, Estudar, Criar, Negócios, Sistemas e Setup. Os 5 primeiros também ficam na barra do celular. A fonte da verdade é `data/central-telas.json`, que gera o mapa de requisitos em [requisitos.md](requisitos.md); a tabela abaixo é o desenho original, e "Ensinar" virou **Criar** e "Rendas" virou **Negócios** (ADR 0028). O técnico (Comandos, Serviços, Auditoria, Núcleo) fica no destino **Setup**, porque não é o seu dia a dia.
 
 | Tela | Trabalho que resolve | O que mostra | Ações (nível) | De onde vem |
 |---|---|---|---|---|
 | **Início** | "O que importa agora?" (≤ 5 blocos, avaliação §4) | Resumo da noite, caixa de pedido, **Para você decidir**, o dia (rotina real), alertas, rendas da onda 0 | Pedir; aprovar e recusar (pede-ok) | `resumo-manha.sh`, `agenda.py agora`, aprovações, `portfolio.json` |
 | **Delegar** | "Faça isso por mim" | Conversa: o pedido, como foi entendido (regra = 0 tokens, IA local = R$ 0, decisão sua), o plano, o progresso ao vivo | Executar plano; aprovar passo | `/prompt` da Central (já existe) |
 | **Estudar** | O bloco das 6h, sem terminal | Assunto atual do mapa, o roteiro do assunto (diagnóstico → blocos de 25 min → exercícios N1–N4 → ficha sem consulta → colher), revisões vencidas, horas da semana × meta de 20 h, inglês diário | **Modo foco** (esconde o menu, cronômetro de 25 min, protocolo de fim de bloco passo a passo); registrar erro ou atrito; fechar bloco; colher (pede-ok) | `professor.py`, `mapa.py`, `registro.py`, `colher.py`, tabela `dominio` |
-| **Ensinar** | Preparar e liberar aula | Turmas (só números, nunca nome de aluno aqui), a próxima aula de cada turma, material pronto (plano, slides, lista N1–N4, gabarito), documentos da escola | Gerar aula de um assunto; liberar para a turma no Instituto (pede-ok, vira PR); gerar documento da escola | `aulas.json`, `colher.py`, `fabrica`, `documentos`, AM Mentor |
-| **Rendas** | "Estou ganhando com menos horas?" | Ondas 0 e 1, estágio e próximo passo, portão de 3 meses, R$ por hora, **horas no setup × horas em renda** | Delegar o próximo passo; marcar etapa | `portfolio.json`, `roi.py`, ActivityWatch |
+| **Criar** (antes Ensinar) | Preparar e liberar aula; conteúdo, livros e produtos | Turmas (só números, nunca nome de aluno aqui), a próxima aula de cada turma, material pronto (plano, slides, lista N1–N4, gabarito), documentos da escola | Gerar aula de um assunto; liberar para a turma no Instituto (pede-ok, vira PR); gerar documento da escola | `aulas.json`, `colher.py`, `fabrica`, `documentos`, AM Mentor |
+| **Negócios** (antes Rendas) | "Estou ganhando com menos horas?" | Ondas 0 e 1, estágio e próximo passo, portão de 3 meses, R$ por hora, **horas no setup × horas em renda** | Delegar o próximo passo; marcar etapa | `portfolio.json`, `roi.py`, ActivityWatch |
 | **Sistemas** | Construir sem lembrar comando | Projetos (AM Gestão, Central, Instituto), pedidos de código na fila, prévias para conferir | Pedir código; aprovar PR (confirmação dupla) | fila, `gh`, `softwares.json` |
 | **Para você decidir** (caixa no topo) | Aprovações num lugar só (avaliação: "a melhor ideia de UX do projeto") | Tudo o que espera o seu ✅, com validade | Aprovar, recusar, ajustar | tabela `central_aprovacoes` |
-| **Modo técnico** | Quando algo dá errado | Comandos, Serviços, Auditoria, Núcleo, Roteiro (as telas da v1) | As de hoje | Central v1 |
+| **Setup** (antes Modo técnico) | Quando algo dá errado; serviços, backup, cofre, custos | Comandos, Serviços, Auditoria, Núcleo, Roteiro (as telas da v1) | As de hoje | Central v1 |
 
 **Regras de tela (UX):**
 - Uma ação principal por tela.
 - Mensagens em português de gente: "Aprovar", nunca "pede-ok".
 - O erro diz o que fazer.
-- Celular primeiro: 390 px e barra inferior com Início, Delegar, Estudar, Ensinar e Rendas.
+- Celular primeiro: 390 px e barra inferior com Início, Delegar, Estudar, Criar e Negócios.
 - Silêncio das 22h30 às 6h30 e no domingo: a tela não pisca e o Telegram não avisa, salvo falha crítica.
 
 ## 5. Instituto AMS: telas do aluno e do professor
@@ -151,12 +142,12 @@ As 15 do `CLAUDE.md`, mais as que acrescentamos.
 | Papel | Sugestão |
 |---|---|
 | **Product Owner** | MVP da Minha AMtech = **Início + Para você decidir + Delegar**, com o critério de aceite de 1 minuto. Estudar entra só depois de 2 semanas de uso real. Gravar a regra "uma entra, uma sai" em `data/coerencia.json` |
-| **Arquiteto** | ADR 0024 (este plano). `data/aura.json` como fonte única dos tokens. As telas novas leem pelas mesmas funções (agenda, núcleo, portfólio), sem cópia de dado. O Instituto é outro repositório |
+| **Arquiteto** | ADR 0024 (este plano) e ADR 0028 (marca). Um arquivo de tokens da marca em `data/` como fonte única. As telas novas leem pelas mesmas funções (agenda, núcleo, portfólio), sem cópia de dado. O Instituto é outro repositório |
 | **UX/UI** | Linguagem do usuário em toda tela; modo foco no estudo; no máximo 5 blocos no Início; "Modo técnico" escondido; celular primeiro |
 | **Back-end** | Rotas JSON finas sobre as funções existentes (`/api/hoje`, `/api/estudo`, `/api/rendas`), para a mesma tela servir HTML e o bot do Telegram |
-| **Front-end** | Continuar sem build (HTML do servidor + 1 JS pequeno, ADR 0023); componentes Aura com os 5 estados; skeleton; PWA mínimo (manifest + service worker só da casca). Protótipo v1 aposentado na 2.63.0; o v2 gera os dados de `data/*.json` (`tools/central/prototipo.py --check`) |
+| **Front-end** | Continuar sem build (HTML do servidor + 1 JS pequeno, ADR 0023); componentes com os 5 estados (padrão herdado do Aura) e as cores da marca AMTECH; skeleton; PWA mínimo (manifest + service worker só da casca). Protótipo v1 aposentado na 2.63.0; o v2 gera os dados de `data/*.json` (`tools/central/prototipo.py --check`) |
 | **DBA** | Nada de dado de aluno no `nucleo.db`: turmas aparecem na Minha AMtech só como números agregados vindos do Instituto. Migração nova para horas por frente (ActivityWatch) |
-| **QA** | Playwright nas 6 telas em 390 px e 1280 px, claro e escuro; pa11y (já existe no modelo de esteira de sites); teste de "1 minuto até aprovar" |
+| **QA** | Playwright nos 7 destinos em 390 px e 1366 px (`tools/central/e2e_prototipo.py`), claro e escuro; pa11y (já existe no modelo de esteira de sites); teste de "1 minuto até aprovar" |
 | **DevOps/SRE** | A Central como serviço (feito na 2.61.0); vigia "a Central respondeu nas últimas 24 h" no resumo da manhã |
 | **Segurança** | O Instituto sem caminho até o notebook; publicar só por PR; RLS no banco do portal; entrada de aluno tratada como não confiável (texto de aluno nunca vira pedido da Central) |
 | **Redator técnico** | A tela Ajuda vira o "guia de 1 página" pedido na avaliação; textos de tela revisados com o `config/marca.md` (tom direto, sem jargão) |
@@ -174,7 +165,7 @@ As 15 do `CLAUDE.md`, mais as que acrescentamos.
 | **Guardião de dados** | Vault público com finanças e saúde (achado de 27/11): manter privado e tirar `13-memoria-do-claude` do repositório |
 
 **O que vi fora do frontend e precisa de você:**
-- **Três cores da mesma marca:** Aura `#B08D57`, `data/marcas/amtech.json` `#9A6A26` e o CSS da Central v1. Unificar pelo Aura.
+- ~~**Três cores da mesma marca.**~~ Resolvido pela ADR 0028: a Central usa a marca AMTECH; o Aura fica para os produtos de clientes.
 - **Painéis que se repetem:** seis painéis HTML gerados (cockpit, mapa, index, acompanhamento, portfólio, planejador) mostram o plano, não o estado. Quando a Minha AMtech cobrir cada um, aposentar o painel.
 - **Duas cópias do setup:** `11-setup-dev-setup` no vault (cópia) e `12-artefatos` com uma página serializada do dev-setup.
 - **Os testes de `tools/senhas`** falham no notebook (com o `keepassxc-cli` real) e bloqueiam o `git push`.
@@ -186,7 +177,7 @@ Uma versão e um PR por fase, merge seu, e **2 semanas de uso real** entre as fa
 
 | Fase | Entrega | Pronto quando |
 |---|---|---|
-| **A0 · Aura** | `data/aura.json` + `aura.css` gerado + `--check`; a Central v1 passa a usar os tokens (mesmas telas) | Nenhuma cor fora do arquivo de tokens; telas iguais às de hoje, com a paleta certa |
+| **A0 · Marca** | Arquivo de tokens da marca AMTECH em `data/` + CSS gerada + `--check`; fontes servidas pelo servidor; a Central v1 passa a usar os tokens (mesmas telas) | Nenhuma cor fora do arquivo de tokens; telas iguais às de hoje, com a paleta certa |
 | **A1 · Início + decidir** | Casca nova (trilho e barra inferior), Início com ≤ 5 blocos, caixa "Para você decidir" | Critério de 1 minuto cumprido no celular e no notebook |
 | **A2 · Delegar** | Conversa sobre o `/prompt` existente, com progresso ao vivo | Os 6 fluxos de pedido do teste passando |
 | **A3 · Estudar** | Modo foco, roteiro do assunto, protocolo de fim de bloco, registrar erro e atrito | Um assunto inteiro (0.1) estudado só pela tela |
@@ -203,5 +194,5 @@ Uma versão e um PR por fase, merge seu, e **2 semanas de uso real** entre as fa
 
 1. ~~**Aprovar a direção** (protótipo navegável) e as 5 telas do menu.~~ Minha AMtech escolhida em 30/11 (ADR 0026); falta aprovar o protótipo v2 no merge.
 2. **Instituto:** primeiro público (sugestão: adultos do mini-curso, antes do EMTI), onde hospedar (sugestão: grátis até a primeira venda) e quando falar com a escola.
-3. **Unificar a cor de destaque pelo Aura** (`#B08D57`) também nos sites da AMtech.
+3. ~~**Unificar a cor de destaque.**~~ Decidido na ADR 0028: marca AMTECH na Central; os sites da AMtech seguem a mesma marca quando forem refeitos.
 4. **Ordem das fases:** sugestão A0 → A1 → A2, com uso real entre elas, antes de Estudar e Ensinar.

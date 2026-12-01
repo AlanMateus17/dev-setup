@@ -102,6 +102,18 @@ class TestPrototipo(unittest.TestCase):
             self.assertTrue(all(e["estado"] in estados for e in t["elementos"]), t["id"])
         self.assertEqual({t["id"] for t in self.d["transversais"]}, {"guardar", "perguntar", "auditoria", "configuracoes"})
 
+    def test_nada_e_buscado_fora_do_computador(self):
+        # Segurança: o protótipo não pode pedir nada a servidor de fora (fonte, script, imagem), senão o IP vaza.
+        import re
+        pasta = prototipo.SAIDA.parent
+        for nome in ("index.html", "app.js"):
+            texto = (pasta / nome).read_text(encoding="utf-8")
+            externos = [u for u in re.findall(r"https?://[^\s\"')]+", texto) if "w3.org" not in u]
+            self.assertEqual(externos, [], nome)
+        for fonte in re.findall(r"url\((fontes/[^)]+)\)", (pasta / "index.html").read_text(encoding="utf-8")):
+            self.assertTrue((pasta / fonte).is_file(), fonte)
+        self.assertTrue((pasta / "fontes" / "OFL.txt").is_file())
+
     def test_check_passa_com_arquivo_em_dia(self):
         self.assertEqual(prototipo.SAIDA.read_text(encoding="utf-8"), prototipo.texto(self.d))
         self.assertEqual(prototipo.REQUISITOS.read_text(encoding="utf-8"), prototipo.requisitos(self.d))

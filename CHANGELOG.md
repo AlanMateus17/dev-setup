@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.67.1] - 2026-12-01
+
+### Corrigido
+- **O protótipo buscava as fontes no Google**, e isso mandava o seu IP para fora a cada abertura. As 3 fontes (Inter, Space Grotesk e JetBrains Mono, licença OFL 1.1) agora ficam em `docs/central/prototipo/fontes/`, com a licença ao lado. Um teste novo falha se o protótipo pedir qualquer coisa a um servidor de fora.
+- **`docs/central/frontend.md` estava desalinhado da ADR 0028:** falava da paleta Aura e de 6 destinos. Agora diz marca AMTECH na Central, Aura nos produtos para clientes e 7 destinos (Início, Delegar, Estudar, Criar, Negócios, Sistemas, Setup), e a fase A0 virou "Marca".
+- **A ADR 0024** ganhou a linha "Substituída em parte" apontando para a ADR 0028; o texto original fica como registro.
+
 ## [2.67.0] - 2026-11-30
 
 ### Adicionado
