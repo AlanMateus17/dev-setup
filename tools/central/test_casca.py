@@ -42,5 +42,18 @@ class TestCasca(unittest.TestCase):
         self.assertNotIn("<nav>", web.pagina("Login", "", None), "sem sessão, sem menu")
 
 
+
+class TestContrasteDaCasca(unittest.TestCase):
+    def test_cores_da_casca_passam_no_claro_e_no_escuro(self):
+        import tokens
+        t = tokens.ler()
+        pares = [("link", "superficie"), ("texto-2", "superficie"), ("borda-suave", "primaria"), ("branco", "acao"),
+                 ("sucesso", "superficie")]  # barra (atual e normal), trilho (normal e atual), selo "pronto"
+        for tema in ("claro", "escuro"):
+            cores = {**t["claro"], **t[tema]}
+            for texto, fundo in pares:
+                self.assertGreaterEqual(tokens.contraste(cores[texto], cores[fundo]), 4.5, f"{tema}: {texto} sobre {fundo}")
+
+
 if __name__ == "__main__":
     unittest.main()

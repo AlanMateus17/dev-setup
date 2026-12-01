@@ -244,6 +244,56 @@ class TestCentral(unittest.TestCase):
             self.assertIn(texto, r.text, url)
             self.assertNotIn("Não consegui montar", r.text, url)
 
+    def test_casca_destinos_e_telas_antigas(self):
+        import casca
+        for d in casca.DESTINOS:
+            if d["url"] != "/":
+                self.assertEqual(self.c.get(d["url"], follow_redirects=False).status_code, 303, d["url"])
+        self.entrar()
+        barra = [d["nome"] for d in casca.DESTINOS if d["barra"]]
+        self.assertEqual(len(barra), 5, "a barra do celular leva os 5 primeiros destinos")
+        for d in casca.DESTINOS:  # os 7 destinos abrem e se acendem no trilho
+            r = self.c.get(d["url"])
+            self.assertEqual(r.status_code, 200, d["url"])
+            self.assertIn(f'<a href="{d["url"]}" aria-current="page">', r.text, d["url"])
+        for rota, (destino, _) in casca.TELAS_V1.items():  # toda tela antiga continua no ar, dentro do seu destino
+            r = self.c.get(rota)
+            self.assertEqual(r.status_code, 200, rota)
+            self.assertIn(f'<a href="{casca.POR_ID[destino]["url"]}" aria-current="page">', r.text, rota)
+            self.assertIn(f'href="{rota}"', self.c.get("/menu").text, rota)
+        r = self.c.get("/")
+        trilho = r.text.split('class="trilho"', 1)[1].split("</nav>", 1)[0]
+        barra_html = r.text.split('class="barra"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(trilho.count("<a "), 7)
+        self.assertEqual(re.findall(r"<span>([^<]+)</span>", barra_html), barra)
+        self.assertIn('placeholder', self.c.get("/delegar").text, "Delegar tem a caixa de pedido")
+
+    def test_menu_fixo_por_usuario_e_aparelho(self):
+        self.entrar()
+        self.assertIn('class="com-menu"', self.c.get("/estudo").text, "ligado por padrão")
+        r = self.c.post("/preferencias/menu", data={"menu_fixo": "0", "voltar": "/estudo"}, follow_redirects=False)
+        self.assertEqual(r.status_code, 403, "sem CSRF não muda")
+        r = self.c.post("/preferencias/menu", data={"csrf": self.csrf, "menu_fixo": "0", "voltar": "/estudo"},
+                        follow_redirects=False)
+        self.assertEqual((r.status_code, r.headers["location"]), (303, "/estudo"))
+        self.assertIn("httponly", r.headers["set-cookie"].lower())
+        pagina = self.c.get("/estudo").text
+        self.assertIn('class="sem-menu"', pagina)
+        self.assertNotIn('class="trilho"', pagina)
+        self.assertIn('href="/menu"', pagina, "sem menu fixo, o botão Menu continua")
+        outro = TestClient(self.c.app, base_url="http://127.0.0.1:8700")  # outro aparelho, mesmo usuário
+        pre = re.search(r'name="pre" value="([^"]+)"', outro.get("/login").text).group(1)
+        outro.post("/login", data={"usuario": "alan", "senha": SENHA, "pre": pre})
+        self.assertIn('class="com-menu"', outro.get("/").text, "a escolha é por aparelho")
+        r = self.c.post("/preferencias/menu", data={"csrf": self.csrf, "menu_fixo": "1", "voltar": "//evil.com/x"},
+                        follow_redirects=False)
+        self.assertEqual(r.headers["location"], "/", "nunca volta para fora da Central")
+        self.assertIn('class="com-menu"', self.c.get("/").text)
+        con = banco.abrir(self.caminho)
+        n = con.execute("SELECT COUNT(*) FROM central_auditoria WHERE acao = 'preferencia.menu'").fetchone()[0]
+        con.close()
+        self.assertEqual(n, 2)
+
     def test_roteiro_feito(self):
         self.entrar()
         passo = re.search(r'name="passo" value="([^"]+)"', self.c.get("/roteiro").text).group(1)
