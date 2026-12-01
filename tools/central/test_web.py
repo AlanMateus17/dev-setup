@@ -255,6 +255,21 @@ class TestCentral(unittest.TestCase):
         self.assertIn("regra fixa", conversa)
         self.assertIn('name="receita" value="fila"', self.c.get("/delegar?aba=celular").text)
 
+    def test_negocios_e_sistemas_do_prototipo(self):
+        self.entrar()
+        for rota, trecho in (("/negocios?aba=rendas", "Hora mínima"), ("/negocios?aba=empresas", "empresas do Grupo AMtech Digital"),
+                             ("/negocios?aba=sites", "Checklist de entrega"), ("/negocios?aba=radar", "Vale a pena revender?"),
+                             ("/negocios?aba=investimentos", "classes do ARCA"), ("/negocios?aba=clientes", "Guardar material de cliente"),
+                             ("/sistemas?aba=projetos", "Fila e PRs"), ("/sistemas?aba=garimpo", "G2 · do isolamento ao PR"),
+                             ("/sistemas?aba=seguranca", "Nota CVSS 3.1"), ("/negocios?aba=camadas", "Filtrar")):
+            r = self.c.get(rota)
+            self.assertEqual(r.status_code, 200, rota)
+            self.assertIn(trecho, r.text, rota)
+        self.assertIn('name="receita" value="site"', self.c.get("/negocios?aba=sites").text, "novo site pela allowlist (pede ok)")
+        self.assertNotIn("R$ ", self.c.get("/negocios?aba=investimentos").text.split("classes do ARCA", 1)[1].split("</section>", 1)[0],
+                         "investimentos sem valor na tela")
+        self.assertEqual(self.c.get("/empresas").status_code, 200, "a tela antiga continua no ar")
+
     def test_leitor_ve_mas_nao_aprova_no_inicio(self):
         self.entrar()
         self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})

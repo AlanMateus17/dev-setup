@@ -2,6 +2,22 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.80.0] - 2026-12-01
+
+### Adicionado
+- **Paridade, passo 3: Negócios e Sistemas com tudo do protótipo.** O `just paridade` dá **0** nas duas telas e em todas as abas. O total cai de 935 para 405.
+  - **Negócios › Rendas:** as regras do plano (hora mínima R$ 45, teto de 7 h por semana, portão de 3 meses) e o quadro das ofertas de `data/portfolio.json`, por estágio, com a onda e a métrica.
+  - **Negócios › Empresas, Sites de clientes, Radar, Investimentos e Clientes:** do catálogo.
+    - "Novo site de cliente" é a receita `site`, que pede o seu ok.
+    - Laudo, avaliador, radar e investimentos copiam o comando para o notebook. Valores e carteira nunca passam pela tela, e um teste confere isso.
+  - **Sistemas › Projetos:**
+    - "Fila e PRs" mostra a sua fila de decisão real. "Decidir" abre a gaveta, e "Ver a fila" roda `just fila`.
+    - Os PRs do GitHub entram na fase M4.
+  - **Sistemas › Garimpo:** o formulário, os 5 indicadores, a regra de uso por licença e o caminho G2. Garimpar e Testar avisam que as fases G1 e G2 ainda faltam.
+  - **Sistemas › Segurança:** escopo, CVSS (copia o comando) e o laboratório de segurança.
+  - As abas Comandos, Camadas e Jornadas das duas telas.
+- Teste `test_negocios_e_sistemas_do_prototipo`: falha sem a mudança e passa com ela.
+
 ## [2.79.0] - 2026-12-01
 
 ### Adicionado
