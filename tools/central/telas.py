@@ -93,22 +93,6 @@ def marcar_feito(passo: str) -> str:
 
 
 # ------------------------------------------------------------------ Estudo
-def continuar(csrf: str) -> str:
-    """Bloco "Continuar" do Início: quantas revisões venceram e o atalho para o estudo de hoje."""
-    try:
-        con = nuc.abrir()
-        try:
-            n = con.execute("SELECT COUNT(*) FROM dominio WHERE proxima_revisao IS NOT NULL AND proxima_revisao <= ?",
-                            (date.today().isoformat(),)).fetchone()[0]
-        finally:
-            con.close()
-        texto = f"{n} revisão(ões) vencida(s)." if n else "Nada para revisar hoje."
-    except Exception as err:  # noqa: BLE001  o Início abre mesmo sem o núcleo
-        texto = f"Não consegui ler o núcleo: {type(err).__name__}."
-    return (f'<section><h2>Continuar</h2><p class="calmo">{e(texto)} <a href="/estudo">Abrir o Estudo</a></p>'
-            f'<div class="linha">{botao_pedido(csrf, "o que estudo hoje?", "O que estudo hoje?")}</div></section>')
-
-
 def estudo(csrf: str, dados: dict, cartao) -> str:
     con = nuc.abrir()
     try:

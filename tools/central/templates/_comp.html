@@ -1,0 +1,34 @@
+{#- Componentes da Minha AMtech, iguais aos do protótipo (app.js), para as telas em template. -#}
+
+{% macro decisao(a, r, csrf, voltar) -%}
+<div class="decisao">
+  <strong>{{ a.receita }}</strong>{% if a.args_texto %} <code class="cmd">{{ a.args_texto }}</code>{% endif %}
+  <p class="vazio">{{ r.descricao }}{% if r.motivo %} · {{ r.motivo }}{% endif %}</p>
+  <small class="cinza">Pedido em {{ a.criado_txt }} · vale até {{ a.expira[11:16] }}</small>
+  <form method="post" action="/aprovar/{{ a.id }}" data-confirmar="Rodar {{ a.receita }} agora?">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="voltar" value="{{ voltar }}">
+    {% if r.confirmacao_dupla %}<label class="cinza">Para confirmar, digite <strong>{{ a.args[0] if a.args else "" }}</strong>
+      <input class="campo largo" name="confirmacao" autocomplete="off" inputmode="numeric" required></label>{% endif %}
+    <div class="acoes"><button class="btn p" name="acao" value="aprovar">✅ Aprovar e rodar</button>
+      <button class="btn" name="acao" value="recusar" formnovalidate>❌ Recusar</button></div>
+  </form>
+</div>
+{%- endmacro %}
+
+{% macro caixa_pedido(csrf, chips) -%}
+<section class="pedido-topo" aria-label="O que você quer fazer?">
+  <form class="caixa-pedido" method="post" action="/prompt" data-pensando="Pensando… (a IA local pode levar até 1 minuto)">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="texto" maxlength="1000" placeholder="O que você quer fazer? Ex.: o que estudo hoje? como está o backup?" aria-label="O que você quer fazer?" autocomplete="off">
+    <button class="btn p">{{ ic("send") }}Pedir</button>
+  </form>
+  <form class="chips" method="post" action="/prompt"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for c in chips %}<button class="chip" name="chip" value="{{ c }}">{{ c }}</button>{% endfor %}</form>
+</section>
+{%- endmacro %}
+
+{% macro anel(pct, texto) -%}
+<svg class="anel-svg" viewBox="0 0 100 100" aria-hidden="true"><circle class="anel-fundo" cx="50" cy="50" r="40"/>
+<circle class="anel-valor" cx="50" cy="50" r="40" stroke-dasharray="{{ (pct * 2.513) | round(1) }} 251.3" transform="rotate(-90 50 50)"/>
+<text class="anel-texto" x="50" y="56" text-anchor="middle">{{ texto }}</text></svg>
+{%- endmacro %}

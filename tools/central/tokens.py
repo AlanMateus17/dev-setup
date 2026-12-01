@@ -1,7 +1,7 @@
 """Tokens da marca AMTECH (ADR 0028, fase A0): gera a CSS de tokens da Central e do protótipo a partir de data/tokens-marca.json.
 
 Uso: python3 tools/central/tokens.py [--check]
-Gera tools/central/static/tokens.css e docs/central/prototipo/tokens.css e copia as fontes (OFL) para o protótipo.
+Gera tools/central/static/tokens.css e docs/central/prototipo/tokens.css e copia as fontes (OFL) e a amtech.css para o protótipo.
 --check falha se algo estiver desatualizado, sem gravar nada.
 """
 from __future__ import annotations
@@ -18,6 +18,9 @@ SAIDAS = {  # arquivo gerado → de onde a página busca as fontes
     RAIZ / "docs" / "central" / "prototipo" / "tokens.css": "fontes/",
 }
 COPIA_FONTES = RAIZ / "docs" / "central" / "prototipo" / "fontes"
+ESTILO = RAIZ / "tools" / "central" / "static" / "amtech.css"  # visual da Minha AMtech (fase B1): fonte única
+COPIA_ESTILO = RAIZ / "docs" / "central" / "prototipo" / "amtech.css"
+AVISO_COPIA = "/* Cópia gerada por tools/central/tokens.py de tools/central/static/amtech.css. Não edite aqui. */\n"
 CABECALHO = "/* Arquivo GERADO por tools/central/tokens.py a partir de data/tokens-marca.json. Edite os dados, não este arquivo. */\n"
 
 
@@ -69,6 +72,7 @@ def saidas(t: dict) -> dict[Path, bytes]:
     for arq in sorted(FONTES.iterdir()):
         if arq.suffix in (".woff2", ".txt"):
             tudo[COPIA_FONTES / arq.name] = arq.read_bytes()
+    tudo[COPIA_ESTILO] = AVISO_COPIA.encode("utf-8") + ESTILO.read_bytes()
     return tudo
 
 

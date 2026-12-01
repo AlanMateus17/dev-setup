@@ -26,6 +26,7 @@ from starlette.concurrency import run_in_threadpool
 import allowlist
 import banco
 import casca
+import minha
 import cofre as cofre_mod
 import prompt
 import telas
@@ -165,6 +166,15 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         return resp
 
     # ------------------------------------------------------------------ telas
+    def com_receita(a) -> dict:
+        """Linha de aprovação pronta para o template: a receita, os argumentos e as datas já em texto."""
+        x = dict(a)
+        x["args"] = json.loads(a["args"])
+        x["args_texto"] = " ".join(x["args"])
+        x["criado_txt"] = data(a["criado"])
+        x["r"] = dados["receitas"].get(a["receita"], {})
+        return x
+
     def pendentes(c, org: int):
         banco.expirar_aprovacoes(c)
         return c.execute("SELECT * FROM central_aprovacoes WHERE organizacao_id = ? AND estado = 'pendente' ORDER BY criado",
@@ -186,10 +196,6 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         c = con()
         try:
             pend = pendentes(c, s["organizacao_id"])
-            ultimas = c.execute("SELECT * FROM central_execucoes WHERE organizacao_id = ? ORDER BY inicio DESC LIMIT 8",
-                                (s["organizacao_id"],)).fetchall()
-            pedidos = c.execute("SELECT id, texto, origem, tokens, criado FROM central_prompts WHERE organizacao_id = ? "
-                                "ORDER BY criado DESC LIMIT 5", (s["organizacao_id"],)).fetchall()
             sugestoes = sugestoes_regra(c, s["organizacao_id"])
             esperando = [x for x in c.execute(
                 "SELECT id, texto, plano FROM central_prompts WHERE organizacao_id = ? AND executado IS NULL AND criado >= ? "
@@ -198,17 +204,23 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             pode_aprovar = bool(banco.papel(c, s["papel"])["pode_aprovar"])
         finally:
             c.close()
-        # Início (fase A1): no máximo 5 blocos, "Para você decidir" primeiro, para ver e aprovar em menos de 1 minuto
-        corpo = [para_decidir(s, pend, esperando, sugestoes, dados, pode_aprovar), caixa_pedido(s["csrf"], pedidos),
-                 telas.continuar(s["csrf"]), '<section><h2>Agora</h2><div class="rapidos">']
-        for receita, sub, opcoes in RAPIDOS:
-            r = dados["receitas"].get(receita)
-            if r and r["nivel"] in NIVEL_ORDEM:
-                rotulo = " ".join(p for p in (receita, sub, *opcoes) if p)
-                corpo.append(form_rapido(s["csrf"], receita, sub, opcoes, rotulo))
-        corpo.append('</div></section>')
-        corpo.append('<section><h2>Últimas execuções</h2>' + tabela_execucoes(ultimas[:5]) + '</section>')
-        return HTMLResponse(pagina("Início", "".join(corpo), s, len(pend)))
+        # Início do protótipo (fase B1), com dado real: catálogo de data/*.json e progresso do nucleo.db
+        cat = minha.catalogo()
+        cont = sem = None
+        try:
+            nc = telas.nuc.abrir()
+            try:
+                cont, sem = minha.continuar(nc, cat), minha.semana(nc)
+            finally:
+                nc.close()
+        except Exception:  # noqa: BLE001  o Início abre mesmo sem o nucleo.db; os blocos dizem "sem dados ainda"
+            pass
+        hora = banco.agora().hour
+        return HTMLResponse(tela(
+            "inicio.html", "Início", s, len(pend), pend=[com_receita(a) for a in pend], esperando=esperando, sugestoes=sugestoes,
+            pode_aprovar=pode_aprovar, n_decidir=len(pend) + len(esperando) + len(sugestoes), cont=cont, semana=sem,
+            saudacao="Bom dia" if hora < 12 else "Boa tarde" if hora < 18 else "Boa noite", nome=s["nome"].capitalize(),
+            chips=CHIPS_INICIO, onda0=[o for o in cat["ofertas"] if o["onda"] == 0], estagios=ESTAGIOS))
 
     @app.get("/comandos")
     async def comandos(request: Request):
@@ -285,7 +297,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             form = await form_com_csrf(request, s)
         except PermissionError as err:
             return erro(s, str(err), 403)
-        texto = " ".join(str(form.get("texto", "")).split())[:1000]
+        texto = " ".join(str(form.get("texto") or form.get("chip") or "").split())[:1000]  # chip: atalho do Início
         if not texto:
             return ir("/")
         plano = await run_in_threadpool(prompt.planejar, dados, texto)
@@ -458,8 +470,9 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             app.add_api_route(d["url"], hub(d), methods=["GET"], include_in_schema=False)
 
     @app.get("/menu")
-    async def tela_menu(request: Request):
-        return tela_simples(request, "Menu", lambda s: tela_menu_completo())
+    async def tela_menu(request: Request, q: str = ""):
+        return tela_simples(request, "Procurar: " + q[:60] if q.strip() else "Menu",
+                            lambda s: tela_menu_completo(q, dados["receitas"]))
 
     @app.post("/preferencias/menu")
     async def preferencia_menu(request: Request):
@@ -861,30 +874,6 @@ def cartao_aprovacao(csrf: str, a, dados: dict, voltar: str) -> str:
             '<button name="acao" value="recusar" class="secundario" formnovalidate>❌ Recusar</button></div></form></div>')
 
 
-def para_decidir(s: dict, pend, esperando, sugestoes, dados: dict, pode_aprovar: bool, mostrar: int = 3) -> str:
-    """O bloco que abre o Início: aprovações, pedidos esperando o seu clique e regras para criar. Nada aqui roda sozinho."""
-    n = len(pend) + len(esperando) + len(sugestoes)
-    partes = [f'<section class="decidir" aria-labelledby="decidir-t"><h2 id="decidir-t">Para você decidir'
-              f'{f" <span class=badge>{n}</span>" if n else ""}</h2>']
-    if not n:
-        partes.append('<p class="calmo">Nada esperando você. ✅</p>')
-    if pend and pode_aprovar:
-        partes.extend(cartao_aprovacao(s["csrf"], a, dados, "/") for a in pend[:mostrar])
-    elif pend:
-        partes.append(f'<p>{len(pend)} aprovação(ões) esperando quem pode aprovar.</p>')
-    if len(pend) > mostrar:
-        partes.append(f'<p><a href="/aprovar">Ver todas as {len(pend)} aprovações</a></p>')
-    if esperando:
-        partes.append('<h3>Pedidos esperando o seu clique</h3><ul class="guardar">' + "".join(
-            f'<li><a href="/prompt/{e(x["id"])}">{e(x["texto"][:80])}</a></li>' for x in esperando) + '</ul>')
-    if sugestoes:
-        partes.append('<h3>Virar regra (economiza tokens)</h3>' + "".join(
-            f'<p>A IA local resolveu <code>{e(chave)}</code> {n_} vezes, por exemplo “{e(ex[:80])}”. '
-            f'Acrescente uma frase assim em <code>gatilhos</code> dessa receita em <code>data/central.json</code>: '
-            'da próxima vez vai por regra, com 0 tokens.</p>' for chave, n_, ex in sugestoes))
-    return "".join(partes) + "</section>"
-
-
 def caixa_pedido(csrf: str, recentes) -> str:
     lista = "".join(f'<li><a href="/prompt/{e(p["id"])}">{e(p["texto"][:70])}</a> '
                     f'<span class="calmo">· {e(ORIGEM.get(p["origem"], (p["origem"], ""))[0])}</span></li>' for p in recentes)
@@ -947,12 +936,16 @@ def tela_pedido(csrf: str, x, estados: dict) -> str:
 
 
 # ---------------------------------------------------------------------- HTML
-def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None) -> str:
-    """Página completa pela casca em templates/base.html (Jinja2, autoescape). O corpo vem pronto das telas antigas."""
+def tela(modelo: str, titulo: str, s: dict | None, pendentes: int | None = None, **ctx) -> str:
+    """Uma tela em template, dentro da casca da Minha AMtech (templates/base.html)."""
     rota = (s or {}).get("rota", "/")
-    return TEMPLATES.get_template("base.html").render(
-        titulo=titulo, corpo=Markup(corpo), s=s, pendentes=pendentes, destinos=DESTINOS_CASCA,
-        icones={"menu": Markup(casca.icone("menu"))}, atual=casca.destino_de(rota), atual_menu=rota == "/menu", voltar=rota)
+    return TEMPLATES.get_template(modelo).render(titulo=titulo, s=s, pendentes=pendentes, atual=casca.destino_de(rota),
+                                               voltar=rota, busca=ctx.pop("busca", ""), **ctx)
+
+
+def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None) -> str:
+    """Tela antiga (v1): o corpo vem pronto do código, dentro da casca nova (templates/v1.html)."""
+    return tela("v1.html", titulo, s, pendentes, corpo=Markup(corpo))
 
 
 ROTULO_ESTADO = {"pronto": "pronto", "parcial": "em parte", "falta": "ainda não"}
@@ -971,16 +964,31 @@ def tela_destino(d: dict, topo: str = "") -> str:
     return f'<p class="calmo">{e(d.get("trabalho", ""))}</p>{topo}{lista}{vazio}{falta}'
 
 
-def tela_menu_completo() -> str:
+def tela_menu_completo(q: str = "", receitas: dict | None = None) -> str:
+    """Todos os destinos e as telas de cada um; com busca, só o que bate com o texto, mais os comandos da allowlist."""
+    q = " ".join(q.lower().split())[:60]
+    bate = lambda *xs: not q or any(q in (x or "").lower() for x in xs)  # noqa: E731
     blocos = []
     for d in casca.DESTINOS:
-        sub = "".join(f'<li><a href="{e(r)}">{e(rot)}</a></li>' for r, rot in casca.telas_de(d["id"]) if r != d["url"])
+        sub = [(r, rot) for r, rot in casca.telas_de(d["id"]) if r != d["url"] and bate(rot, d["nome"])]
+        if not (bate(d["nome"], d.get("trabalho")) or sub):
+            continue
+        lista = "".join(f'<li><a href="{e(r)}">{e(rot)}</a></li>' for r, rot in sub)
         blocos.append(f'<section><h2><a href="{e(d["url"])}">{e(d["nome"])}</a></h2>'
-                      f'<p class="calmo">{e(d.get("trabalho", ""))}</p>' + (f'<ul class="guardar">{sub}</ul>' if sub else "") + "</section>")
-    return "".join(blocos)
+                      f'<p class="calmo">{e(d.get("trabalho", ""))}</p>' + (f'<ul class="guardar">{lista}</ul>' if lista else "") + "</section>")
+    if q and receitas:
+        achados = [(n, r) for n, r in sorted(receitas.items()) if r["nivel"] in NIVEL_ORDEM and bate(n, r.get("descricao"))][:20]
+        if achados:
+            blocos.append('<section><h2>Comandos</h2><ul class="guardar">' + "".join(
+                f'<li><a href="/comandos"><code>{e(n)}</code></a> <span class="calmo">{e(r.get("descricao", ""))}</span></li>'
+                for n, r in achados) + "</ul></section>")
+    return "".join(blocos) or f'<p class="calmo">Nada encontrado para “{e(q)}”.</p>'
 
 
-DESTINOS_CASCA = [{**d, "svg": Markup(casca.icone(d["icone"]))} for d in casca.DESTINOS]
+CHIPS_INICIO = ["o que estudo hoje?", "como está o backup?", "minhas tarefas", "o que está ligado?"]
+ESTAGIOS = {"construcao": "construção", "validacao": "validação", "lancado": "lançado"}
+TEMPLATES.globals.update(ic=lambda nome, classe="": Markup(casca.icone(nome, classe)),
+                         logo=lambda nome, rotulo="": Markup(casca.logo(nome, rotulo)), destinos=casca.DESTINOS)
 
 
 # ---------------------------------------------------------------------- cofre

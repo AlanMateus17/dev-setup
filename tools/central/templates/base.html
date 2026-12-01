@@ -1,32 +1,43 @@
 <!doctype html>
-{#- Casca da Minha AMtech (ADR 0027, fase A1). Autoescape ligado: todo valor é escapado, menos o corpo,
-    que ainda vem pronto (e já escapado) das telas antigas, e o desenho dos ícones, que é fixo em casca.py.
-    Menu fixo ligado: trilho no notebook e barra inferior no celular. Desligado: só o botão Menu no topo.
-    Sem script inline e sem estilo inline: a CSP proíbe (ADR 0023). -#}
+{#- Casca da Minha AMtech, igual à do protótipo (docs/central/prototipo/index.html), servida pela Central (ADR 0027, fases A1 e B1).
+    Autoescape ligado. Sem script inline e sem estilo inline (CSP da ADR 0023): o que o protótipo fazia assim virou classe na amtech.css.
+    Menu fixo ligado: trilho no notebook e barra inferior no celular. Desligado: botão Menu e a busca no topo. -#}
 <html lang="pt-BR" class="tema-auto"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ titulo }} · Central AMtech</title><link rel="stylesheet" href="/static/tokens.css">
-<link rel="stylesheet" href="/static/central.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ titulo }} · Minha AMtech</title>
+<link rel="stylesheet" href="/static/tokens.css"><link rel="stylesheet" href="/static/amtech.css"><link rel="stylesheet" href="/static/central.css">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/icone.svg">
 <meta name="theme-color" content="#0B1437"><script src="/static/central.js" defer></script></head>
 <body class="{{ 'com-menu' if s and s.menu_fixo else 'sem-menu' }}">
-{% if s %}<a class="pular" href="#conteudo">Pular para o conteúdo</a>{% endif %}
-<header><strong><a class="marca" href="/">Central AMtech</a></strong>
-{%- if s %}<nav aria-label="Ações">
-<a href="/aprovar">Decidir{% if pendentes %} <span class="badge">{{ pendentes }}</span>{% endif %}</a>
-<a href="/menu"{% if atual_menu %} aria-current="page"{% endif %}>{{ icones.menu }}Menu</a>
-<form method="post" action="/preferencias/menu"><input type="hidden" name="csrf" value="{{ s.csrf }}">
-<input type="hidden" name="menu_fixo" value="{{ 0 if s.menu_fixo else 1 }}"><input type="hidden" name="voltar" value="{{ voltar }}">
-<button class="link">{{ 'Esconder menu' if s.menu_fixo else 'Mostrar menu' }}</button></form>
-<form method="post" action="/sair"><input type="hidden" name="csrf" value="{{ s.csrf }}">
-<button class="link" title="Sair da conta {{ s.nome }}">Sair</button></form></nav>{% endif -%}
-</header>
+{% if s %}<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="casca">
-{%- if s and s.menu_fixo %}<nav class="trilho" aria-label="Destinos">
-{% for d in destinos %}<a href="{{ d.url }}"{% if d.id == atual %} aria-current="page"{% endif %}>{{ d.svg }}<span>{{ d.nome }}</span></a>
-{% endfor %}</nav>{% endif %}
-<main id="conteudo"><h1>{{ titulo }}</h1>{{ corpo }}</main></div>
-{% if s and s.menu_fixo %}<nav class="barra" aria-label="Destinos principais">
-{% for d in destinos if d.barra %}<a href="{{ d.url }}"{% if d.id == atual %} aria-current="page"{% endif %}>{{ d.svg }}<span>{{ d.nome }}</span></a>
-{% endfor %}</nav>{% endif %}
+  <nav class="trilho" aria-label="Menu principal">
+    <a class="marca" href="/" aria-label="AMTECH · Minha AMtech, início">{{ logo("simbolo") }}<div><span class="nome">AMTECH</span><small>Minha AMtech</small></div></a>
+    {% for d in destinos %}<a class="nav" href="{{ d.url }}"{% if d.id == atual %} aria-current="page"{% endif %}>{{ ic(d.icone) }}{{ d.nome }}</a>
+    {% endfor %}
+    <div class="rodape">
+      <a class="nav" href="/aprovar"{% if voltar == "/aprovar" %} aria-current="page"{% endif %}>{{ ic("bell") }}Para você decidir{% if pendentes %}<span class="cont">{{ pendentes }}</span>{% endif %}</a>
+      <form method="post" action="/sair"><input type="hidden" name="csrf" value="{{ s.csrf }}"><button class="nav" title="Sair da conta {{ s.nome }}">{{ ic("fora") }}Sair</button></form>
+    </div>
+  </nav>
+  <div class="principal">
+    <header class="topo">
+      {{ logo("icone", "AMTECH") }}
+      <a class="icone-btn so-sem-menu" href="/menu" aria-label="Abrir o menu">{{ ic("menu") }}</a>
+      <a class="icone-btn so-celular" href="/menu" aria-label="Procurar tela ou comando">{{ ic("search") }}</a>
+      <form class="busca" method="get" action="/menu" role="search">{{ ic("search", "i16") }}<input name="q" value="{{ busca }}" placeholder="Procurar tela ou comando…" aria-label="Procurar tela ou comando"></form>
+      <span class="espaco"></span>
+      <form method="post" action="/preferencias/menu" class="inline"><input type="hidden" name="csrf" value="{{ s.csrf }}">
+        <input type="hidden" name="menu_fixo" value="{{ 0 if s.menu_fixo else 1 }}"><input type="hidden" name="voltar" value="{{ voltar }}">
+        <button class="btn pq" id="alternar-menu" aria-pressed="{{ 'true' if s.menu_fixo else 'false' }}" title="Ligar ou desligar o menu fixo neste aparelho">{{ ic("sidebar", "i16") }}<span id="rotulo-menu">{{ 'Esconder menu' if s.menu_fixo else 'Mostrar menu' }}</span></button></form>
+      <a class="icone-btn" href="/aprovar" aria-label="Para você decidir{% if pendentes %}: {{ pendentes }}{% endif %}">{{ ic("bell") }}{% if pendentes %}<span class="ponto"></span>{% endif %}</a>
+      <a class="avatar" href="/menu" title="Menu e conta de {{ s.nome }}" aria-label="Menu e conta de {{ s.nome }}">{{ s.nome[:2] | upper }}</a>
+    </header>
+    <main id="conteudo" tabindex="-1">{% block conteudo %}{% endblock %}</main>
+  </div>
+</div>
+<nav class="barra" aria-label="Menu do celular">
+{% for d in destinos if d.barra %}<a href="{{ d.url }}"{% if d.id == atual %} aria-current="page"{% endif %}>{{ ic(d.icone) }}{{ d.nome }}</a>
+{% endfor %}</nav>
+{% else %}<main id="conteudo" class="sem-sessao">{% block publico %}{% endblock %}</main>{% endif %}
 </body></html>

@@ -140,9 +140,9 @@ class TestCentral(unittest.TestCase):
         for _ in range(2):
             self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})
         inicio = self.c.get("/").text
-        main = inicio.split('<main id="conteudo">', 1)[1]
+        main = inicio.split('<main id="conteudo"', 1)[1]
         self.assertLessEqual(main.count("<section"), 5, "Início com no máximo 5 blocos")
-        self.assertLess(main.index("Para você decidir"), main.index("O que você quer fazer?"), "decidir vem primeiro")
+        self.assertLess(main.index("Para você decidir"), main.index('class="heroi"'), "com pendência, decidir sobe")
         ids = re.findall(r'action="/aprovar/([0-9a-f]+)"', main)
         self.assertEqual(len(ids), 2, "aprova ali mesmo, sem trocar de tela")
         self.assertIn('name="voltar" value="/"', main)
@@ -152,6 +152,23 @@ class TestCentral(unittest.TestCase):
         self.assertTrue(r.headers["location"].startswith("/execucao/"))
         self.esperar("backup")
         self.assertIn("Nada esperando você", self.c.get("/").text)
+
+    def test_inicio_do_prototipo_com_dado_real(self):
+        self.entrar()
+        inicio = self.c.get("/").text
+        self.assertIn("Rendas da onda 0", inicio, "catálogo de data/portfolio.json, como no protótipo")
+        self.assertIn("Sem dados ainda", inicio, "sem bloco no nucleo.db, a semana não inventa número")
+        self.assertNotIn("exemplo", inicio.lower())
+        import telas
+        nc = telas.nuc.abrir()
+        nc.execute("INSERT INTO dominio (topico, nivel) VALUES ('b-aprender', 3), ('mat-linguagem', 1)")
+        nc.execute("INSERT INTO eventos (tipo, fonte, dados) VALUES ('professor.bloco', 'professor', '{\"minutos\": 90}')")
+        nc.commit()
+        nc.close()
+        inicio = self.c.get("/").text
+        self.assertIn("0.2 · Linguagem matemática e lógica", inicio, "continua o assunto começado (nível 1)")
+        self.assertIn('<span class="num grande">1.5</span> / 20 h', inicio)
+        self.assertIn("1 dia(s) seguidos", inicio)
 
     def test_leitor_ve_mas_nao_aprova_no_inicio(self):
         self.entrar()
@@ -283,18 +300,19 @@ class TestCentral(unittest.TestCase):
         for d in casca.DESTINOS:  # os 7 destinos abrem e se acendem no trilho
             r = self.c.get(d["url"])
             self.assertEqual(r.status_code, 200, d["url"])
-            self.assertIn(f'<a href="{d["url"]}" aria-current="page">', r.text, d["url"])
+            self.assertIn(f'<a class="nav" href="{d["url"]}" aria-current="page">', r.text, d["url"])
         for rota, (destino, _) in casca.TELAS_V1.items():  # toda tela antiga continua no ar, dentro do seu destino
             r = self.c.get(rota)
             self.assertEqual(r.status_code, 200, rota)
-            self.assertIn(f'<a href="{casca.POR_ID[destino]["url"]}" aria-current="page">', r.text, rota)
+            self.assertIn(f'<a class="nav" href="{casca.POR_ID[destino]["url"]}" aria-current="page">', r.text, rota)
             self.assertIn(f'href="{rota}"', self.c.get("/menu").text, rota)
         r = self.c.get("/")
-        trilho = r.text.split('class="trilho"', 1)[1].split("</nav>", 1)[0]
+        trilho = r.text.split('class="trilho"', 1)[1].split('class="rodape"', 1)[0]
         barra_html = r.text.split('class="barra"', 1)[1].split("</nav>", 1)[0]
-        self.assertEqual(trilho.count("<a "), 7)
-        self.assertEqual(re.findall(r"<span>([^<]+)</span>", barra_html), barra)
+        self.assertEqual(trilho.count('<a class="nav"'), 7)
+        self.assertEqual(re.findall(r"</svg>([^<]+)</a>", barra_html), barra)
         self.assertIn('placeholder', self.c.get("/delegar").text, "Delegar tem a caixa de pedido")
+        self.assertIn("cofre", self.c.get("/menu?q=cofre").text.lower(), "a busca do topo acha telas")
 
     def test_menu_fixo_por_usuario_e_aparelho(self):
         self.entrar()
@@ -306,8 +324,8 @@ class TestCentral(unittest.TestCase):
         self.assertEqual((r.status_code, r.headers["location"]), (303, "/estudo"))
         self.assertIn("httponly", r.headers["set-cookie"].lower())
         pagina = self.c.get("/estudo").text
-        self.assertIn('class="sem-menu"', pagina)
-        self.assertNotIn('class="trilho"', pagina)
+        self.assertIn('class="sem-menu"', pagina)  # a amtech.css esconde trilho e barra com body.sem-menu
+        self.assertIn('aria-pressed="false"', pagina)
         self.assertIn('href="/menu"', pagina, "sem menu fixo, o botão Menu continua")
         outro = TestClient(self.c.app, base_url="http://127.0.0.1:8700")  # outro aparelho, mesmo usuário
         pre = re.search(r'name="pre" value="([^"]+)"', outro.get("/login").text).group(1)

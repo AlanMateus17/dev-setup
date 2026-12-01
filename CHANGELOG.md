@@ -2,6 +2,40 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.74.0] - 2026-12-01
+
+### Adicionado
+- **Fase B1: o visual do protótipo na Central do notebook.** Pedido do Alan em 01/12: as telas do protótipo passam para a Central, em 5 PRs, mostrando só dado real. Este é o primeiro dos 5.
+  - **Visual em um arquivo só:** a CSS do protótipo saiu do `index.html` e virou `tools/central/static/amtech.css`, que serve à Central e ao protótipo. O `tools/central/tokens.py` copia o arquivo para `docs/central/prototipo/amtech.css`, e o `--check` confere a cópia.
+  - **Casca igual à do protótipo:**
+    - trilho com a logo AMTECH e o rodapé "Para você decidir" e "Sair";
+    - topo com busca (`/menu?q=`), botão do menu fixo, sino com o número de pendências e avatar;
+    - barra inferior no celular.
+  - **Ícones:** os 33 ícones e a logo do protótipo estão em `casca.py`, e um teste confere que são os mesmos.
+  - **Início como no protótipo:**
+    - saudação e caixa de pedido com atalhos;
+    - "Continue de onde parou", com o anel de nível;
+    - "Para você decidir", com aprovar e recusar ali mesmo;
+    - "Sua semana";
+    - "Rendas da onda 0".
+
+    São 5 blocos. Com algo esperando você, "Para você decidir" sobe para logo depois da caixa de pedido.
+  - **Só dado real (`tools/central/minha.py`):**
+    - o catálogo vem do `prototipo.montar()`, o mesmo do protótipo;
+    - o assunto para continuar e o nível vêm da tabela `dominio` do nucleo.db;
+    - as horas, os dias e a sequência vêm dos eventos `professor.bloco`.
+
+    Sem dado, a tela diz "Sem dados ainda", nunca "exemplo".
+- **Telas antigas:** ficam na casca nova, com o CSS delas preso em `.v1` (`central.css`), até virarem tela do protótipo nos próximos PRs.
+- **Sem estilo inline:** o que o protótipo fazia com `style=` virou classe, porque a CSP não deixa. A barra de progresso agora é o elemento `<progress>`, e o anel é um SVG.
+- **Testes novos:**
+  - Início com dado real e sem "exemplo";
+  - nível e semana lidos do nucleo.db;
+  - ícones e CSS iguais aos do protótipo;
+  - regra do assunto para continuar.
+
+  Os testes antigos foram ajustados ao markup novo. Conferido no navegador em 390 px e 1366 px, sem rolagem lateral e com o botão Aprovar à vista.
+
 ## [2.73.0] - 2026-12-01
 
 ### Adicionado
