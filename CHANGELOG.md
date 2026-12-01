@@ -2,6 +2,21 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.75.0] - 2026-12-01
+
+### Adicionado
+- **O protótipo inteiro dentro da Central, em `/prototipo/`, para comparar com as telas reais.** É o mesmo `docs/central/prototipo`, com os dados simulados. Pede login e aparece no fim do Menu, avisando que nada ali roda de verdade.
+- **Isolado do resto da Central.** A página roda em origem opaca: `sandbox` sem `allow-same-origin`, sem cookie, sem rede (`connect-src 'none'`) e sem formulário. O `unsafe-eval` e o estilo inline valem só ali: o primeiro para o laboratório de JS no Web Worker, o segundo para o HTML que o protótipo gera. O resto da Central segue sem `unsafe`.
+- Teste no `test_web`:
+  - login pedido;
+  - CSP com sandbox, sem cookie e sem rede;
+  - a Central sem `unsafe`;
+  - tipos certos e caminhos fora da pasta dando 404.
+- Conferido no navegador:
+  - em 390 px e 1366 px, sem rolagem lateral e sem erro no console;
+  - o laboratório de JS roda (4 de 4);
+  - a página do protótipo não lê o cookie da Central.
+
 ## [2.74.0] - 2026-12-01
 
 ### Adicionado

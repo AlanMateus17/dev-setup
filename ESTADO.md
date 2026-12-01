@@ -128,3 +128,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.72.0: A1 parte 2: trilho com os 7 destinos, barra inferior com 5 no celular, menu fixo por usuário e aparelho (central_preferencias, migração 5); telas antigas dentro dos destinos, mesmas rotas. Próximo: Início com Para você decidir.
 - 2026-12-01: v2.73.0: A1 parte 3: Início com até 5 blocos e Para você decidir primeiro (aprovar e recusar ali mesmo, pedidos esperando clique, virar regra). A1 completa; próximo: 2 semanas de uso e M1.
 - 2026-12-01: v2.74.0: B1: visual do protótipo na Central (amtech.css fonte única, casca com logo, busca e sino), Início do protótipo com dado real do nucleo.db. Próximo: B2 (Estudar).
+- 2026-12-01: v2.75.0: protótipo inteiro em /prototipo/ dentro da Central (login, sandbox sem cookie nem rede), para comparar com as telas reais. Próximo: B2, Estudar real.
