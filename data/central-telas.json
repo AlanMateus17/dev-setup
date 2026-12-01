@@ -1,5 +1,5 @@
 {
-  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py. Elementos, transversais, requisitos funcionais (RF) e não funcionais (RNF) têm estado pronto, parcial ou falta e entram na matriz gerada.",
+  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py. Elementos, transversais, requisitos funcionais (RF) e não funcionais (RNF) têm estado pronto, parcial ou falta e entram na matriz gerada. A lista \"ideias\" fica fora do plano em vigor: cada ideia nasce \"proposta\" e só entra no plano quando o Alan aprovar (estado \"aprovada\" e fase).",
   "destinos": [
     {
       "id": "inicio",
@@ -934,5 +934,395 @@
     "Estado vazio com o próximo passo",
     "Marca \"exemplo\" em dado que não é real",
     "Confirmação digitada para o que não tem volta"
+  ],
+  "ideias": [
+    {
+      "id": "ID01",
+      "nivel": "agora",
+      "destino": "inicio",
+      "nome": "Jarvis por voz, 100% local",
+      "o_que": "Falar com a Central pelo notebook ou celular (\"o que estudo hoje?\", \"como está o backup?\") e ouvir a resposta. Cadeia: Whisper (fala → texto), Wyoming, Home Assistant Assist, Ollama e Piper (texto → fala).",
+      "usa": [
+        "Ollama do WSL",
+        "Central (allowlist)",
+        "política do Jarvis (tools/jarvis/politica.py)"
+      ],
+      "regra": "Voz só no seu hardware, sem nuvem. Comando por voz segue o mesmo nível da allowlist: pede-ok continua pedindo o ok no celular; nada de voz de aluno.",
+      "papel": "Engenheiro de IA / LLMOps",
+      "custo": "R$ 0 (modelos locais)",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID02",
+      "nivel": "agora",
+      "destino": "delegar",
+      "nome": "Agente que opera sites por você (DED+, portais)",
+      "o_que": "Preenche e confere telas de sites sem API. Regra de escolha: API onde existe, automação fixa onde a tela é estável, agente só onde a tela muda.",
+      "usa": [
+        "Playwright",
+        "fila do motor",
+        "Para você decidir"
+      ],
+      "regra": "Login, CAPTCHA e 2 etapas sempre seus. Roda isolado, sem acesso ao resto do notebook. No DED+, dado de aluno nunca sai do computador nem vai para IA na nuvem, e a limpeza de dados sensíveis roda a cada atualização. Envio final só com o seu ok.",
+      "papel": "Segurança e LGPD",
+      "custo": "R$ 0 com modelo local; medir antes de usar modelo pago",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID03",
+      "nivel": "agora",
+      "destino": "estudar",
+      "nome": "Tutor adaptativo com mapa de pontos fracos",
+      "o_que": "Estima o quanto você domina cada assunto (rastreamento de conhecimento bayesiano, BKT) a partir dos exercícios, fichas e caderno de erros. O simulado puxa das lacunas, não do que você já sabe.",
+      "usa": [
+        "tabela dominio do nucleo.db",
+        "caderno de erros (just erro)",
+        "Professor"
+      ],
+      "regra": "Só os seus dados de estudo, local. A estimativa aparece com o número de exercícios que a sustenta.",
+      "papel": "QA / Testador",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID04",
+      "nivel": "agora",
+      "destino": "estudar",
+      "nome": "Revisão em áudio para o trajeto",
+      "o_que": "As notas que passaram na validação viram áudios curtos com voz local (Piper), para revisar a caminho da escola ou do restaurante.",
+      "usa": [
+        "Validar notas",
+        "Piper"
+      ],
+      "regra": "Só notas validadas e suas; nada de livro ou curso pago em áudio (direitos).",
+      "papel": "Redator Técnico",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID05",
+      "nivel": "2027",
+      "destino": "setup",
+      "nome": "Agente observador: tarefa repetida 3 vezes vira script",
+      "o_que": "Percebe quando você repete a mesma sequência e propõe o script ou a receita da allowlist que a elimina.",
+      "usa": [
+        "ActivityWatch",
+        "regra de três",
+        "tools/ia/tokens.py"
+      ],
+      "regra": "Só local, só nos programas que você liberar, desligado no DED+ e em tudo com dado de aluno ou financeiro. Nunca executa: só propõe.",
+      "papel": "Segurança e LGPD",
+      "custo": "R$ 0",
+      "estado": "proposta",
+      "depende": [
+        "caixa postal (RF24)",
+        "login forte (lacuna P0)"
+      ]
+    },
+    {
+      "id": "ID06",
+      "nivel": "2027",
+      "destino": "negocios",
+      "nome": "Simulador do negócio",
+      "o_que": "Antes de decidir preço, horas ou oferta, simula cenários com os seus números reais (\"R$ 60 por hora com 2 clientes: quando bato a meta?\").",
+      "usa": [
+        "data/portfolio.json",
+        "roi.py",
+        "hora mínima de R$ 45"
+      ],
+      "regra": "Mostra as premissas de cada cenário. É ferramenta de decisão sua, não recomendação de investimento.",
+      "papel": "Analista de Negócios / Growth",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID07",
+      "nivel": "2027",
+      "destino": "delegar",
+      "nome": "Agentes que trabalham enquanto você dorme",
+      "o_que": "A fila noturna roda pedidos já aprovados (garimpo, testes, rascunhos) e entrega às 6h10 o que fez, quanto custou e o que espera a sua decisão.",
+      "usa": [
+        "fila do motor",
+        "resumo da manhã",
+        "Para você decidir"
+      ],
+      "regra": "Só pedidos aprovados antes; teto de custo por noite; nada é publicado ou juntado sem você.",
+      "papel": "DevOps / SRE",
+      "custo": "Teto definido pelo FinOps",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID08",
+      "nivel": "2027",
+      "destino": "criar",
+      "nome": "Aula montada a partir das notas validadas",
+      "o_que": "Plano, slides, lista N1–N4 e roteiro de vídeo saem das notas que passaram na validação. Você revisa e grava.",
+      "usa": [
+        "colher.py",
+        "fábrica de documentos",
+        "Validar notas"
+      ],
+      "regra": "Modelo da escola, no máximo 3 objetivos, só fontes oficiais ou material seu.",
+      "papel": "Redator Técnico",
+      "custo": "R$ 0 (rascunho na IA local)",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID09",
+      "nivel": "futuro",
+      "destino": "sistemas",
+      "nome": "AMtech OS",
+      "o_que": "Uma instalação com o dev-setup e a Central embutidos, para usar e vender pronta.",
+      "usa": [
+        "os/instalar.sh",
+        "scripts idempotentes",
+        "just instalar"
+      ],
+      "regra": "Só depois de o setup ser refeito do zero pelo repositório sem passo manual.",
+      "papel": "Engenheiro de Plataforma",
+      "custo": "A medir",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID10",
+      "nivel": "futuro",
+      "destino": "criar",
+      "nome": "Videoaula com a sua voz e avatar",
+      "o_que": "Gera a videoaula a partir do roteiro, com a sua voz e o seu avatar, localmente.",
+      "usa": [
+        "roteiro da aula",
+        "modelo de voz local"
+      ],
+      "regra": "Só a sua voz e imagem, com aviso de conteúdo gerado. Nunca voz ou imagem de aluno.",
+      "papel": "Engenheiro de IA / LLMOps",
+      "custo": "A medir (exige GPU)",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID11",
+      "nivel": "futuro",
+      "destino": "negocios",
+      "nome": "Realidade mista na oficina",
+      "o_que": "Instruções aparecem sobre a placa ou o circuito; a câmera reconhece e conta as peças do estoque.",
+      "usa": [
+        "oficina da garagem",
+        "estoque maker"
+      ],
+      "regra": "Câmera só na oficina, processamento local.",
+      "papel": "UX/UI Designer",
+      "custo": "A medir (óculos ou celular)",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID12",
+      "nivel": "futuro",
+      "destino": "criar",
+      "nome": "Prova de autoria do conteúdo",
+      "o_que": "Cada aula, livro e post sai com assinatura digital que prova que é seu e lista as fontes usadas.",
+      "usa": [
+        "fontes citar",
+        "sops/age"
+      ],
+      "regra": "A chave de assinatura fica no KeePassXC, nunca no repositório.",
+      "papel": "Segurança e LGPD",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID13",
+      "nivel": "futuro",
+      "destino": "negocios",
+      "nome": "O setup como produto",
+      "o_que": "Assistente de instalação guiado que monta o setup no computador de um cliente.",
+      "usa": [
+        "just instalar",
+        "data/ferramentas.json",
+        "Central multiusuário (organizacao_id)"
+      ],
+      "regra": "Cliente com organização própria no banco; nada do seu cofre ou dos seus dados vai junto.",
+      "papel": "Analista de Negócios / Growth",
+      "custo": "A medir",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID14",
+      "nivel": "agora",
+      "destino": "inicio",
+      "nome": "Modo dia ruim",
+      "o_que": "Quando você estiver cansado, o Início mostra só uma tarefa mínima do dia e esconde o resto.",
+      "usa": [
+        "agenda.py",
+        "rotina do CONTINUAR.md"
+      ],
+      "regra": "Nunca cobra o que ficou para trás: 4 h por dia é bônus, nunca dívida.",
+      "papel": "UX/UI Designer",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID15",
+      "nivel": "agora",
+      "destino": "inicio",
+      "nome": "Resumo da noite em uma frase",
+      "o_que": "O resumo das 6h10 abre com uma frase só: o que deu certo, o que falhou e o que espera você.",
+      "usa": [
+        "resumo-manha.sh",
+        "fila do motor"
+      ],
+      "regra": "Falha crítica sempre aparece, mesmo no silêncio das 22h30 às 6h30.",
+      "papel": "Redator Técnico",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID16",
+      "nivel": "agora",
+      "destino": "delegar",
+      "nome": "Modelos dos pedidos que você mais usa",
+      "o_que": "Pedidos prontos para completar: \"novo site de cliente\", \"aula de X\", \"post do assunto Y\".",
+      "usa": [
+        "/prompt da Central",
+        "data/central.json"
+      ],
+      "regra": "O modelo só preenche o pedido; o nível da allowlist continua valendo.",
+      "papel": "UX/UI Designer",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID17",
+      "nivel": "agora",
+      "destino": "delegar",
+      "nome": "Aviso de pedido repetido 3 vezes",
+      "o_que": "Quando o mesmo pedido aparece 3 vezes no histórico da Central, ela propõe virar script ou receita fixa (0 tokens).",
+      "usa": [
+        "histórico de pedidos da Central",
+        "regra de três"
+      ],
+      "regra": "Só olha o histórico da própria Central; nunca executa sozinho, só propõe.",
+      "papel": "Engenheiro de IA / LLMOps",
+      "custo": "R$ 0 (economiza tokens)",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID18",
+      "nivel": "agora",
+      "destino": "criar",
+      "nome": "Um conteúdo, vários formatos",
+      "o_que": "Uma aula vira post, roteiro de vídeo curto e trecho de capítulo, cada um num rascunho para você revisar.",
+      "usa": [
+        "colher.py",
+        "modelo local (Ollama)"
+      ],
+      "regra": "Só a partir de material seu e validado; nada publicado sem o seu ok.",
+      "papel": "Redator Técnico",
+      "custo": "R$ 0 (rascunho na IA local)",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID19",
+      "nivel": "agora",
+      "destino": "criar",
+      "nome": "Banco de ideias ligado às ofertas",
+      "o_que": "Cada ideia de conteúdo ou produto fica ligada à oferta de data/portfolio.json que ela ajuda a vender.",
+      "usa": [
+        "data/portfolio.json",
+        "just guardar"
+      ],
+      "regra": "Ideia de cliente fica na pasta do cliente, nunca no repositório público.",
+      "papel": "Analista de Negócios / Growth",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID20",
+      "nivel": "agora",
+      "destino": "negocios",
+      "nome": "Preço pela hora mínima",
+      "o_que": "Calcula o preço de cada orçamento pela hora mínima de R$ 45 e pelas horas estimadas, com margem e impostos.",
+      "usa": [
+        "roi.py",
+        "data/portfolio.json"
+      ],
+      "regra": "Mostra a conta inteira; a decisão do preço é sua.",
+      "papel": "FinOps",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID21",
+      "nivel": "agora",
+      "destino": "negocios",
+      "nome": "Alerta de oferta parada há 3 meses",
+      "o_que": "Avisa quando uma oferta passa 3 meses sem venda (o portão), para decidir manter, mudar ou tirar (\"uma entra, uma sai\").",
+      "usa": [
+        "data/portfolio.json",
+        "data/coerencia.json"
+      ],
+      "regra": "O alerta só pergunta; tirar uma oferta é decisão sua.",
+      "papel": "Product Owner",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID22",
+      "nivel": "agora",
+      "destino": "sistemas",
+      "nome": "Custo de rodar cada produto",
+      "o_que": "Quanto cada sistema custa por mês (servidor, domínio, API, energia), comparado com o que ele rende.",
+      "usa": [
+        "data/custos.json",
+        "data/softwares.json"
+      ],
+      "regra": "Custo medido, não estimado (FinOps).",
+      "papel": "FinOps",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID23",
+      "nivel": "agora",
+      "destino": "sistemas",
+      "nome": "Histórico de versões e voltar à anterior",
+      "o_que": "Cada sistema mostra as versões publicadas e um botão para voltar à anterior.",
+      "usa": [
+        "tags vX.Y.Z",
+        "gh (só leitura)"
+      ],
+      "regra": "Voltar uma versão é pede-ok com confirmação digitada.",
+      "papel": "Gerente de Release",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID24",
+      "nivel": "agora",
+      "destino": "setup",
+      "nome": "O que mudou no setup esta semana",
+      "o_que": "Resumo semanal: ferramentas instaladas, versões juntadas, configurações que divergiram do repositório.",
+      "usa": [
+        "CHANGELOG.md",
+        "just validar"
+      ],
+      "regra": "Só lê; não muda nada.",
+      "papel": "Gerente de Release",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    },
+    {
+      "id": "ID25",
+      "nivel": "agora",
+      "destino": "setup",
+      "nome": "Aviso de disco e bateria",
+      "o_que": "Avisa no resumo da manhã quando o disco passa de 85% ou a bateria do notebook está se degradando.",
+      "usa": [
+        "just validar",
+        "resumo da manhã"
+      ],
+      "regra": "Só lê dados da máquina; nada sai do notebook.",
+      "papel": "DevOps / SRE",
+      "custo": "R$ 0",
+      "estado": "proposta"
+    }
   ]
 }

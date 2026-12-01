@@ -4,7 +4,7 @@
 
 [← Índice da documentação](../README.md) · Prompts por fase: [PROMPTS.md](PROMPTS.md) · Protótipo navegável da Minha AMtech v2: [prototipo/index.html](prototipo/index.html) (ADR 0026; dados gerados por `tools/central/prototipo.py`; também publicado no Claude como artefato “Minha AMtech v2”)
 
-> **Próximo passo:** o frontend de usuário final (Minha AMtech) e o portal do aluno (Instituto AMS) estão planejados em [frontend.md](frontend.md) (ADR 0024, aceita para a Minha AMtech pela ADR 0026, com os padrões das plataformas de ensino). Acesso sem o notebook ligado, menu fixo opcional e entrada única de materiais: [ADR 0027](../adr/0027-central-sem-notebook-casca-e-materiais.md). Marca AMTECH e o que cada tela atende (23 camadas, receitas e jornadas): [requisitos.md](requisitos.md) e [ADR 0028](../adr/0028-marca-amtech-e-mapa-de-requisitos-da-central.md).
+> **Próximo passo:** o frontend de usuário final (Minha AMtech) e o portal do aluno (Instituto AMS) estão planejados em [frontend.md](frontend.md) (ADR 0024, aceita para a Minha AMtech pela ADR 0026, com os padrões das plataformas de ensino). Acesso sem o notebook ligado, menu fixo opcional e entrada única de materiais: [ADR 0027](../adr/0027-central-sem-notebook-casca-e-materiais.md). Marca AMTECH e o que cada tela atende (23 camadas, receitas e jornadas): [requisitos.md](requisitos.md) e [ADR 0028](../adr/0028-marca-amtech-e-mapa-de-requisitos-da-central.md). Ideias para depois (voz local, tutor adaptativo, agentes, 12 por área e outras), fora do plano até você aprovar cada uma: seção "Ideias" do [requisitos.md](requisitos.md) e aba Setup › Ideias do protótipo.
 
 ## v1 pronta (2.61.0): como usar
 

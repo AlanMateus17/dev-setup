@@ -555,6 +555,7 @@
   }
 
   let filtroReq = "todos";
+  let filtroIdeia = "todos";
   function tabelaRequisitos() {
     const ok = (e) => filtroReq === "todos" || e === filtroReq;
     const c = contagem(D.rf);
@@ -614,6 +615,16 @@
       return `<p class="sub" style="margin-bottom:12px">${D.custos.length} itens de data/custos.json, com a decisão de cada um. O valor real de cada mês ainda falta medir (FinOps).</p>
         <div class="chips" style="margin:0 0 12px">${Object.entries(cont).map(([k, v]) => `<span class="etiqueta ne">${esc(k)} · ${v}</span>`).join("")}</div>
         <table class="tabela cartao"><thead><tr><th>Item</th><th>Hoje</th><th>Decisão</th><th>Motivo</th></tr></thead><tbody>${D.custos.map((c) => `<tr><td><strong>${esc(c.item)}</strong></td><td>${esc(c.hoje)}</td><td><span class="etiqueta ${c.decisao === "manter" ? "ok" : "ne"}">${esc(c.decisao)}</span></td><td><small>${esc(c.motivo)}</small></td></tr>`).join("")}</tbody></table>`; }],
+    ["ideias", "Ideias", () => { const NIV = [["agora", "Adotar agora"], ["2027", "Em 2027"], ["futuro", "Futurista"]];
+      const nomeDe = (id) => (D.telas.find((t) => t.id === id) || {}).nome || id;
+      return `<p class="sub" style="margin-bottom:12px">${D.ideias.length} ideias de data/central-telas.json, fora do plano em vigor. Cada uma só entra quando você aprovar; aí ganha fase e requisitos.</p>
+        <div class="chips" role="group" aria-label="Filtrar por horizonte" style="margin:0 0 12px">${[["todos", "Todas"]].concat(NIV).map(([id, n]) => `<button class="chip" type="button" data-filtro-ideia="${id}" aria-pressed="${id === filtroIdeia}">${n}</button>`).join("")}</div>
+        ${NIV.filter(([id]) => filtroIdeia === "todos" || id === filtroIdeia).map(([id, n]) => `<h2 style="margin-top:20px">${n}</h2><div class="grade g-cards">${D.ideias.filter((x) => x.nivel === id).map((x) => `<section class="cartao"><div class="topo-c"><h3 style="margin:0">${esc(x.nome)}</h3><span class="etiqueta ${x.estado === "aprovada" ? "ok" : "ne"}">${esc(x.estado)}</span></div>
+          <p style="margin:8px 0">${esc(x.o_que)}</p>
+          <p style="font-size:13px;margin:0 0 6px"><strong>Tela:</strong> ${esc(nomeDe(x.destino))} · <strong>Responsável:</strong> ${esc(x.papel)} · <strong>Custo:</strong> ${esc(x.custo)}</p>
+          <p style="font-size:13px;margin:0 0 6px"><strong>Usa:</strong> ${x.usa.map(esc).join(", ")}</p>
+          <p style="font-size:13px;color:var(--texto-2);margin:0 0 10px">${ic("lock", "i16")} ${esc(x.regra)}${x.depende ? `<br>Depende de: ${x.depende.map(esc).join(", ")}` : ""}</p>
+          ${x.estado === "proposta" ? `<button class="btn pq" type="button" data-propor-ideia="${x.id}">${ic("check", "i16")}Levar para o plano</button>` : ""}</section>`).join("")}</div>`).join("")}`; }],
     ["requisitos", "Requisitos", () => { const n = { atendido: 0, parcial: 0, falta: 0 }; D.papeis.forEach((p) => n[p.prototipo]++);
       return `<div class="grade g4" style="margin-bottom:16px">
           <div class="cartao"><span class="rotulo">Camadas com tela</span><p class="num" style="font-size:24px;margin:4px 0">${D.camadas.length}/${D.camadas.length}</p></div>
@@ -677,7 +688,7 @@
     const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); const b = n(q.trim());
     const telasL = MENU.map((m) => ({ rot: m.nome, dica: "tela", ir: "#" + m.id, ic: m.ic }));
     const blocosL = b.length >= 2 ? D.blocos.map((x) => ({ rot: x.rotulo, dica: camadaPorId[x.camada].titulo, ir: "#bloco/" + x.id, ic: "layers" })) : [];
-    const acoes = [{ rot: "Perguntar aos seus materiais", dica: "página", ir: "#perguntar", ic: "search" }, { rot: "Auditoria", dica: "página", ir: "#auditoria", ic: "rotate" }, { rot: "Configurações", dica: "página", ir: "#configuracoes", ic: "wrench" }, { rot: "Requisitos da Central", dica: "página", ir: "#requisitos", ic: "check" }, { rot: "Guardar material", dica: "ação", ir: "#guardar", ic: "caixa" }, { rot: menuFixo ? "Desligar o menu fixo" : "Ligar o menu fixo", dica: "ação", ir: "#menu", ic: "sidebar" }, { rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
+    const acoes = [{ rot: "Perguntar aos seus materiais", dica: "página", ir: "#perguntar", ic: "search" }, { rot: "Auditoria", dica: "página", ir: "#auditoria", ic: "rotate" }, { rot: "Configurações", dica: "página", ir: "#configuracoes", ic: "wrench" }, { rot: "Requisitos da Central", dica: "página", ir: "#requisitos", ic: "check" }, { rot: "Ideias para a Central", dica: "página", ir: "#ideias", ic: "check" }, { rot: "Guardar material", dica: "ação", ir: "#guardar", ic: "caixa" }, { rot: menuFixo ? "Desligar o menu fixo" : "Ligar o menu fixo", dica: "ação", ir: "#menu", ic: "sidebar" }, { rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
     const as = Object.values(assuntos).map((a) => ({ rot: `${a.id} · ${a.titulo}`, dica: nomeTrilha(a.trilha), ir: "#aula/" + a.id, ic: situacao(a) === "trancado" ? "lock" : "book" }));
     resultados = telasL.concat(acoes, as, blocosL).filter((r) => !b || n(r.rot + " " + r.dica).includes(b)).slice(0, 12); sel = 0; pintarPaleta();
   }
@@ -690,6 +701,7 @@
     if (destino === "#foco") return abrirFoco(atual);
     if (destino === "#menu") return alternarMenu();
     if (destino === "#requisitos") { abaDe.setup = "requisitos"; location.hash = "#setup"; render(); return; }
+    if (destino === "#ideias") { abaDe.setup = "ideias"; location.hash = "#setup"; render(); return; }
     if (destino.startsWith("#bloco/")) { const bl = blocoPorId[destino.slice(7)]; const t = D.telas.find((x) => x.camadas.includes(bl.camada));
       abaDe[t.id] = "camadas"; filtroCamadas = bl.rotulo; location.hash = "#" + t.id; return; }
     location.hash = destino;
@@ -725,10 +737,14 @@
 
   // Delegação de eventos: nada de onclick no HTML (CSP)
   document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-filtro-req],[data-menu-config],[data-ir-requisitos],[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
+    const el = e.target.closest("[data-filtro-ideia],[data-propor-ideia],[data-filtro-req],[data-menu-config],[data-ir-requisitos],[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
     if (!el) return;
     if (el.dataset.filtroReq) { filtroReq = el.dataset.filtroReq; render(); $(`[data-filtro-req="${filtroReq}"]`).focus(); }
     else if (el.hasAttribute("data-menu-config")) alternarMenu();
+    else if (el.hasAttribute("data-filtro-ideia")) { filtroIdeia = el.dataset.filtroIdeia; render(); }
+    else if (el.hasAttribute("data-propor-ideia")) { const x = D.ideias.find((i) => i.id === el.dataset.proporIdeia);
+      if (x && !decisoes.some((d) => d.id === "i-" + x.id)) decisoes.unshift({ id: "i-" + x.id, titulo: "Levar para o plano: " + x.nome, detalhe: "Vira estado aprovada, ganha fase e requisitos num PR pequeno, com a sua decisão registrada.", nivel: "pede-ok", validade: 60 });
+      montarMenu(location.hash.slice(1) || "inicio"); toast(`Foi para “Para você decidir”: ${esc(x ? x.nome : "")}. Nada muda no plano sem o seu ok.`); }
     else if (el.hasAttribute("data-ir-requisitos")) { e.preventDefault(); abaDe.setup = "requisitos"; filtroReq = "todos"; location.hash = "#setup"; render(); }
     else if (el.dataset.receita) rodarReceita(el.dataset.receita);
     else if (el.dataset.jornada) { abaDe.delegar = "conversa"; location.hash = "#delegar"; setTimeout(() => { $("#pedido").value = "Próximo passo da jornada: " + el.dataset.jornada; $("#pedido").focus(); }, 60); }
