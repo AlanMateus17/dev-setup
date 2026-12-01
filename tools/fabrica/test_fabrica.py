@@ -32,10 +32,11 @@ class TestFabrica(unittest.TestCase):
                 preencher(m, {"nome_aluno": "y"}, s)
 
     def test_plano_limita_objetivos(self):
-        base = Path(__file__).parent / "modelos"
-        em = tomllib.loads((base / "ementa.example.toml").read_text(encoding="utf-8"))
+        # Os modelos ficam só no esqueleto do repositório de aulas (uma fonte, sem cópia em tools/).
+        base = Path(__file__).resolve().parents[2] / "infra" / "templates" / "repo-aulas"
+        em = tomllib.loads((base / "ementas" / "exemplo.toml").read_text(encoding="utf-8"))
         em["semana"][0]["objetivos"].append("quarto objetivo")
-        rg = tomllib.loads((base / "regras.example.toml").read_text(encoding="utf-8"))
+        rg = tomllib.loads((base / "regras" / "alan.toml").read_text(encoding="utf-8"))
         ctx = contexto(em, rg, 1)
         self.assertEqual(len(ctx["objetivos"]), 3)
         self.assertEqual(tomllib.loads(para_toml(ctx))["tema"], "Algoritmos no dia a dia")
