@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.82.0] - 2026-12-01
+
+### Adicionado
+- **ADR 0030: a Central migra para a stack definitiva da ADR 0017.** Decidido pelo Alan em 01/12/2026.
+  - **Tela:** Next.js (App Router) + TypeScript + Tailwind + Zod, testada com Vitest e Playwright, em `apps/central-web/`. O tema sai de `data/tokens-marca.json`.
+  - **Motor:** o FastAPI continua, agora como API JSON (login, CSRF, papéis, allowlist, executor, cofre e auditoria seguem em Python, já testados).
+  - **Banco:** PostgreSQL 17 num container Docker, só em `127.0.0.1`, com Prisma como dono do esquema e backup diário no restic. É compatível com o Supabase, mas ir para a nuvem seria outra ADR.
+- **Plano em 9 fases, uma por PR:** N0 (esta ADR), N1 (Postgres e Prisma), N2 (FastAPI no Postgres), N3 (API JSON), N4 (casca e Início em Next.js), N5 (Estudar), N6 (Delegar, Criar, Negócios e Sistemas), N7 (Setup, troca de porta e saída do Jinja2) e N8 (Núcleo no Postgres). Cada tela só troca quando o `just paridade` der 0 no Next.js.
+
+### Alterado
+- `docs/central/README.md`: sai o "Por que não Next.js?". A seção agora aponta para a ADR 0030.
+- `CLAUDE.md`, plano em vigor: a A1 aparece como feita, e as fases N0–N8 entram antes da M1.
+
 ## [2.81.1] - 2026-12-01
 
 ### Corrigido

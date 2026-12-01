@@ -76,7 +76,7 @@ Arquitetura e decisões: [ADR 0023](../adr/0023-arquitetura-da-central.md). Muda
 
 A Central é a evolução natural do aura-status (painel para quem trabalha sozinho): se ela ficar boa, vira produto da AMtech Software. Por isso ela tem ADR própria (0022) e testes desde o começo.
 
-> Por que não Next.js? A ADR 0017 põe TypeScript no AM Gestão (produto). A Central é ferramenta interna que vive dentro do dev-setup, ao lado de dezenas de scripts Python; FastAPI reaproveita tudo sem uma segunda base de código. Se virar produto, o front pode migrar para Next.js depois, consumindo a mesma API.
+> Stack (ADR 0030, 01/12/2026): a Central migra para a stack definitiva. A tela passa a ser Next.js + TypeScript + Tailwind; o motor continua no FastAPI, agora como API JSON; o banco é PostgreSQL num container Docker. A migração vai em fases (N0 a N8), e o Jinja2 só sai quando o `just paridade` der 0 no Next.js.
 
 ## 3. Arquitetura
 
