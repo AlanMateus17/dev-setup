@@ -270,6 +270,22 @@ class TestCentral(unittest.TestCase):
                          "investimentos sem valor na tela")
         self.assertEqual(self.c.get("/empresas").status_code, 200, "a tela antiga continua no ar")
 
+    def test_setup_do_prototipo(self):
+        self.entrar()
+        for rota, trecho in (("/setup?aba=hoje", "Modo técnico"), ("/setup?aba=cofre", 'href="/cofre"'), ("/setup?aba=custos", "itens de data/custos.json"),
+                             ("/setup?aba=ferramentas", "Instalar o que falta do perfil"), ("/setup?aba=implantacao", "Trilha rápida"),
+                             ("/setup?aba=recursos", "Este modelo cabe no meu computador?"), ("/setup?aba=ideias", "Levar para o plano"),
+                             ("/setup?aba=requisitos", "Requisitos não funcionais")):
+            r = self.c.get(rota)
+            self.assertEqual(r.status_code, 200, rota)
+            self.assertIn(trecho, r.text, rota)
+        so_paradas = self.c.get("/setup?aba=ferramentas&ferr=parada").text
+        self.assertIn('href="/setup?aba=ferramentas&amp;ferr=parada" aria-pressed="true"', so_paradas, "filtro na URL")
+        self.assertNotIn('<span class="etiqueta ne">conferir</span>', so_paradas, "só as paradas por decisão")
+        faltam = self.c.get("/setup?aba=requisitos&req=falta").text.split("Requisitos funcionais", 1)[1].split("Requisitos não funcionais", 1)[0]
+        self.assertNotIn("> pronto</td>", faltam)
+        self.assertEqual(self.c.get("/setup?aba=xyz&ferr=<script>").status_code, 200, "aba e filtro inválidos caem no padrão")
+
     def test_leitor_ve_mas_nao_aprova_no_inicio(self):
         self.entrar()
         self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})

@@ -134,3 +134,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.78.0: paridade passo 1: casca (paleta Ctrl+K, gaveta, foco), Início, Estudar, Guardar, Perguntar e Configurações com tudo do protótipo; paridade 0 nessas telas. Próximo: Delegar e Criar.
 - 2026-12-01: v2.79.0: paridade passo 2: Delegar (conversa real do /prompt) e Criar com tudo do protótipo; faltam 935. Próximo: Negócios e Sistemas.
 - 2026-12-01: v2.80.0: paridade passo 3: Negócios e Sistemas com tudo do protótipo; faltam 405. Próximo: Setup.
+- 2026-12-01: v2.81.0: paridade passo 4: Setup com tudo do protótipo; just paridade = 0 na Central inteira (56 telas e abas).

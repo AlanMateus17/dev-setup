@@ -2,6 +2,27 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.81.0] - 2026-12-01
+
+### Adicionado
+- **Paridade, passo 4: o Setup com tudo do protótipo. O `just paridade` dá 0 na Central inteira.** São 56 telas e abas completas: os 1.263 itens que faltavam em 01/12 estão todos na Central.
+  - **Visão geral:**
+    - as receitas por nível;
+    - Backup ("Conferir agora" roda `just validar`) e Serviços ("Ver o que está ligado" roda `just ligado`);
+    - o Modo técnico, com Auditoria, Configurações e as telas antigas.
+  - **Cofre:** abre o cofre de verdade (`/cofre`).
+  - **Custos:** os itens de `data/custos.json`, com a contagem por decisão.
+  - **Ferramentas:**
+    - as ferramentas por perfil e grupo, com filtro na URL (sempre, trabalho, laboratório, sob demanda, paradas por decisão);
+    - "Conferir" (`just validar`) e "Instalar o que falta" (`just instalar`, pede ok).
+  - **Implantação:** a trilha rápida, "Marcar um passo como feito" (`just feito`) e as fases do roteiro.
+  - **Recursos:** principal, reserva e portão de cada tarefa, e "Estimar um modelo" (copia o comando do `tools/ia/cabe.py`).
+  - **Ideias:** as 25 ideias por horizonte, com filtro. "Levar para o plano" avisa que a decisão é sua e que a Central não muda o plano sozinha.
+  - **Requisitos:** papéis, cobertura de `tools/` e `data/`, requisitos funcionais e não funcionais com filtro por estado, e páginas e elementos.
+- As telas antigas montadas em texto para os destinos (`hub`, `tela_destino`, `caixa_pedido`) saem do código: todos os 7 destinos agora usam templates. As rotas antigas (`/comandos`, `/servicos`, `/cofre`, `/roteiro`, `/nucleo`, `/ajuda`, `/estudo`, `/empresas`, `/auditoria`) continuam no ar.
+- Teste `test_setup_do_prototipo`: falha sem a mudança e passa com ela. Confere os filtros na URL e que aba ou filtro inválido cai no padrão.
+- Conferido no navegador: as telas principais em 390 px e 1366 px, sem rolagem lateral.
+
 ## [2.80.0] - 2026-12-01
 
 ### Adicionado

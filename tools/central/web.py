@@ -463,22 +463,6 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         return tela_simples(request, "Ajuda", lambda s: telas.AJUDA)
 
     # ------------------------------------------------------------------ casca (ADR 0027, fase A1): destinos, menu e menu fixo
-    def hub(destino: dict):
-        def gerar(s: dict) -> str:
-            if destino["id"] == "delegar":
-                c = con()
-                try:
-                    recentes = c.execute("SELECT id, texto, origem, tokens, criado FROM central_prompts WHERE organizacao_id = ? "
-                                         "ORDER BY criado DESC LIMIT 10", (s["organizacao_id"],)).fetchall()
-                finally:
-                    c.close()
-                return tela_destino(destino, caixa_pedido(s["csrf"], recentes))
-            return tela_destino(destino)
-
-        async def rota(request: Request):
-            return await run_in_threadpool(tela_simples, request, destino["nome"], gerar)
-        return rota
-
     # ------------------------------------------------------------------ Estudar (fase B2): a tela do protótipo, com dado real
     def com_nucleo(funcao, padrao):
         try:
@@ -571,12 +555,15 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
                        "negocios": ([("rendas", "Rendas"), ("empresas", "Empresas"), ("sites", "Sites de clientes"), ("radar", "Radar de revenda"),
                                      ("investimentos", "Investimentos"), ("clientes", "Clientes")], montar_negocios),
                        "sistemas": ([("projetos", "Projetos"), ("garimpo", "Garimpo"), ("seguranca", "Segurança")], lambda s, c, cat: {}),
+                       "setup": ([("hoje", "Visão geral"), ("cofre", "Cofre"), ("custos", "Custos"), ("ferramentas", "Ferramentas"),
+                                  ("implantacao", "Implantação"), ("recursos", "Recursos"), ("ideias", "Ideias"), ("requisitos", "Requisitos")],
+                                 lambda s, c, cat: {}),
                        "criar": ([("aulas", "Aulas"), ("conteudo", "Conteúdo"), ("livros", "Livros")], montar_criar)}
 
     def pagina_destino(d: dict):
         abas_proprias, montar = PAGINAS_DESTINO[d["id"]]
 
-        def gerar(request: Request, aba: str, filtro: str):
+        def gerar(request: Request, aba: str, filtro: str, filtros: dict):
             s = sessao_de(request)
             if not s:
                 return ir("/login")
@@ -591,15 +578,18 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
                 c.close()
             return HTMLResponse(tela(f"{d['id']}.html", d["nome"], s, n, cat=cat, t=t_, lista_abas=lista, aba=minha.aba_valida(lista, aba),
                                      contagem=minha.contagem(t_["elementos"]), rx=Rx(s["csrf"], dados), filtro=filtro[:60],
-                                     camadas=minha.camadas_da_tela(cat, t_, filtro[:60]), jornadas=minha.jornadas_da_tela(cat, t_), **ctx))
+                                     camadas=minha.camadas_da_tela(cat, t_, filtro[:60]), jornadas=minha.jornadas_da_tela(cat, t_), **filtros, **ctx))
 
-        async def rota(request: Request, aba: str = "", filtro: str = ""):
-            return await run_in_threadpool(gerar, request, aba, filtro)
+        async def rota(request: Request, aba: str = "", filtro: str = "", ferr: str = "todos", ideia: str = "todos", req: str = "todos"):
+            filtros = {"ferr": ferr if ferr in ("todos", "sempre", "trabalho", "laboratorio", "sob-demanda", "parada") else "todos",
+                       "ideia": ideia if ideia in ("todos", "agora", "2027", "futuro") else "todos",
+                       "req": req if req in ("todos", "pronto", "parcial", "falta") else "todos"}
+            return await run_in_threadpool(gerar, request, aba, filtro, filtros)
         return rota
 
     for d in casca.DESTINOS:
         if d["url"] not in ("/", "/estudar"):
-            app.add_api_route(d["url"], pagina_destino(d) if d["id"] in PAGINAS_DESTINO else hub(d), methods=["GET"], include_in_schema=False)
+            app.add_api_route(d["url"], pagina_destino(d), methods=["GET"], include_in_schema=False)
 
     # ------------------------------------------------------------------ páginas transversais do protótipo (fase P1)
     def tela_transversal(request: Request, modelo: str, titulo: str, montar):
@@ -1135,19 +1125,6 @@ def cartao_aprovacao(csrf: str, a, dados: dict, voltar: str) -> str:
             '<button name="acao" value="recusar" class="secundario" formnovalidate>❌ Recusar</button></div></form></div>')
 
 
-def caixa_pedido(csrf: str, recentes) -> str:
-    lista = "".join(f'<li><a href="/prompt/{e(p["id"])}">{e(p["texto"][:70])}</a> '
-                    f'<span class="calmo">· {e(ORIGEM.get(p["origem"], (p["origem"], ""))[0])}</span></li>' for p in recentes)
-    return ('<section class="pedido"><h2>O que você quer fazer?</h2>'
-            '<form method="post" action="/prompt" data-pensando="Pensando… (a IA local pode levar até 1 minuto)">'
-            f'<input type="hidden" name="csrf" value="{e(csrf)}">'
-            '<textarea name="texto" rows="3" maxlength="1000" required placeholder="Ex.: o que estudo hoje? · como está o backup? · '
-            'crie a página de vendas do curso de lógica · lembre que o HD externo está na gaveta"></textarea>'
-            '<button>Enviar</button></form>'
-            '<p class="calmo">Primeiro tento por regra (0 tokens); depois a IA local (R$ 0). Ações que mudam algo pedem o seu ✅.</p>'
-            + (f'<details><summary>Pedidos recentes</summary><ul>{lista}</ul></details>' if recentes else "") + '</section>')
-
-
 def tela_pedido(csrf: str, x, estados: dict) -> str:
     plano = json.loads(x["plano"])
     nome, custo = ORIGEM.get(x["origem"], (x["origem"], ""))
@@ -1212,20 +1189,6 @@ def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None
     return tela("v1.html", titulo, s, pendentes, corpo=Markup(corpo))
 
 
-ROTULO_ESTADO = {"pronto": "pronto", "parcial": "em parte", "falta": "ainda não"}
-
-
-def tela_destino(d: dict, topo: str = "") -> str:
-    """Página de um destino: o trabalho dele, as telas da v1 que moram nele e o que ainda vai ter (de central-telas.json)."""
-    telas_v1 = casca.telas_de(d["id"])
-    lista = ("<section><h2>Telas</h2><ul class=\"guardar\">" + "".join(
-        f'<li><a href="{e(r)}">{e(rot)}</a></li>' for r, rot in telas_v1) + "</ul></section>") if telas_v1 else ""
-    elementos = "".join(f'<li><span class="nivel e-{e(x["estado"])}">{e(ROTULO_ESTADO.get(x["estado"], x["estado"]))}</span> '
-                        f'{e(x["nome"])}</li>' for x in d.get("elementos", []))
-    falta = (f'<section><h2>O que esta área vai ter</h2><ul class="guardar">{elementos}</ul>'
-             '<p class="calmo">Plano completo no protótipo e em docs/central/requisitos.md.</p></section>') if elementos else ""
-    vazio = "" if telas_v1 or topo else '<p class="calmo">Nenhuma tela pronta aqui ainda.</p>'
-    return f'<p class="calmo">{e(d.get("trabalho", ""))}</p>{topo}{lista}{vazio}{falta}'
 
 
 def tela_menu_completo(q: str = "", receitas: dict | None = None) -> str:
