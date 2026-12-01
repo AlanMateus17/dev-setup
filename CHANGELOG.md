@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.70.1] - 2026-12-01
+
+### Corrigido
+- `data/akita/indice.json` ganha os 4 posts do Akita de novembro que o índice ainda não tinha. Eles foram encontrados pelo comando do Akita no notebook:
+  - segurança em apps GUI de Linux (06/11);
+  - LLM Benchmark v5 (20/11);
+  - a suposta prova da hipótese de Riemann (25/11);
+  - Jensen Huang (25/11, vídeo).
+
+  São só título, link, etiquetas e tamanho; nenhum texto do blog entra no repositório. Os documentos gerados não mudam.
+
 ## [2.70.0] - 2026-12-01
 
 ### Adicionado
