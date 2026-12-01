@@ -87,6 +87,21 @@ class TestPrototipo(unittest.TestCase):
         self.assertEqual(drive["escopo"], "drive.readonly")
         self.assertLessEqual(v["lote_maximo"], 500)
 
+    def test_requisitos_completos_e_com_estado(self):
+        estados = ("pronto", "parcial", "falta")
+        self.assertEqual([r["id"] for r in self.d["rf"]], [f"RF{i:02d}" for i in range(1, len(self.d["rf"]) + 1)])
+        self.assertEqual([r["id"] for r in self.d["rnf"]], [f"RNF{i:02d}" for i in range(1, len(self.d["rnf"]) + 1)])
+        for r in self.d["rf"]:
+            self.assertIn(r["estado"], estados, r["id"])
+            self.assertTrue(r["fase"], r["id"])
+        for r in self.d["rnf"]:
+            self.assertIn(r["estado"], estados, r["id"])
+            self.assertTrue(r["meta"], r["id"])
+        for t in self.d["telas"] + self.d["transversais"]:
+            self.assertTrue(t["elementos"], t["id"])
+            self.assertTrue(all(e["estado"] in estados for e in t["elementos"]), t["id"])
+        self.assertEqual({t["id"] for t in self.d["transversais"]}, {"guardar", "perguntar", "auditoria", "configuracoes"})
+
     def test_check_passa_com_arquivo_em_dia(self):
         self.assertEqual(prototipo.SAIDA.read_text(encoding="utf-8"), prototipo.texto(self.d))
         self.assertEqual(prototipo.REQUISITOS.read_text(encoding="utf-8"), prototipo.requisitos(self.d))

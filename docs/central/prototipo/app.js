@@ -84,10 +84,11 @@
   const ANTIGAS = { ensinar: "criar", rendas: "negocios", tecnico: "setup" };
   function montarMenu(rota) {
     const base = rota.split("/")[0];
-    const grupo = ["trilha", "aula", "lab"].includes(base) ? "estudar" : base;
+    const grupo = ["trilha", "aula", "lab"].includes(base) ? "estudar" : base;  // páginas transversais ficam no rodapé do menu
     $("#nav-principal").innerHTML = MENU.map((m) => `<a class="nav" href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("");
     $("#nav-rodape").innerHTML = `<a class="nav" href="#decidir" data-decidir>${ic("bell")}Para você decidir<span class="cont">${decisoes.length}</span></a>`
-      + `<a class="nav" href="#guardar" ${grupo === "guardar" ? 'aria-current="page"' : ""}>${ic("caixa")}Guardar material</a>`;
+      + `<a class="nav" href="#guardar" ${grupo === "guardar" ? 'aria-current="page"' : ""}>${ic("caixa")}Guardar material</a>`
+      + `<a class="nav" href="#perguntar" ${grupo === "perguntar" ? 'aria-current="page"' : ""}>${ic("search")}Perguntar</a>`;
     $("#barra").innerHTML = MENU.filter((m) => m.barra).map((m) => `<a href="#${m.id}" ${m.id === grupo ? 'aria-current="page"' : ""}>${ic(m.ic)}${m.nome}</a>`).join("");
     $("#ponto-decidir").style.display = decisoes.length ? "block" : "none";
   }
@@ -101,7 +102,7 @@
     const onda0 = D.ofertas.filter((o) => o.onda === 0);
     const caixa = `<section class="pedido-topo" aria-label="O que você quer fazer?">
         <form class="caixa-pedido" id="form-inicio"><input id="pedido-inicio" placeholder="O que você quer fazer? Ex.: guardar um material, o que estudo hoje?" aria-label="O que você quer fazer?" autocomplete="off"><button class="btn p" type="submit">${ic("send")}Pedir</button></form>
-        <div class="chips">${["o que estudo hoje?", "guardar um material", "abrir rendas", "como está o backup?"].map((c) => `<button class="chip" type="button" data-chip-inicio="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+        <div class="chips">${["o que estudo hoje?", "guardar um material", "perguntar aos materiais", "abrir rendas"].map((c) => `<button class="chip" type="button" data-chip-inicio="${esc(c)}">${esc(c)}</button>`).join("")}</div>
         <div class="resposta-inicio" id="resposta-inicio"></div></section>`;
     const heroi = `<section class="heroi" aria-labelledby="continuar">
         <div><span class="rotulo">Continue de onde parou · ${esc(nomeTrilha(a.trilha))}</span>
@@ -397,6 +398,7 @@
 
   function rotear(texto) {
     const t = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (/perguntar|pergunta aos|nos meus materiais/.test(t)) return "#perguntar";
     if (/guardar|material|arquivo|upload|subir arquivo/.test(t)) return "#guardar";
     const alvo = MENU.concat([{ id: "setup", nome: "modo tecnico" }, { id: "negocios", nome: "rendas" }, { id: "criar", nome: "aulas" }]).find((m) => t.includes(m.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) && /abrir|ir para|ver|mostrar|tela/.test(t));
     return alvo ? "#" + alvo.id : null;
@@ -449,7 +451,12 @@
           <ol>${fl.passos.map((p) => `<li><strong>${esc((blocoPorId[p.bloco] || {}).rotulo || p.bloco)}</strong> · ${esc(p.descricao)}</li>`).join("")}</ol>
           <div style="padding:0 16px 16px"><button class="btn pq p" type="button" data-jornada="${esc(fl.titulo)}">${ic("send", "i16")}Pedir o próximo passo</button></div></details>`; }).join("")}`;
   }
-  function cabecalho(id, sub) { const t = TELA(id); return `<h1>${esc(t.nome)}</h1><p class="sub">${esc(sub || t.trabalho)}</p>`; }
+  const MARCA = { pronto: '<i class="bolinha pronto" aria-hidden="true"></i>', parcial: '<i class="bolinha parcial" aria-hidden="true"></i>', falta: '<i class="bolinha falta" aria-hidden="true"></i>' };
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  function contagem(els) { const c = { pronto: 0, parcial: 0, falta: 0 }; els.forEach((e) => c[e.estado]++); return c; }
+  function selo(els) { const c = contagem(els);
+    return `<a class="selo-estado" href="#setup" data-ir-requisitos title="Ver todos os requisitos">${MARCA.pronto} ${plural(c.pronto, "pronto", "prontos")} · ${MARCA.parcial} ${plural(c.parcial, "parcial", "parciais")} · ${MARCA.falta} ${c.falta === 1 ? "1 falta" : c.falta + " faltam"}</a>`; }
+  function cabecalho(id, sub) { const t = TELA(id); return `<h1>${esc(t.nome)}</h1><p class="sub" style="margin-bottom:8px">${esc(sub || t.trabalho)}</p>${selo(t.elementos)}`; }
 
   telas.criar = () => cabecalho("criar") + comAbas("criar", [
     ["aulas", "Aulas", () => { const comAula = Object.values(assuntos).filter((a) => a.escrito);
@@ -502,12 +509,59 @@
         ${["Clone num container Podman sem internet e sem as suas chaves", "tree-sitter recorta só o que foi pedido", "O agente escreve os testes; se falhar, próximo candidato", "Syft (SBOM), ScanCode (licença), OSV-Scanner e Trivy (vulnerabilidades), Semgrep e gitleaks", "PR em rascunho com src/lib/vendor/, licença e origem; o merge é seu"].map((t, i) => `<li><span class="estado livre">${i + 1}</span><div class="cresce">${t}</div></li>`).join("")}</ol></section>`;
   }
 
+  let filtroReq = "todos";
+  function tabelaRequisitos() {
+    const ok = (e) => filtroReq === "todos" || e === filtroReq;
+    const c = contagem(D.rf);
+    const filtros = [["todos", "Todos"], ["pronto", `${MARCA.pronto} Prontos`], ["parcial", `${MARCA.parcial} Parciais`], ["falta", `${MARCA.falta} Faltam`]];
+    return `<h2 style="margin-top:24px">Requisitos funcionais <small style="color:var(--texto-2);font:400 13px var(--fonte)">${c.pronto} prontos · ${c.parcial} parciais · ${c.falta} faltam</small></h2>
+      <div class="chips" role="group" aria-label="Filtrar por estado" style="margin:0 0 12px">${filtros.map(([id, n]) => `<button class="chip" type="button" data-filtro-req="${id}" aria-pressed="${id === filtroReq}">${n}</button>`).join("")}</div>
+      <table class="tabela cartao"><thead><tr><th>ID</th><th>Requisito</th><th>Estado</th><th>Fase</th></tr></thead><tbody>${D.rf.filter((r) => ok(r.estado)).map((r) => `<tr><td class="num">${r.id}</td><td>${esc(r.texto)}<br><small style="color:var(--texto-2)">${esc(r.grupo)}</small></td><td>${MARCA[r.estado]} ${r.estado}</td><td><span class="etiqueta ne">${esc(r.fase)}</span></td></tr>`).join("")}</tbody></table>
+      <h2 style="margin-top:24px">Requisitos não funcionais</h2>
+      <table class="tabela cartao"><thead><tr><th>ID</th><th>Tipo e requisito</th><th>Meta</th><th>Estado</th></tr></thead><tbody>${D.rnf.filter((r) => ok(r.estado)).map((r) => `<tr><td class="num">${r.id}</td><td><strong>${esc(r.tipo)}</strong><br><small>${esc(r.requisito)}</small></td><td><small>${esc(r.meta)}</small></td><td>${MARCA[r.estado]} ${r.estado}</td></tr>`).join("")}</tbody></table>
+      <h2 style="margin-top:24px">Páginas e elementos</h2>
+      <div class="grade g-cards">${D.telas.concat(D.transversais).map((t) => { const els = t.elementos.filter((e) => ok(e.estado)); return els.length ? `<section class="cartao"><h3>${esc(t.nome)}</h3><ul class="lista">${els.map((e) => `<li style="padding:6px 0">${MARCA[e.estado]} <small>${esc(e.nome)}</small></li>`).join("")}</ul></section>` : ""; }).join("")}</div>
+      <p style="font-size:13px;color:var(--texto-2);margin-top:12px">Em toda página: ${D.elementos_comuns.map(esc).join(" · ")}.</p>`;
+  }
+  const TRANSV = (id) => D.transversais.find((t) => t.id === id);
+  function cabecalhoT(id) { const t = TRANSV(id); return `<h1>${esc(t.nome)}</h1><p class="sub" style="margin-bottom:8px">${esc(t.trabalho)}</p>${selo(t.elementos)}`; }
+
+  telas.perguntar = () => cabecalhoT("perguntar") + `
+    <section class="cartao"><h2>${ic("search", "i16")} Pergunte aos seus materiais</h2>
+      <form class="caixa-pedido" style="margin-top:0" data-perguntar><input id="pergunta" placeholder="Ex.: onde explico complemento de dois nas minhas notas?" aria-label="Pergunta" autocomplete="off"><button class="btn p" type="submit">${ic("search", "i16")}Perguntar</button></form>
+      <p style="font-size:13px;color:var(--texto-2);margin:8px 0 0">Fase P0 (falta): a IA local responde só com o que está em ~/AMtech, citando arquivo e página; o fontes citar confere cada trecho. Resposta sem citação não vale para conteúdo.</p></section>
+    <section class="cartao" style="margin-top:16px"><div class="topo-c"><h2 style="margin:0">Como a resposta vai aparecer</h2><span class="exemplo">exemplo</span></div>
+      <p>Resposta curta, com cada frase ligada à fonte.</p>
+      <ul class="lista"><li>${ic("artigo", "i16")}<div class="cresce"><strong>notas/0.5-representacao.md</strong><br><small>seção “Complemento de dois”, linhas 40 a 58 · trecho conferido</small></div></li>
+      <li>${ic("book", "i16")}<div class="cresce"><strong>Livro que você tem, cap. 2</strong><br><small>página 37 · só o trecho citado, nunca o livro inteiro</small></div></li></ul></section>`;
+
+  telas.auditoria = () => cabecalhoT("auditoria") + `
+    <section class="cartao"><div class="topo-c"><h2 style="margin:0">Últimas ações</h2><span class="exemplo">exemplo</span></div>
+      <table class="tabela"><thead><tr><th>Quando</th><th>Quem</th><th>O quê</th><th>Resultado</th></tr></thead><tbody>
+      ${[["hoje 06:12", "você (celular)", "aprovou just backup", "ok"], ["hoje 06:10", "setup", "resumo da manhã", "ok"], ["ontem 23:15", "setup", "varredura das pastas (M1)", "38 novos"], ["ontem 22:30", "setup", "backup diário", "ok"]].map((l) => `<tr>${l.map((x, i) => `<td>${i === 3 ? `<span class="etiqueta ok">${esc(x)}</span>` : esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <p style="font-size:13px;color:var(--texto-2)">Na v1 a trilha já é assinada (HMAC) e conferida na tela; o filtro por área e pessoa é parcial e a exportação falta.</p></section>`;
+
+  telas.configuracoes = () => cabecalhoT("configuracoes") + `
+    <div class="grade g2" style="align-items:start">
+      <section class="cartao"><h2>${ic("sidebar", "i16")} Aparência e rotina</h2><ul class="lista">
+        <li><div class="cresce">Menu fixo neste aparelho</div><button class="btn pq" type="button" data-menu-config>${menuFixo ? "Ligado" : "Desligado"}</button></li>
+        <li><div class="cresce">Silêncio das 22h30 às 6h30 e no domingo<br><small>parcial: a tela já mostra; os avisos ainda não respeitam</small></div><span class="etiqueta al">parcial</span></li></ul></section>
+      <section class="cartao"><h2>${ic("lock", "i16")} Acesso</h2><ul class="lista">
+        <li><div class="cresce">Usuários, papéis e organizações<br><small>dono, leitor e bot no banco desde a v1</small></div><span class="etiqueta al">parcial</span></li>
+        <li><div class="cresce">Aparelhos e sessões abertas</div><span class="etiqueta er">falta</span></li>
+        <li><div class="cresce">Login forte (código de 6 dígitos ou passkey)<br><small>obrigatório antes da caixa postal</small></div><span class="etiqueta er">falta</span></li></ul></section>
+      <section class="cartao"><h2>${ic("fora", "i16")} Conexões</h2><ul class="lista">
+        <li><div class="cresce">Google (Drive só leitura, Agenda só leitura)</div><span class="etiqueta er">falta</span></li>
+        <li><div class="cresce">GitHub (token só leitura)</div><span class="etiqueta er">falta</span></li>
+        <li><div class="cresce">E-mails pessoais (mbsync)</div><span class="etiqueta er">falta</span></li></ul></section>
+    </div>`;
+
   telas.setup = () => cabecalho("setup") + comAbas("setup", [
     ["hoje", "Visão geral", () => `<div class="grade g4">${Object.entries(D.receitas.por_nivel).map(([k, v]) => `<div class="cartao"><span class="rotulo">${esc(NIVEL_ROT[k] || "proibidas (não aparecem)")}</span><p class="num" style="font-size:24px;margin:4px 0">${v}</p></div>`).join("")}</div>
       <div class="grade g3" style="margin-top:16px">
         <section class="cartao"><h2>${ic("rotate", "i16")} Backup</h2><p style="color:var(--texto-2)">restic todo dia às 22h30; cópia no HD externo por <code class="cmd">just backup-externo</code>.</p><button class="btn pq p" type="button" data-receita="validar">Conferir agora</button></section>
         <section class="cartao"><h2>${ic("terminal", "i16")} Serviços</h2><p style="color:var(--texto-2)">Perfis sempre, trabalho, sob demanda e laboratório; portas só em 127.0.0.1.</p><button class="btn pq p" type="button" data-receita="ligado">Ver o que está ligado</button></section>
-        <section class="cartao"><h2>${ic("wrench", "i16")} Modo técnico</h2><p style="color:var(--texto-2)">As telas da Central v1 (Comandos, Serviços, Auditoria, Núcleo, Roteiro, Ajuda) continuam para quando algo der errado.</p></section></div>`],
+        <section class="cartao"><h2>${ic("wrench", "i16")} Modo técnico</h2><p style="color:var(--texto-2)">As telas da Central v1 (Comandos, Serviços, Auditoria, Núcleo, Roteiro, Ajuda) continuam para quando algo der errado.</p><div class="linha"><a class="btn pq" href="#auditoria">${ic("rotate", "i16")}Auditoria</a><a class="btn pq" href="#configuracoes">${ic("wrench", "i16")}Configurações</a></div></section></div>`],
     ["cofre", "Cofre", () => `<section class="cartao" style="max-width:640px"><h2>${ic("lock", "i16")} Cofre (KeePassXC)</h2>
         <p style="color:var(--texto-2)">A Central lê o seu cofre .kdbx pelo keepassxc-cli e não guarda nada (ADR 0025). Desbloqueio por sessão, de 5 a 60 min; no celular, cada senha pede a senha mestra de novo; 5 erros trancam por 15 min. Nunca vai para a caixa postal.</p>
         <button class="btn p" type="button" data-toast="No protótipo o cofre não abre. Na Central do notebook, o botão pede a senha mestra numa janela própria.">${ic("lock", "i16")}Abrir o cofre</button></section>`],
@@ -522,6 +576,7 @@
           <div class="cartao"><span class="rotulo">Jornadas com tela</span><p class="num" style="font-size:24px;margin:4px 0">${D.fluxos.length}/${D.fluxos.length}</p></div>
           <div class="cartao"><span class="rotulo">Papéis</span><p class="num" style="font-size:24px;margin:4px 0">${n.atendido} · ${n.parcial} · ${n.falta}</p><small style="color:var(--texto-2)">atendido · parcial · falta</small></div></div>
         <table class="tabela cartao"><thead><tr><th>Papel</th><th>Requisito</th><th>No protótipo</th><th>O que falta</th></tr></thead><tbody>${D.papeis.map((p) => `<tr><td><strong>${esc(p.papel)}</strong></td><td>${esc(p.requisito)}</td><td><span class="etiqueta ${{ atendido: "ok", parcial: "al", falta: "er" }[p.prototipo]}">${p.prototipo}</span></td><td><small>${esc(p.falta)}</small></td></tr>`).join("")}</tbody></table>
+        ${tabelaRequisitos()}
         <p style="font-size:13px;color:var(--texto-2)">Matriz completa: docs/central/requisitos.md (gerada de data/central-telas.json; o teste falha se uma camada, receita ou jornada ficar sem tela).</p>`; }],
   ]);
 
@@ -577,7 +632,7 @@
     const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); const b = n(q.trim());
     const telasL = MENU.map((m) => ({ rot: m.nome, dica: "tela", ir: "#" + m.id, ic: m.ic }));
     const blocosL = b.length >= 2 ? D.blocos.map((x) => ({ rot: x.rotulo, dica: camadaPorId[x.camada].titulo, ir: "#bloco/" + x.id, ic: "layers" })) : [];
-    const acoes = [{ rot: "Guardar material", dica: "ação", ir: "#guardar", ic: "caixa" }, { rot: menuFixo ? "Desligar o menu fixo" : "Ligar o menu fixo", dica: "ação", ir: "#menu", ic: "sidebar" }, { rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
+    const acoes = [{ rot: "Perguntar aos seus materiais", dica: "página", ir: "#perguntar", ic: "search" }, { rot: "Auditoria", dica: "página", ir: "#auditoria", ic: "rotate" }, { rot: "Configurações", dica: "página", ir: "#configuracoes", ic: "wrench" }, { rot: "Requisitos da Central", dica: "página", ir: "#requisitos", ic: "check" }, { rot: "Guardar material", dica: "ação", ir: "#guardar", ic: "caixa" }, { rot: menuFixo ? "Desligar o menu fixo" : "Ligar o menu fixo", dica: "ação", ir: "#menu", ic: "sidebar" }, { rot: "Para você decidir", dica: "ação", ir: "#decidir", ic: "bell" }, { rot: "Modo foco no assunto atual", dica: "ação", ir: "#foco", ic: "focus" }];
     const as = Object.values(assuntos).map((a) => ({ rot: `${a.id} · ${a.titulo}`, dica: nomeTrilha(a.trilha), ir: "#aula/" + a.id, ic: situacao(a) === "trancado" ? "lock" : "book" }));
     resultados = telasL.concat(acoes, as, blocosL).filter((r) => !b || n(r.rot + " " + r.dica).includes(b)).slice(0, 12); sel = 0; pintarPaleta();
   }
@@ -589,6 +644,7 @@
     if (destino === "#decidir") return abrirGaveta(true);
     if (destino === "#foco") return abrirFoco(atual);
     if (destino === "#menu") return alternarMenu();
+    if (destino === "#requisitos") { abaDe.setup = "requisitos"; location.hash = "#setup"; render(); return; }
     if (destino.startsWith("#bloco/")) { const bl = blocoPorId[destino.slice(7)]; const t = D.telas.find((x) => x.camadas.includes(bl.camada));
       abaDe[t.id] = "camadas"; filtroCamadas = bl.rotulo; location.hash = "#" + t.id; return; }
     location.hash = destino;
@@ -616,7 +672,7 @@
     montarMenu(rota); pintarIcones();
     const h = new Date().getHours() * 60 + new Date().getMinutes();
     $("#silencio").classList.toggle("ligado", h >= 22 * 60 + 30 || h < 6 * 60 + 30 || new Date().getDay() === 0);
-    document.title = (MENU.find((m) => m.id === base)?.nome || ({ aula: "Aula", trilha: "Trilha", lab: "Laboratório", guardar: "Guardar material" }[base] || "Minha AMtech")) + " · Minha AMtech";
+    document.title = (MENU.find((m) => m.id === base)?.nome || ({ aula: "Aula", trilha: "Trilha", lab: "Laboratório", guardar: "Guardar material", perguntar: "Perguntar", auditoria: "Auditoria", configuracoes: "Configurações" }[base] || "Minha AMtech")) + " · Minha AMtech";
   }
   let rotaAnterior = ""; let proximoPasso = null;
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-ir-passo]"); if (a) proximoPasso = Number(a.dataset.irPasso); }, true);
@@ -624,9 +680,12 @@
 
   // Delegação de eventos: nada de onclick no HTML (CSP)
   document.addEventListener("click", (e) => {
-    const el = e.target.closest("[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
+    const el = e.target.closest("[data-filtro-req],[data-menu-config],[data-ir-requisitos],[data-receita],[data-jornada],[data-chip-inicio],[data-guardar],[data-aba],[data-passo],[data-foco],[data-decidir],[data-aprovar],[data-recusar],[data-toast],[data-chip],[data-ir],[data-marcar],[data-rodar],[data-lab-subir],[data-ancora],[data-filtro]");
     if (!el) return;
-    if (el.dataset.receita) rodarReceita(el.dataset.receita);
+    if (el.dataset.filtroReq) { filtroReq = el.dataset.filtroReq; render(); $(`[data-filtro-req="${filtroReq}"]`).focus(); }
+    else if (el.hasAttribute("data-menu-config")) alternarMenu();
+    else if (el.hasAttribute("data-ir-requisitos")) { e.preventDefault(); abaDe.setup = "requisitos"; filtroReq = "todos"; location.hash = "#setup"; render(); }
+    else if (el.dataset.receita) rodarReceita(el.dataset.receita);
     else if (el.dataset.jornada) { abaDe.delegar = "conversa"; location.hash = "#delegar"; setTimeout(() => { $("#pedido").value = "Próximo passo da jornada: " + el.dataset.jornada; $("#pedido").focus(); }, 60); }
     else if (el.dataset.chipInicio) { $("#pedido-inicio").value = el.dataset.chipInicio; $("#form-inicio").requestSubmit(); }
     else if (el.hasAttribute("data-guardar")) { const n = arquivos.length; const resumo = DESTINOS.filter((d) => arquivos.some((f) => f.destino === d.id)).map((d) => d.nome).join(", "); arquivos = []; pintarArquivos(); toast(`No real: <code>just guardar</code> move ${n} arquivo(s) para ${esc(resumo)}, registra no núcleo e vai para a auditoria.`); }
@@ -678,6 +737,7 @@
     } else toast(`No real: <code>${esc(l.subir)}</code> (roda direto e vai para a auditoria).`);
   }
   document.addEventListener("submit", (e) => {
+    if (e.target.matches("[data-perguntar]")) { e.preventDefault(); toast("Fase P0 (falta): a IA local vai responder só com os seus materiais, citando arquivo e página. Abaixo, um exemplo de como aparece."); return; }
     if (e.target.matches("[data-garimpo]")) { e.preventDefault(); const v = $("#garimpo-pedido").value.trim(); if (!v) return;
       toast(`No real (fase G1): <code>just garimpar</code> busca “${esc(v)}” e grava o relatório no Núcleo. Abaixo, um exemplo de como ele aparece.`); return; }
     if (e.target.id === "form-inicio") {

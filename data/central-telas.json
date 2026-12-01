@@ -1,71 +1,854 @@
 {
-  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py.",
+  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py. Elementos, transversais, requisitos funcionais (RF) e não funcionais (RNF) têm estado pronto, parcial ou falta e entram na matriz gerada.",
   "destinos": [
     {
-      "id": "inicio", "nome": "Início", "icone": "home", "barra": true,
+      "id": "inicio",
+      "nome": "Início",
+      "icone": "home",
+      "barra": true,
       "trabalho": "O que importa agora, em menos de 1 minuto: pedir, decidir e continuar.",
       "camadas": [],
-      "receitas": ["agora", "decisoes", "feito", "progresso", "rapido", "tarefas", "buscar", "lembrar"],
-      "fluxos": []
+      "receitas": [
+        "agora",
+        "decisoes",
+        "feito",
+        "progresso",
+        "rapido",
+        "tarefas",
+        "buscar",
+        "lembrar"
+      ],
+      "fluxos": [],
+      "elementos": [
+        {
+          "nome": "Caixa de pedido",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Para você decidir",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Continuar o estudo",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Saúde dos serviços",
+          "estado": "falta"
+        },
+        {
+          "nome": "Agenda do dia real",
+          "estado": "falta"
+        },
+        {
+          "nome": "Avisos da noite",
+          "estado": "parcial"
+        }
+      ]
     },
     {
-      "id": "delegar", "nome": "Delegar", "icone": "send", "barra": true,
+      "id": "delegar",
+      "nome": "Delegar",
+      "icone": "send",
+      "barra": true,
       "trabalho": "Pedir em português e acompanhar: regra fixa (0 tokens) → IA local (R$ 0) → decisão sua.",
-      "camadas": ["ia", "chat", "clc"],
-      "receitas": ["pedir", "fila", "motor", "motor-relatorio", "motor-ok", "motor-refazer", "motor-custo", "triagem", "arquiteto", "arquiteto-claude", "conversa"],
-      "fluxos": ["dev"]
+      "camadas": [
+        "ia",
+        "chat",
+        "clc"
+      ],
+      "receitas": [
+        "pedir",
+        "fila",
+        "motor",
+        "motor-relatorio",
+        "motor-ok",
+        "motor-refazer",
+        "motor-custo",
+        "triagem",
+        "arquiteto",
+        "arquiteto-claude",
+        "conversa"
+      ],
+      "fluxos": [
+        "dev"
+      ],
+      "elementos": [
+        {
+          "nome": "Conversa",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Degrau usado (regra, IA local, decisão)",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Passos, diff, testes e custo de cada pedido",
+          "estado": "falta"
+        },
+        {
+          "nome": "Parar e refazer",
+          "estado": "falta"
+        },
+        {
+          "nome": "Histórico de pedidos",
+          "estado": "parcial"
+        }
+      ]
     },
     {
-      "id": "estudar", "nome": "Estudar", "icone": "book", "barra": true,
+      "id": "estudar",
+      "nome": "Estudar",
+      "icone": "book",
+      "barra": true,
       "trabalho": "O bloco das 6h sem terminal: trilhas, aula, laboratório, revisão e carreira.",
-      "camadas": ["est"],
-      "receitas": ["professor", "professor-mapa", "recrutador", "akita", "livros", "fontes", "diag", "erro", "erros", "atrito", "atritos", "colher", "ficha"],
-      "fluxos": ["estudo", "vaga", "lab", "reversa", "estudar-atacar", "treino"]
+      "camadas": [
+        "est"
+      ],
+      "receitas": [
+        "professor",
+        "professor-mapa",
+        "recrutador",
+        "akita",
+        "livros",
+        "fontes",
+        "diag",
+        "erro",
+        "erros",
+        "atrito",
+        "atritos",
+        "colher",
+        "ficha"
+      ],
+      "fluxos": [
+        "estudo",
+        "vaga",
+        "lab",
+        "reversa",
+        "estudar-atacar",
+        "treino"
+      ],
+      "elementos": [
+        {
+          "nome": "Jornada e trilhas",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Aula com videoaula, artigo e laboratório",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Modo foco",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Revisões (Anki)",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Certificações",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Agenda da Licenciatura",
+          "estado": "falta"
+        },
+        {
+          "nome": "Recrutador (respostas de entrevista)",
+          "estado": "parcial"
+        }
+      ]
     },
     {
-      "id": "criar", "nome": "Criar", "icone": "cap", "barra": true,
+      "id": "criar",
+      "nome": "Criar",
+      "icone": "cap",
+      "barra": true,
       "trabalho": "Aulas da escola, conteúdo seu, livros da Editora e produtos, a partir do que você estudou.",
-      "camadas": ["cont", "editora", "prod"],
-      "receitas": ["diagrama"],
-      "fluxos": ["livro", "capitulo", "imagem", "conteudo", "venda", "auto"]
+      "camadas": [
+        "cont",
+        "editora",
+        "prod"
+      ],
+      "receitas": [
+        "diagrama"
+      ],
+      "fluxos": [
+        "livro",
+        "capitulo",
+        "imagem",
+        "conteudo",
+        "venda",
+        "auto"
+      ],
+      "elementos": [
+        {
+          "nome": "Aulas para liberar",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Calendário de publicação",
+          "estado": "falta"
+        },
+        {
+          "nome": "Portão de qualidade antes de publicar",
+          "estado": "falta"
+        },
+        {
+          "nome": "Livros por capítulo",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Produtos e ofertas",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Banco de mídia",
+          "estado": "falta"
+        }
+      ]
     },
     {
-      "id": "negocios", "nome": "Negócios", "icone": "trend", "barra": true,
+      "id": "negocios",
+      "nome": "Negócios",
+      "icone": "trend",
+      "barra": true,
       "trabalho": "Estou ganhando mais com menos horas? Rendas, clientes, vendas, marketing, sites e finanças.",
-      "camadas": ["neg", "venda", "mkt", "pub", "web", "emp", "oper"],
-      "receitas": ["site", "vitrine"],
-      "fluxos": ["free", "medir", "negocio", "dados", "acervo", "comeco", "pentest", "obra"]
+      "camadas": [
+        "neg",
+        "venda",
+        "mkt",
+        "pub",
+        "web",
+        "emp",
+        "oper"
+      ],
+      "receitas": [
+        "site",
+        "vitrine"
+      ],
+      "fluxos": [
+        "free",
+        "medir",
+        "negocio",
+        "dados",
+        "acervo",
+        "comeco",
+        "pentest",
+        "obra"
+      ],
+      "elementos": [
+        {
+          "nome": "Rendas por estágio",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Clientes: funil, proposta, contrato, entrega, NPS",
+          "estado": "falta"
+        },
+        {
+          "nome": "Vendas e cobrança",
+          "estado": "falta"
+        },
+        {
+          "nome": "Marketing e campanhas",
+          "estado": "falta"
+        },
+        {
+          "nome": "Sites dos clientes no ar",
+          "estado": "falta"
+        },
+        {
+          "nome": "Finanças e carnê-leão",
+          "estado": "falta"
+        },
+        {
+          "nome": "Revisão da semana",
+          "estado": "falta"
+        }
+      ]
     },
     {
-      "id": "sistemas", "nome": "Sistemas", "icone": "code", "barra": false,
+      "id": "sistemas",
+      "nome": "Sistemas",
+      "icone": "code",
+      "barra": false,
       "trabalho": "Construir e entregar: AM Gestão, repositórios, CI, containers, nuvem e observabilidade.",
-      "camadas": ["app", "nuvem", "cnt", "obs", "dados"],
-      "receitas": ["aprovar", "repos-visibilidade", "ci-local", "check", "coerencia", "docs"],
-      "fluxos": []
+      "camadas": [
+        "app",
+        "nuvem",
+        "cnt",
+        "obs",
+        "dados"
+      ],
+      "receitas": [
+        "aprovar",
+        "repos-visibilidade",
+        "ci-local",
+        "check",
+        "coerencia",
+        "docs"
+      ],
+      "fluxos": [],
+      "elementos": [
+        {
+          "nome": "Projetos",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Nota de qualidade de cada repositório",
+          "estado": "falta"
+        },
+        {
+          "nome": "PRs e fila",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Garimpo",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Deploys",
+          "estado": "falta"
+        },
+        {
+          "nome": "Erros em produção",
+          "estado": "falta"
+        },
+        {
+          "nome": "Modelos de projeto novo",
+          "estado": "falta"
+        }
+      ]
     },
     {
-      "id": "setup", "nome": "Setup", "icone": "wrench", "barra": false,
+      "id": "setup",
+      "nome": "Setup",
+      "icone": "wrench",
+      "barra": false,
       "trabalho": "Operar o setup no mínimo de tempo: serviços, backup, cofre, segurança, máquina, casa e custos.",
-      "camadas": ["hw", "seg", "win", "lin"],
-      "receitas": ["backup", "backup-externo", "bootstrap-simular", "validar", "verificar", "ligar", "desligar", "ligado", "servico", "instalar", "extensoes-wsl", "lab-fechar", "os-simular", "vault-espelho", "senhas", "senhas-lista", "cofre-fechar", "default"],
-      "fluxos": ["voz-casa"]
+      "camadas": [
+        "hw",
+        "seg",
+        "win",
+        "lin"
+      ],
+      "receitas": [
+        "backup",
+        "backup-externo",
+        "bootstrap-simular",
+        "validar",
+        "verificar",
+        "ligar",
+        "desligar",
+        "ligado",
+        "servico",
+        "instalar",
+        "extensoes-wsl",
+        "lab-fechar",
+        "os-simular",
+        "vault-espelho",
+        "senhas",
+        "senhas-lista",
+        "cofre-fechar",
+        "default"
+      ],
+      "fluxos": [
+        "voz-casa"
+      ],
+      "elementos": [
+        {
+          "nome": "Visão geral",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Serviços liga e desliga",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Backup e teste de restauração",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Cofre",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Custos",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Requisitos",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Segurança e laboratório de pentest",
+          "estado": "falta"
+        },
+        {
+          "nome": "Casa (Jarvis)",
+          "estado": "falta"
+        },
+        {
+          "nome": "Máquina e disco",
+          "estado": "falta"
+        }
+      ]
     }
   ],
   "papeis": [
-    {"papel": "Product Owner", "requisito": "Abrir no notebook ou no celular e, em menos de 1 minuto, ver o que espera você, aprovar ou recusar e rodar o que mais usa.", "prototipo": "atendido", "falta": "Medir o minuto com você usando a Central de verdade (2 semanas de uso entre fases)."},
-    {"papel": "Arquiteto de Software", "requisito": "Uma fonte para cada coisa: telas (data/central-telas.json), materiais, laboratórios, allowlist; decisões em ADR.", "prototipo": "atendido", "falta": "Unificar as cores de data/marcas/amtech.json e do Aura com a marca AMTECH (ADR 0028, PR próprio)."},
-    {"papel": "UX/UI Designer", "requisito": "pt-BR, uma ação principal por tela, erro diz o que fazer, 390 px, menu fixo opcional, conversa no centro.", "prototipo": "atendido", "falta": "Teste com você no celular de verdade."},
-    {"papel": "Desenvolvedor Back-end", "requisito": "Telas leem data/*.json e nucleo.db por funções que devolvem dados; templates Jinja2; nada executa fora da allowlist.", "prototipo": "falta", "falta": "Fase A1: telas.py em Jinja2 lendo data/central-telas.json."},
-    {"papel": "Desenvolvedor Front-end", "requisito": "390 px sem rolagem lateral, foco visível, contraste ≥ 4,5:1, alvo de 44 px, JS só de arquivo (CSP), PWA.", "prototipo": "parcial", "falta": "Service worker da casca (PWA) e fonte Space Grotesk servida localmente."},
-    {"papel": "DBA", "requisito": "central_preferencias (menu por aparelho), materiais e progresso no nucleo.db, migrações numeradas, banco no backup.", "prototipo": "falta", "falta": "Migrações 3 e 4 da Central."},
-    {"papel": "QA / Testador", "requisito": "Teste que falha sem a mudança; just check verde; fluxos ponta a ponta no navegador.", "prototipo": "parcial", "falta": "O teste de navegador (tools/central/e2e_prototipo.py) roda no notebook, não no CI."},
-    {"papel": "DevOps / SRE", "requisito": "Caixa postal sobe e para por comando, com limite de memória, no just validar e no resumo da manhã.", "prototipo": "falta", "falta": "Depende da conta da Oracle (ADR 0027)."},
-    {"papel": "Segurança e LGPD", "requisito": "Só 127.0.0.1 ou Tailscale; nenhum dado de aluno; cofre só no notebook; materiais fora do Git; caixa postal sem execução.", "prototipo": "atendido", "falta": "Revisar a caixa postal com o atacante do lab antes de ligar."},
-    {"papel": "Redator Técnico", "requisito": "CHANGELOG, ESTADO e a matriz de requisitos gerada (docs/central/requisitos.md), sem editar arquivo gerado.", "prototipo": "atendido", "falta": "—"},
-    {"papel": "Engenheiro de Plataforma", "requisito": "Pasta Entrada do Syncthing, chave HMAC e serviço da caixa postal por script idempotente com --simular.", "prototipo": "falta", "falta": "Script na fase da caixa postal."},
-    {"papel": "Gerente de Release", "requisito": "Uma versão por PR; tag depois do merge; branch apagada.", "prototipo": "atendido", "falta": "—"},
-    {"papel": "Engenheiro de IA / LLMOps", "requisito": "Delegar mostra o degrau (regra, IA local, decisão) e o custo de cada pedido; rota local para o que é sensível.", "prototipo": "parcial", "falta": "Custo real por pedido vindo de central_prompts."},
-    {"papel": "FinOps", "requisito": "Custo do mês (assinaturas, IA, nuvem) visível no Setup e dentro do teto; caixa postal a R$ 0.", "prototipo": "parcial", "falta": "Valores reais medidos (data/custos.json tem a decisão de cada item, não o valor)."},
-    {"papel": "Analista de Negócios / Growth", "requisito": "Cada oferta com a métrica da semana na tela Negócios; horas no setup × horas em renda.", "prototipo": "parcial", "falta": "Números reais (ActivityWatch e vendas) na fase A4."}
+    {
+      "papel": "Product Owner",
+      "requisito": "Abrir no notebook ou no celular e, em menos de 1 minuto, ver o que espera você, aprovar ou recusar e rodar o que mais usa.",
+      "prototipo": "atendido",
+      "falta": "Medir o minuto com você usando a Central de verdade (2 semanas de uso entre fases)."
+    },
+    {
+      "papel": "Arquiteto de Software",
+      "requisito": "Uma fonte para cada coisa: telas (data/central-telas.json), materiais, laboratórios, allowlist; decisões em ADR.",
+      "prototipo": "atendido",
+      "falta": "Unificar as cores de data/marcas/amtech.json e do Aura com a marca AMTECH (ADR 0028, PR próprio)."
+    },
+    {
+      "papel": "UX/UI Designer",
+      "requisito": "pt-BR, uma ação principal por tela, erro diz o que fazer, 390 px, menu fixo opcional, conversa no centro.",
+      "prototipo": "atendido",
+      "falta": "Teste com você no celular de verdade."
+    },
+    {
+      "papel": "Desenvolvedor Back-end",
+      "requisito": "Telas leem data/*.json e nucleo.db por funções que devolvem dados; templates Jinja2; nada executa fora da allowlist.",
+      "prototipo": "falta",
+      "falta": "Fase A1: telas.py em Jinja2 lendo data/central-telas.json."
+    },
+    {
+      "papel": "Desenvolvedor Front-end",
+      "requisito": "390 px sem rolagem lateral, foco visível, contraste ≥ 4,5:1, alvo de 44 px, JS só de arquivo (CSP), PWA.",
+      "prototipo": "parcial",
+      "falta": "Service worker da casca (PWA) e fonte Space Grotesk servida localmente."
+    },
+    {
+      "papel": "DBA",
+      "requisito": "central_preferencias (menu por aparelho), materiais e progresso no nucleo.db, migrações numeradas, banco no backup.",
+      "prototipo": "falta",
+      "falta": "Migrações 3 e 4 da Central."
+    },
+    {
+      "papel": "QA / Testador",
+      "requisito": "Teste que falha sem a mudança; just check verde; fluxos ponta a ponta no navegador.",
+      "prototipo": "parcial",
+      "falta": "O teste de navegador (tools/central/e2e_prototipo.py) roda no notebook, não no CI."
+    },
+    {
+      "papel": "DevOps / SRE",
+      "requisito": "Caixa postal sobe e para por comando, com limite de memória, no just validar e no resumo da manhã.",
+      "prototipo": "falta",
+      "falta": "Depende da conta da Oracle (ADR 0027)."
+    },
+    {
+      "papel": "Segurança e LGPD",
+      "requisito": "Só 127.0.0.1 ou Tailscale; nenhum dado de aluno; cofre só no notebook; materiais fora do Git; caixa postal sem execução.",
+      "prototipo": "atendido",
+      "falta": "Revisar a caixa postal com o atacante do lab antes de ligar."
+    },
+    {
+      "papel": "Redator Técnico",
+      "requisito": "CHANGELOG, ESTADO e a matriz de requisitos gerada (docs/central/requisitos.md), sem editar arquivo gerado.",
+      "prototipo": "atendido",
+      "falta": "—"
+    },
+    {
+      "papel": "Engenheiro de Plataforma",
+      "requisito": "Pasta Entrada do Syncthing, chave HMAC e serviço da caixa postal por script idempotente com --simular.",
+      "prototipo": "falta",
+      "falta": "Script na fase da caixa postal."
+    },
+    {
+      "papel": "Gerente de Release",
+      "requisito": "Uma versão por PR; tag depois do merge; branch apagada.",
+      "prototipo": "atendido",
+      "falta": "—"
+    },
+    {
+      "papel": "Engenheiro de IA / LLMOps",
+      "requisito": "Delegar mostra o degrau (regra, IA local, decisão) e o custo de cada pedido; rota local para o que é sensível.",
+      "prototipo": "parcial",
+      "falta": "Custo real por pedido vindo de central_prompts."
+    },
+    {
+      "papel": "FinOps",
+      "requisito": "Custo do mês (assinaturas, IA, nuvem) visível no Setup e dentro do teto; caixa postal a R$ 0.",
+      "prototipo": "parcial",
+      "falta": "Valores reais medidos (data/custos.json tem a decisão de cada item, não o valor)."
+    },
+    {
+      "papel": "Analista de Negócios / Growth",
+      "requisito": "Cada oferta com a métrica da semana na tela Negócios; horas no setup × horas em renda.",
+      "prototipo": "parcial",
+      "falta": "Números reais (ActivityWatch e vendas) na fase A4."
+    }
+  ],
+  "transversais": [
+    {
+      "id": "guardar",
+      "nome": "Guardar e varredura",
+      "trabalho": "Tudo que entra no setup.",
+      "elementos": [
+        {
+          "nome": "Guardar manual",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Lotes da varredura",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Fontes (pastas, Drive, e-mails, GitHub)",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Destinos e regras",
+          "estado": "pronto"
+        }
+      ]
+    },
+    {
+      "id": "perguntar",
+      "nome": "Busca e perguntar",
+      "trabalho": "Achar e responder com fonte.",
+      "elementos": [
+        {
+          "nome": "Ctrl K",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Perguntar aos seus materiais com citação",
+          "estado": "falta"
+        }
+      ]
+    },
+    {
+      "id": "auditoria",
+      "nome": "Auditoria",
+      "trabalho": "Quem fez o quê, quando.",
+      "elementos": [
+        {
+          "nome": "Trilha assinada",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Filtro por área e pessoa",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Exportar",
+          "estado": "falta"
+        }
+      ]
+    },
+    {
+      "id": "configuracoes",
+      "nome": "Configurações",
+      "trabalho": "Ajustar sem mexer em código.",
+      "elementos": [
+        {
+          "nome": "Menu fixo",
+          "estado": "pronto"
+        },
+        {
+          "nome": "Silêncio (22h30 às 6h30)",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Usuários, papéis e organizações",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Aparelhos e sessões",
+          "estado": "falta"
+        },
+        {
+          "nome": "Conexões (Google, GitHub)",
+          "estado": "falta"
+        },
+        {
+          "nome": "Login forte (código de 6 dígitos ou passkey)",
+          "estado": "falta"
+        }
+      ]
+    }
+  ],
+  "requisitos_funcionais": [
+    {
+      "id": "RF01",
+      "grupo": "Núcleo",
+      "texto": "Todo comando do setup roda pela Central, sempre pela allowlist",
+      "estado": "pronto",
+      "fase": "v1"
+    },
+    {
+      "id": "RF02",
+      "grupo": "Núcleo",
+      "texto": "Pedido em português com a escada regra → IA local → decisão sua",
+      "estado": "pronto",
+      "fase": "v1"
+    },
+    {
+      "id": "RF03",
+      "grupo": "Núcleo",
+      "texto": "Toda ação que pede seu ok vai para \"Para você decidir\", com prazo e uso único",
+      "estado": "pronto",
+      "fase": "v1"
+    },
+    {
+      "id": "RF04",
+      "grupo": "Núcleo",
+      "texto": "Toda ação vai para a auditoria assinada",
+      "estado": "pronto",
+      "fase": "v1"
+    },
+    {
+      "id": "RF05",
+      "grupo": "Núcleo",
+      "texto": "Toda camada, comando e jornada do setup tem tela, conferido por teste",
+      "estado": "pronto",
+      "fase": "ADR 0028"
+    },
+    {
+      "id": "RF06",
+      "grupo": "Conteúdo",
+      "texto": "Guardar material com sugestão de destino e regra de IA",
+      "estado": "parcial",
+      "fase": "M1"
+    },
+    {
+      "id": "RF07",
+      "grupo": "Conteúdo",
+      "texto": "Varredura noturna das pastas, do Drive, dos e-mails e do GitHub, em lotes",
+      "estado": "falta",
+      "fase": "M1-M4"
+    },
+    {
+      "id": "RF08",
+      "grupo": "Conteúdo",
+      "texto": "Perguntar aos seus materiais, com resposta citando arquivo e página",
+      "estado": "falta",
+      "fase": "P0"
+    },
+    {
+      "id": "RF09",
+      "grupo": "Conteúdo",
+      "texto": "Portão de qualidade antes de publicar: citações, ortografia, licença de imagem, sem dado de aluno, acessibilidade e seu ok",
+      "estado": "falta",
+      "fase": "P0"
+    },
+    {
+      "id": "RF10",
+      "grupo": "Conteúdo",
+      "texto": "Calendário de publicação ligado às ofertas",
+      "estado": "falta",
+      "fase": "A4"
+    },
+    {
+      "id": "RF11",
+      "grupo": "Estudo",
+      "texto": "Progresso pelos 5 níveis, com protocolo de fim de bloco",
+      "estado": "parcial",
+      "fase": "A3"
+    },
+    {
+      "id": "RF12",
+      "grupo": "Estudo",
+      "texto": "Laboratórios no navegador e no notebook",
+      "estado": "parcial",
+      "fase": "A3"
+    },
+    {
+      "id": "RF13",
+      "grupo": "Estudo",
+      "texto": "Gerar e liberar aula para o Instituto por PR, nunca com dado de aluno",
+      "estado": "parcial",
+      "fase": "A5"
+    },
+    {
+      "id": "RF14",
+      "grupo": "Negócios",
+      "texto": "Jornada do cliente: contato, orçamento, contrato, entrega, cobrança e NPS",
+      "estado": "falta",
+      "fase": "A4"
+    },
+    {
+      "id": "RF15",
+      "grupo": "Negócios",
+      "texto": "Horas × renda por oferta, com portão de 3 meses e hora mínima",
+      "estado": "falta",
+      "fase": "A4"
+    },
+    {
+      "id": "RF16",
+      "grupo": "Negócios",
+      "texto": "Revisão da semana com os números, sem você digitar",
+      "estado": "falta",
+      "fase": "A4"
+    },
+    {
+      "id": "RF17",
+      "grupo": "Desenvolvimento",
+      "texto": "Ver passos, mudanças e custo do agente, com parar e refazer",
+      "estado": "falta",
+      "fase": "P0"
+    },
+    {
+      "id": "RF18",
+      "grupo": "Desenvolvimento",
+      "texto": "Garimpo de código com licença e vulnerabilidades conferidas",
+      "estado": "falta",
+      "fase": "G1-G2"
+    },
+    {
+      "id": "RF19",
+      "grupo": "Desenvolvimento",
+      "texto": "Nota de qualidade de cada repositório e modelos de projeto",
+      "estado": "falta",
+      "fase": "A5"
+    },
+    {
+      "id": "RF20",
+      "grupo": "Operação",
+      "texto": "Saúde ao vivo dos serviços e alerta quando algo cai",
+      "estado": "parcial",
+      "fase": "A1"
+    },
+    {
+      "id": "RF21",
+      "grupo": "Operação",
+      "texto": "Backup com teste de restauração visível",
+      "estado": "parcial",
+      "fase": "A1"
+    },
+    {
+      "id": "RF22",
+      "grupo": "Operação",
+      "texto": "Cofre só no notebook, com prazo de desbloqueio",
+      "estado": "pronto",
+      "fase": "v1"
+    },
+    {
+      "id": "RF23",
+      "grupo": "Operação",
+      "texto": "Custo do mês contra o teto",
+      "estado": "parcial",
+      "fase": "A1"
+    },
+    {
+      "id": "RF24",
+      "grupo": "Operação",
+      "texto": "Abrir a Central com o notebook desligado (caixa postal só lê e enfileira)",
+      "estado": "falta",
+      "fase": "caixa postal"
+    },
+    {
+      "id": "RF25",
+      "grupo": "Operação",
+      "texto": "Usuários, papéis e organizações, para clientes e professores depois",
+      "estado": "parcial",
+      "fase": "A1"
+    }
+  ],
+  "requisitos_nao_funcionais": [
+    {
+      "id": "RNF01",
+      "tipo": "Segurança",
+      "requisito": "Só 127.0.0.1 ou Tailscale; CSRF, sessão de 12 h e bloqueio após 5 erros; nenhum segredo no Git",
+      "meta": "login forte (senha + código de 6 dígitos ou passkey) antes da caixa postal",
+      "estado": "parcial"
+    },
+    {
+      "id": "RNF02",
+      "tipo": "Privacidade e LGPD",
+      "requisito": "Dado de aluno nunca aparece nem vai para IA; e-mail, cliente e material pessoal só no notebook",
+      "meta": "IA na nuvem só com o que for público",
+      "estado": "parcial"
+    },
+    {
+      "id": "RNF03",
+      "tipo": "Desempenho",
+      "requisito": "Telas e comandos rápidos no notebook e no celular",
+      "meta": "tela < 1 s no notebook e < 2 s no celular; comando aprovado começa em < 5 s",
+      "estado": "falta"
+    },
+    {
+      "id": "RNF04",
+      "tipo": "Disponibilidade",
+      "requisito": "A caixa postal fica no ar com o notebook desligado; nada se perde se o notebook desligar no meio de um comando",
+      "meta": "24 h por dia na caixa postal",
+      "estado": "falta"
+    },
+    {
+      "id": "RNF05",
+      "tipo": "Usabilidade (TDAH)",
+      "requisito": "Uma ação principal por tela; erro diz o que fazer; textos em português",
+      "meta": "ver o que espera em 1 minuto",
+      "estado": "pronto"
+    },
+    {
+      "id": "RNF06",
+      "tipo": "Acessibilidade",
+      "requisito": "390 px sem rolagem lateral, foco visível, alvos de 44 px",
+      "meta": "contraste ≥ 4,5:1",
+      "estado": "pronto"
+    },
+    {
+      "id": "RNF07",
+      "tipo": "Dados e backup",
+      "requisito": "Banco no backup diário, migrações numeradas",
+      "meta": "restauração testada a cada 35 dias",
+      "estado": "pronto"
+    },
+    {
+      "id": "RNF08",
+      "tipo": "Manutenção",
+      "requisito": "Fonte única em data/*.json, templates Jinja2, sem build, um PR e uma versão por mudança",
+      "meta": "nenhum arquivo gerado editado à mão",
+      "estado": "parcial"
+    },
+    {
+      "id": "RNF09",
+      "tipo": "Testes",
+      "requisito": "Toda tela com teste ponta a ponta; cobertura de comandos e camadas no just check",
+      "meta": "100% das telas no e2e",
+      "estado": "parcial"
+    },
+    {
+      "id": "RNF10",
+      "tipo": "Custo",
+      "requisito": "Infraestrutura grátis até a primeira renda; IA com teto mensal",
+      "meta": "R$ 0 de infraestrutura; custo de cada pedido visível",
+      "estado": "parcial"
+    },
+    {
+      "id": "RNF11",
+      "tipo": "Observabilidade",
+      "requisito": "Erros e lentidão da própria Central no GlitchTip e no Uptime Kuma, e aviso de manhã",
+      "meta": "toda falha avisada até o resumo das 6h10",
+      "estado": "falta"
+    },
+    {
+      "id": "RNF12",
+      "tipo": "Portabilidade",
+      "requisito": "Exportar dados, auditoria e materiais sem depender de nenhuma empresa",
+      "meta": "exportação completa por um comando",
+      "estado": "falta"
+    }
+  ],
+  "elementos_comuns": [
+    "Barra de pedido e Ctrl K",
+    "Selo de nível em todo botão (roda direto, avisa, pede seu ok)",
+    "Cartão de decisão com prazo",
+    "Aviso curto em vez de janela",
+    "Esqueleto enquanto carrega",
+    "Estado vazio com o próximo passo",
+    "Marca \"exemplo\" em dado que não é real",
+    "Confirmação digitada para o que não tem volta"
   ]
 }
