@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.73.0] - 2026-12-01
+
+### Adicionado
+- **Fase A1, parte 3 (o Início, ADR 0027).** A tela Hoje vira **Início**, com no máximo 5 blocos:
+  1. **Para você decidir**, primeiro e em destaque, com:
+     - as aprovações (até 3), com ✅ Aprovar e ❌ Recusar ali mesmo;
+     - os pedidos das últimas 24 h que esperam o seu clique;
+     - as sugestões de "virar regra".
+  2. A caixa de pedido.
+  3. **Continuar**: as revisões vencidas e o atalho para o estudo.
+  4. Agora: os botões rápidos.
+  5. As últimas 5 execuções.
+- Recusar no Início volta para o Início. Quem tem o papel de leitor vê quantas decisões esperam, mas não ganha botão.
+- "Guardar no núcleo" sai do Início e continua no Núcleo.
+- Testes novos no `test_web`:
+  - Início com até 5 blocos, "Para você decidir" antes da caixa de pedido, aprovar e recusar sem trocar de tela;
+  - o leitor não aprova.
+- Conferido no navegador: em 390 px, o botão Aprovar aparece sem rolar e não há rolagem lateral. Esse é o critério de 1 minuto da A1.
+
 ## [2.72.0] - 2026-12-01
 
 ### Adicionado

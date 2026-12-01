@@ -12,6 +12,7 @@ import json
 import re
 import secrets
 from collections import Counter
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -105,7 +106,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         return RedirectResponse(url, status_code=303)
 
     def erro(s: dict | None, msg: str, status: int = 400) -> HTMLResponse:
-        return HTMLResponse(pagina("Não deu certo", f'<p class="erro">{e(msg)}</p><p><a href="/">Voltar ao Hoje</a></p>', s),
+        return HTMLResponse(pagina("Não deu certo", f'<p class="erro">{e(msg)}</p><p><a href="/">Voltar ao Início</a></p>', s),
                             status_code=status)
 
     # ------------------------------------------------------------------ login
@@ -190,31 +191,24 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             pedidos = c.execute("SELECT id, texto, origem, tokens, criado FROM central_prompts WHERE organizacao_id = ? "
                                 "ORDER BY criado DESC LIMIT 5", (s["organizacao_id"],)).fetchall()
             sugestoes = sugestoes_regra(c, s["organizacao_id"])
+            esperando = [x for x in c.execute(
+                "SELECT id, texto, plano FROM central_prompts WHERE organizacao_id = ? AND executado IS NULL AND criado >= ? "
+                "ORDER BY criado DESC LIMIT 10", (s["organizacao_id"], banco._iso(banco.agora() - timedelta(hours=24)))).fetchall()
+                if any(not p.get("erro") for p in json.loads(x["plano"]).get("passos", []))][:3]
+            pode_aprovar = bool(banco.papel(c, s["papel"])["pode_aprovar"])
         finally:
             c.close()
-        corpo = [caixa_pedido(s["csrf"], pedidos), '<section><h2>Esperando você</h2>']
-        if pend:
-            corpo.append(f'<p><a class="botao" href="/aprovar">{len(pend)} aprovação(ões) pendente(s)</a></p>')
-        else:
-            corpo.append('<p class="calmo">Nada esperando aprovação.</p>')
-        corpo.append('</section><section><h2>Agora</h2><div class="rapidos">')
+        # Início (fase A1): no máximo 5 blocos, "Para você decidir" primeiro, para ver e aprovar em menos de 1 minuto
+        corpo = [para_decidir(s, pend, esperando, sugestoes, dados, pode_aprovar), caixa_pedido(s["csrf"], pedidos),
+                 telas.continuar(s["csrf"]), '<section><h2>Agora</h2><div class="rapidos">']
         for receita, sub, opcoes in RAPIDOS:
             r = dados["receitas"].get(receita)
             if r and r["nivel"] in NIVEL_ORDEM:
                 rotulo = " ".join(p for p in (receita, sub, *opcoes) if p)
                 corpo.append(form_rapido(s["csrf"], receita, sub, opcoes, rotulo))
         corpo.append('</div></section>')
-        if sugestoes:
-            corpo.append('<section><h2>Virar regra (economiza tokens)</h2>' + "".join(
-                f'<p>A IA local resolveu <code>{e(chave)}</code> {n} vezes, por exemplo “{e(ex[:80])}”. '
-                f'Acrescente uma frase assim em <code>gatilhos</code> dessa receita em <code>data/central.json</code>: '
-                'da próxima vez vai por regra, com 0 tokens.</p>' for chave, n, ex in sugestoes) + '</section>')
-        for receita, titulo in (("lembrar", "Guardar no núcleo"),):
-            r = dados["receitas"].get(receita)
-            if r and r["nivel"] in NIVEL_ORDEM:
-                corpo.append(f'<section><h2>{e(titulo)}</h2>{form_receita(s["csrf"], dados, receita, r)}</section>')
-        corpo.append('<section><h2>Últimas execuções</h2>' + tabela_execucoes(ultimas) + '</section>')
-        return HTMLResponse(pagina("Hoje", "".join(corpo), s, len(pend)))
+        corpo.append('<section><h2>Últimas execuções</h2>' + tabela_execucoes(ultimas[:5]) + '</section>')
+        return HTMLResponse(pagina("Início", "".join(corpo), s, len(pend)))
 
     @app.get("/comandos")
     async def comandos(request: Request):
@@ -666,7 +660,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         corpo = (f'<p><strong>{e(x["receita"])}</strong> <code>{e(args)}</code> · {e(ROTULO_NIVEL.get(x["nivel"], x["nivel"]))} · '
                  f'<span data-estado-de="{e(id_)}">{e(estado)}</span></p>'
                  f'<pre class="saida" data-id="{e(id_)}" data-vivo="{1 if x["fim"] is None else 0}">{saida}</pre>'
-                 '<p><a href="/">Voltar ao Hoje</a> · <a href="/comandos">Comandos</a></p>')
+                 '<p><a href="/">Voltar ao Início</a> · <a href="/comandos">Comandos</a></p>')
         return HTMLResponse(pagina(f"Execução: {x['receita']}", corpo, s))
 
     @app.get("/execucao/{id_}/eventos")
@@ -724,21 +718,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         corpo = ['<section><h2>Pendentes</h2>']
         if not pend:
             corpo.append('<p class="calmo">Nada esperando você.</p>')
-        for a in pend:
-            r = dados["receitas"].get(a["receita"], {})
-            args = json.loads(a["args"])
-            dupla = ""
-            if r.get("confirmacao_dupla"):
-                dupla = (f'<label>Para confirmar, digite <strong>{e(args[0] if args else "")}</strong>'
-                         '<input name="confirmacao" autocomplete="off" inputmode="numeric" required></label>')
-            corpo.append(
-                f'<div class="cartao"><p><strong>{e(a["receita"])}</strong> <code>{e(" ".join(args))}</code></p>'
-                f'<p class="calmo">{e(r.get("descricao", ""))}{(" · " + e(r["motivo"])) if r.get("motivo") else ""}</p>'
-                f'<p class="calmo">Pedido em {e(data(a["criado"]))} · vale até {e(a["expira"][11:16])}</p>'
-                f'<form method="post" action="/aprovar/{e(a["id"])}" data-confirmar="Rodar {e(a["receita"])} agora?">'
-                f'<input type="hidden" name="csrf" value="{e(s["csrf"])}">{dupla}'
-                '<div class="linha"><button name="acao" value="aprovar">✅ Aprovar e rodar</button>'
-                '<button name="acao" value="recusar" class="secundario" formnovalidate>❌ Recusar</button></div></form></div>')
+        corpo.extend(cartao_aprovacao(s["csrf"], a, dados, "/aprovar") for a in pend)
         corpo.append('</section><section><h2>Decididas</h2>')
         corpo.append('<table><tr><th>Receita</th><th>Estado</th><th>Quando</th></tr>' + "".join(
             f'<tr><td>{e(a["receita"])} <code>{e(" ".join(json.loads(a["args"])))}</code></td><td>{e(a["estado"])}</td>'
@@ -790,7 +770,7 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         finally:
             c.close()
         if not aprovar_:
-            return ir("/aprovar")
+            return ir("/" if form.get("voltar") == "/" else "/aprovar")  # recusou no Início: volta para o Início
         resp = iniciar(s, atual["receita"], args, "pede-ok", "aprovacao")
         if not isinstance(resp, RedirectResponse):
             c = con()
@@ -865,6 +845,46 @@ def sugestoes_regra(c, org: int) -> list[tuple[str, int, str]]:
     return [(k, n, exemplo[k]) for k, n in cont.most_common() if n >= 3]
 
 
+def cartao_aprovacao(csrf: str, a, dados: dict, voltar: str) -> str:
+    r = dados["receitas"].get(a["receita"], {})
+    args = json.loads(a["args"])
+    dupla = ""
+    if r.get("confirmacao_dupla"):
+        dupla = (f'<label>Para confirmar, digite <strong>{e(args[0] if args else "")}</strong>'
+                 '<input name="confirmacao" autocomplete="off" inputmode="numeric" required></label>')
+    return (f'<div class="cartao"><p><strong>{e(a["receita"])}</strong> <code>{e(" ".join(args))}</code></p>'
+            f'<p class="calmo">{e(r.get("descricao", ""))}{(" · " + e(r["motivo"])) if r.get("motivo") else ""}</p>'
+            f'<p class="calmo">Pedido em {e(data(a["criado"]))} · vale até {e(a["expira"][11:16])}</p>'
+            f'<form method="post" action="/aprovar/{e(a["id"])}" data-confirmar="Rodar {e(a["receita"])} agora?">'
+            f'<input type="hidden" name="csrf" value="{e(csrf)}"><input type="hidden" name="voltar" value="{e(voltar)}">{dupla}'
+            '<div class="linha"><button name="acao" value="aprovar">✅ Aprovar e rodar</button>'
+            '<button name="acao" value="recusar" class="secundario" formnovalidate>❌ Recusar</button></div></form></div>')
+
+
+def para_decidir(s: dict, pend, esperando, sugestoes, dados: dict, pode_aprovar: bool, mostrar: int = 3) -> str:
+    """O bloco que abre o Início: aprovações, pedidos esperando o seu clique e regras para criar. Nada aqui roda sozinho."""
+    n = len(pend) + len(esperando) + len(sugestoes)
+    partes = [f'<section class="decidir" aria-labelledby="decidir-t"><h2 id="decidir-t">Para você decidir'
+              f'{f" <span class=badge>{n}</span>" if n else ""}</h2>']
+    if not n:
+        partes.append('<p class="calmo">Nada esperando você. ✅</p>')
+    if pend and pode_aprovar:
+        partes.extend(cartao_aprovacao(s["csrf"], a, dados, "/") for a in pend[:mostrar])
+    elif pend:
+        partes.append(f'<p>{len(pend)} aprovação(ões) esperando quem pode aprovar.</p>')
+    if len(pend) > mostrar:
+        partes.append(f'<p><a href="/aprovar">Ver todas as {len(pend)} aprovações</a></p>')
+    if esperando:
+        partes.append('<h3>Pedidos esperando o seu clique</h3><ul class="guardar">' + "".join(
+            f'<li><a href="/prompt/{e(x["id"])}">{e(x["texto"][:80])}</a></li>' for x in esperando) + '</ul>')
+    if sugestoes:
+        partes.append('<h3>Virar regra (economiza tokens)</h3>' + "".join(
+            f'<p>A IA local resolveu <code>{e(chave)}</code> {n_} vezes, por exemplo “{e(ex[:80])}”. '
+            f'Acrescente uma frase assim em <code>gatilhos</code> dessa receita em <code>data/central.json</code>: '
+            'da próxima vez vai por regra, com 0 tokens.</p>' for chave, n_, ex in sugestoes))
+    return "".join(partes) + "</section>"
+
+
 def caixa_pedido(csrf: str, recentes) -> str:
     lista = "".join(f'<li><a href="/prompt/{e(p["id"])}">{e(p["texto"][:70])}</a> '
                     f'<span class="calmo">· {e(ORIGEM.get(p["origem"], (p["origem"], ""))[0])}</span></li>' for p in recentes)
@@ -921,7 +941,7 @@ def tela_pedido(csrf: str, x, estados: dict) -> str:
                               f'<span data-estado-de="{e(f["execucao"])}">{e(estado)}</span></h3>'
                               f'<pre class="saida" data-id="{e(f["execucao"])}" data-vivo="{1 if vivo else 0}">{saida}</pre>')
         partes.append('</section>')
-    partes.append('<p><a href="/">Voltar ao Hoje</a></p>')
+    partes.append('<p><a href="/">Voltar ao Início</a></p>')
     return "".join(partes)
 
 

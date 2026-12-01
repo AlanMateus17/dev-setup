@@ -24,7 +24,7 @@ ICONES = {
 
 # Telas da v1 com página própria (GET), na ordem em que aparecem dentro do destino.
 TELAS_V1: dict[str, tuple[str, str]] = {
-    "/": ("inicio", "Hoje"),
+    "/": ("inicio", "Início"),
     "/aprovar": ("inicio", "Aprovar"),
     "/nucleo": ("inicio", "Núcleo: lembretes e tarefas"),
     "/estudo": ("estudar", "Estudo"),
