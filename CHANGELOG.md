@@ -5,10 +5,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ## [2.68.0] - 2026-12-01
 
 ### Adicionado
-- **13 ideias para a Central**, em `data/central-telas.json`, separadas do plano em vigor:
+- **25 ideias para a Central**, em `data/central-telas.json`, separadas do plano em vigor:
   - **Adotar agora:** Jarvis por voz 100% local (Whisper, Wyoming, Home Assistant Assist, Ollama, Piper), agente que opera sites como o DED+ (login sempre seu, isolado), tutor adaptativo com mapa de pontos fracos e revisão em áudio das notas validadas.
   - **Em 2027:** agente observador que propõe script para tarefa repetida 3 vezes, simulador do negócio, agentes noturnos com relatório às 6h10 e aula montada a partir das notas validadas.
   - **Futurista:** AMtech OS, videoaula com a sua voz e avatar, realidade mista na oficina, prova de autoria do conteúdo e o setup como produto.
+  - **Por área (adotar agora):** modo dia ruim e resumo da noite em uma frase (Início); modelos de pedido e aviso de pedido repetido 3 vezes (Delegar); um conteúdo em vários formatos e banco de ideias ligado às ofertas (Criar); preço pela hora mínima e alerta de oferta parada há 3 meses (Negócios); custo de rodar cada produto e voltar à versão anterior (Sistemas); o que mudou no setup na semana e aviso de disco e bateria (Setup). Painel do cliente e teste de restauração não entraram como ideia porque já são os requisitos RF14 e RF21.
 - Cada ideia diz a tela, o que do setup ela usa, a regra de segurança, o papel responsável, o custo e, quando há, do que depende.
 - Seção "Ideias" no `docs/central/requisitos.md` (gerado) e aba **Setup › Ideias** no protótipo, com filtro por horizonte. O botão "Levar para o plano" só cria uma decisão para você; nada muda no plano sem o seu ok.
 - Teste: toda ideia nasce "proposta" e sem fase, aponta para tela e papel que existem, e não vira requisito sem aprovação (veto do PO). O teste de navegador cobre a aba.
