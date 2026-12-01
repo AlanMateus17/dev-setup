@@ -25,13 +25,13 @@ Cada uma das 23 camadas, 59 receitas permitidas e 22 fluxos do setup tem uma tel
 | Página | Elementos |
 |---|---|
 | **Início** | ✅ Caixa de pedido<br>✅ Para você decidir<br>✅ Continuar o estudo<br>○ Saúde dos serviços<br>○ Agenda do dia real<br>◐ Avisos da noite |
-| **Delegar** | ✅ Conversa<br>✅ Degrau usado (regra, IA local, decisão)<br>○ Passos, diff, testes e custo de cada pedido<br>○ Parar e refazer<br>◐ Histórico de pedidos |
+| **Delegar** | ✅ Conversa<br>✅ Degrau usado (regra, IA local, decisão)<br>○ Passos, diff, testes e custo de cada pedido<br>○ Parar e refazer<br>◐ Histórico de pedidos<br>◐ Celular: bot, fila e contexto para outra IA |
 | **Estudar** | ✅ Hoje: bloco do dia pela rotina, o que ler e o que assistir<br>✅ Jornada e trilhas<br>✅ Aula com videoaula, artigo e laboratório<br>✅ Modo foco com protocolo<br>◐ Revisão espaçada (Anki)<br>◐ Caderno de erros<br>○ Simulado intercalado<br>◐ Leituras: biblioteca e registro de leitura<br>○ Validação de notas contra as fontes e revisão humana<br>○ Glossário: cada termo e onde você usa<br>◐ Carreira: entrevistas do Recrutador<br>✅ Certificações<br>◐ Progresso: horas, níveis, retenção e previsão<br>○ Agenda da Licenciatura |
 | **Criar** | ✅ Aulas para liberar<br>○ Calendário de publicação<br>○ Portão de qualidade antes de publicar<br>◐ Livros por capítulo<br>◐ Produtos e ofertas<br>○ Banco de mídia |
-| **Negócios** | ✅ Rendas por estágio<br>○ Clientes: funil, proposta, contrato, entrega, NPS<br>○ Vendas e cobrança<br>○ Marketing e campanhas<br>○ Sites dos clientes no ar<br>○ Finanças e carnê-leão<br>○ Revisão da semana |
-| **Sistemas** | ✅ Projetos<br>○ Nota de qualidade de cada repositório<br>◐ PRs e fila<br>◐ Garimpo<br>○ Deploys<br>○ Erros em produção<br>○ Modelos de projeto novo |
-| **Setup** | ✅ Visão geral<br>◐ Serviços liga e desliga<br>◐ Backup e teste de restauração<br>✅ Cofre<br>✅ Custos<br>✅ Requisitos<br>○ Segurança e laboratório de pentest<br>○ Casa (Jarvis)<br>○ Máquina e disco |
-| **Guardar e varredura** | ✅ Guardar manual<br>◐ Lotes da varredura<br>◐ Fontes (pastas, Drive, e-mails, GitHub)<br>✅ Destinos e regras |
+| **Negócios** | ✅ Rendas por estágio<br>○ Clientes: funil, proposta, contrato, entrega, NPS<br>○ Vendas e cobrança<br>○ Marketing e campanhas<br>○ Vigia dos sites dos clientes no ar<br>○ Finanças e carnê-leão<br>○ Revisão da semana<br>◐ Empresas do grupo<br>◐ Kit de sites: pacotes, checklist de entrega e laudo<br>◐ Radar de revenda<br>◐ Investimentos pelas suas metodologias (só no notebook) |
+| **Sistemas** | ✅ Projetos<br>○ Nota de qualidade de cada repositório<br>◐ PRs e fila<br>◐ Garimpo<br>○ Deploys<br>○ Erros em produção<br>○ Modelos de projeto novo<br>◐ Segurança: escopo, nota CVSS e relatório |
+| **Setup** | ✅ Visão geral<br>◐ Serviços liga e desliga<br>◐ Backup e teste de restauração<br>✅ Cofre<br>✅ Custos<br>✅ Requisitos<br>○ Laboratório de pentest (o escopo e o relatório estão em Sistemas)<br>○ Casa (Jarvis)<br>○ Máquina e disco<br>◐ Ferramentas: as 193 por perfil, com conferir e instalar<br>◐ Implantação: trilha rápida e roteiro completo<br>◐ Recursos: ferramenta principal e reserva por tarefa |
+| **Guardar e varredura** | ✅ Guardar manual<br>◐ Lotes da varredura<br>◐ Fontes (pastas, Drive, e-mails, GitHub)<br>✅ Destinos e regras<br>◐ Organizar a pasta Downloads |
 | **Busca e perguntar** | ✅ Ctrl K<br>○ Perguntar aos seus materiais com citação |
 | **Auditoria** | ✅ Trilha assinada<br>◐ Filtro por área e pessoa<br>○ Exportar |
 | **Configurações** | ✅ Menu fixo<br>◐ Silêncio (22h30 às 6h30)<br>◐ Usuários, papéis e organizações<br>○ Aparelhos e sessões<br>○ Conexões (Google, GitHub)<br>○ Login forte (código de 6 dígitos ou passkey) |
@@ -75,6 +75,14 @@ Elementos comuns a todas as páginas: Barra de pedido e Ctrl K; Selo de nível e
 | RF31 | Estudo | Glossário: cada termo com a definição da fonte e onde você vai usá-lo no setup | ○ falta | A3 |
 | RF32 | Estudo | Simulação de entrevista pelos 9 formatos do Recrutador, pronto quando as 3 últimas tiverem nota 3 ou 4 | ◐ parcial | A3 |
 | RF33 | Estudo | Progresso com horas por trilha, retenção nas revisões e previsão de término pelo currículo | ◐ parcial | A3 |
+| RF34 | Operação | Ver as 193 ferramentas por perfil, com o estado real (instalada, falta, parada) conferido pelo just validar, e instalar o que falta | ◐ parcial | A1 |
+| RF35 | Operação | Seguir a implantação pela tela: trilha rápida, fases e passos marcados com just feito | ◐ parcial | A1 |
+| RF36 | Negócios | Ver as 6 empresas do grupo e abrir a planta de cada uma | ◐ parcial | A4 |
+| RF37 | Negócios | Entregar site de cliente pelo kit: pacote, checklist, laudo com nota mínima 80 e relatório mensal | ◐ parcial | A4 |
+| RF38 | Negócios | Avaliar um anúncio de revenda contra a hora mínima de R$ 45 | ◐ parcial | A4 |
+| RF39 | Negócios | Aplicar as suas metodologias de investimento às planilhas locais, sem valores fora do notebook | ◐ parcial | A4 |
+| RF40 | Desenvolvimento | Pentest com termo: guarda de escopo, nota CVSS e relatório | ◐ parcial | A5 |
+| RF41 | Núcleo | Todo módulo de tools/ e dado de data/ tem tela ou motivo escrito para ficar fora | ✅ pronto | ADR 0028 |
 
 ## Requisitos não funcionais
 
@@ -137,6 +145,67 @@ Cada ideia nasce **proposta**. Só entra no plano em vigor quando o Alan aprovar
 | ID12 | **Prova de autoria do conteúdo**<br>Cada aula, livro e post sai com assinatura digital que prova que é seu e lista as fontes usadas. | Criar | fontes citar, sops/age | A chave de assinatura fica no KeePassXC, nunca no repositório. | Segurança e LGPD | R$ 0 | proposta |
 | ID13 | **O setup como produto**<br>Assistente de instalação guiado que monta o setup no computador de um cliente. | Negócios | just instalar, data/ferramentas.json, Central multiusuário (organizacao_id) | Cliente com organização própria no banco; nada do seu cofre ou dos seus dados vai junto. | Analista de Negócios / Growth | A medir | proposta |
 
+
+## Módulos e dados do setup na Central
+
+Cada pasta de `tools/` e cada `data/*.json` que o protótipo não lê direto aparece numa tela, ou diz por que fica fora. O teste falha se um novo ficar sem.
+
+| Módulo ou dado | Tela | Aba ou motivo |
+|---|---|---|
+| `data/aulas.json` | Criar | aulas |
+| `data/coerencia.json` | Sistemas | comandos |
+| `data/mapa.json` | Sistemas | projetos |
+| `data/negocios.json` | Negócios | rendas |
+| `data/portas.json` | Setup | hoje |
+| `data/senhas.json` | Setup | cofre |
+| `data/softwares.json` | Sistemas | projetos |
+| `tools/acervo` | Guardar e varredura | varredura |
+| `tools/akita` | Estudar | leituras |
+| `tools/avaliador` | Negócios | sites |
+| `tools/biblioteca` | Estudar | leituras |
+| `tools/carreira` | Estudar | carreira |
+| `tools/central` | Setup | hoje |
+| `tools/cockpit` | — (fora) | Painel gerado antigo (docs/cockpit.html). A Central substitui; aposentar quando ela cobrir tudo (frontend.md, seção 7). |
+| `tools/coerencia` | Sistemas | comandos |
+| `tools/colher` | Criar | aulas |
+| `tools/construcao` | — (fora) | Estudo da trilha de construção civil (fase f-construcao, ainda não começou). Ganha tela quando a fase começar. |
+| `tools/conteudo` | Criar | conteudo |
+| `tools/custos` | Setup | custos |
+| `tools/documentos` | Criar | aulas |
+| `tools/editora` | Criar | livros |
+| `tools/empresas` | Negócios | empresas |
+| `tools/fabrica` | Criar | aulas |
+| `tools/ferramentas` | Setup | ferramentas |
+| `tools/financeiro` | — (fora) | Finanças pessoais ficam em ~/financas, fora do repositório e do protótipo publicado. Mostrar na Central do notebook é decisão do Alan. |
+| `tools/fontes` | Busca e perguntar |  |
+| `tools/git` | — (fora) | Cria as tags depois do merge; é tarefa do Claude, não do Alan, e não precisa de tela. |
+| `tools/ia` | Setup | recursos |
+| `tools/implantacao` | Setup | implantacao |
+| `tools/investimentos` | Negócios | investimentos |
+| `tools/jarvis` | Setup | ideias |
+| `tools/kitsites` | Negócios | sites |
+| `tools/motor` | Delegar | conversa |
+| `tools/negocios` | Negócios | rendas |
+| `tools/nucleo` | Início |  |
+| `tools/organizar` | Guardar e varredura | guardar |
+| `tools/portas` | Setup | hoje |
+| `tools/portfolio` | Negócios | rendas |
+| `tools/professor` | Estudar | hoje |
+| `tools/radar` | Negócios | radar |
+| `tools/recrutador` | Estudar | carreira |
+| `tools/recursos` | Setup | recursos |
+| `tools/registro` | Estudar | revisar |
+| `tools/remoto` | Delegar | celular |
+| `tools/repos` | Sistemas | projetos |
+| `tools/roi` | Negócios | rendas |
+| `tools/seguranca` | Sistemas | seguranca |
+| `tools/senhas` | Setup | cofre |
+| `tools/sessao` | Delegar | celular |
+| `tools/sites` | Negócios | sites |
+| `tools/softwares` | Sistemas | projetos |
+| `tools/triagem` | Delegar | conversa |
+| `tools/validar` | Setup | hoje |
+| `tools/vault` | Setup | comandos |
 
 ## O que cada papel exige da Central
 

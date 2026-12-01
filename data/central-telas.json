@@ -1,5 +1,5 @@
 {
-  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py. Elementos, transversais, requisitos funcionais (RF) e não funcionais (RNF) têm estado pronto, parcial ou falta e entram na matriz gerada. A lista \"ideias\" fica fora do plano em vigor: cada ideia nasce \"proposta\" e só entra no plano quando o Alan aprovar (estado \"aprovada\" e fase).",
+  "_comment": "Mapa da Minha AMtech (ADR 0028). Escrito à mão. Liga cada camada de data/ecossistema.json, cada receita de data/central.json e cada fluxo a uma tela. O teste falha se uma camada, uma receita (fora as proibidas) ou um fluxo ficar sem tela. docs/central/requisitos.md é gerado daqui por tools/central/prototipo.py. Elementos, transversais, requisitos funcionais (RF) e não funcionais (RNF) têm estado pronto, parcial ou falta e entram na matriz gerada. A lista \"ideias\" fica fora do plano em vigor: cada ideia nasce \"proposta\" e só entra no plano quando o Alan aprovar (estado \"aprovada\" e fase). \"cobertura\" liga cada pasta de tools/ e cada data/*.json que o protótipo não lê a uma tela e aba, ou diz por que fica fora; o teste falha se algum ficar sem.",
   "destinos": [
     {
       "id": "inicio",
@@ -92,6 +92,10 @@
         },
         {
           "nome": "Histórico de pedidos",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Celular: bot, fila e contexto para outra IA",
           "estado": "parcial"
         }
       ]
@@ -283,7 +287,7 @@
           "estado": "falta"
         },
         {
-          "nome": "Sites dos clientes no ar",
+          "nome": "Vigia dos sites dos clientes no ar",
           "estado": "falta"
         },
         {
@@ -293,6 +297,22 @@
         {
           "nome": "Revisão da semana",
           "estado": "falta"
+        },
+        {
+          "nome": "Empresas do grupo",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Kit de sites: pacotes, checklist de entrega e laudo",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Radar de revenda",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Investimentos pelas suas metodologias (só no notebook)",
+          "estado": "parcial"
         }
       ]
     },
@@ -346,6 +366,10 @@
         {
           "nome": "Modelos de projeto novo",
           "estado": "falta"
+        },
+        {
+          "nome": "Segurança: escopo, nota CVSS e relatório",
+          "estado": "parcial"
         }
       ]
     },
@@ -410,7 +434,7 @@
           "estado": "pronto"
         },
         {
-          "nome": "Segurança e laboratório de pentest",
+          "nome": "Laboratório de pentest (o escopo e o relatório estão em Sistemas)",
           "estado": "falta"
         },
         {
@@ -420,6 +444,18 @@
         {
           "nome": "Máquina e disco",
           "estado": "falta"
+        },
+        {
+          "nome": "Ferramentas: as 193 por perfil, com conferir e instalar",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Implantação: trilha rápida e roteiro completo",
+          "estado": "parcial"
+        },
+        {
+          "nome": "Recursos: ferramenta principal e reserva por tarefa",
+          "estado": "parcial"
         }
       ]
     }
@@ -537,6 +573,10 @@
         {
           "nome": "Destinos e regras",
           "estado": "pronto"
+        },
+        {
+          "nome": "Organizar a pasta Downloads",
+          "estado": "parcial"
         }
       ]
     },
@@ -837,6 +877,62 @@
       "texto": "Progresso com horas por trilha, retenção nas revisões e previsão de término pelo currículo",
       "estado": "parcial",
       "fase": "A3"
+    },
+    {
+      "id": "RF34",
+      "grupo": "Operação",
+      "texto": "Ver as 193 ferramentas por perfil, com o estado real (instalada, falta, parada) conferido pelo just validar, e instalar o que falta",
+      "estado": "parcial",
+      "fase": "A1"
+    },
+    {
+      "id": "RF35",
+      "grupo": "Operação",
+      "texto": "Seguir a implantação pela tela: trilha rápida, fases e passos marcados com just feito",
+      "estado": "parcial",
+      "fase": "A1"
+    },
+    {
+      "id": "RF36",
+      "grupo": "Negócios",
+      "texto": "Ver as 6 empresas do grupo e abrir a planta de cada uma",
+      "estado": "parcial",
+      "fase": "A4"
+    },
+    {
+      "id": "RF37",
+      "grupo": "Negócios",
+      "texto": "Entregar site de cliente pelo kit: pacote, checklist, laudo com nota mínima 80 e relatório mensal",
+      "estado": "parcial",
+      "fase": "A4"
+    },
+    {
+      "id": "RF38",
+      "grupo": "Negócios",
+      "texto": "Avaliar um anúncio de revenda contra a hora mínima de R$ 45",
+      "estado": "parcial",
+      "fase": "A4"
+    },
+    {
+      "id": "RF39",
+      "grupo": "Negócios",
+      "texto": "Aplicar as suas metodologias de investimento às planilhas locais, sem valores fora do notebook",
+      "estado": "parcial",
+      "fase": "A4"
+    },
+    {
+      "id": "RF40",
+      "grupo": "Desenvolvimento",
+      "texto": "Pentest com termo: guarda de escopo, nota CVSS e relatório",
+      "estado": "parcial",
+      "fase": "A5"
+    },
+    {
+      "id": "RF41",
+      "grupo": "Núcleo",
+      "texto": "Todo módulo de tools/ e dado de data/ tem tela ou motivo escrito para ficar fora",
+      "estado": "pronto",
+      "fase": "ADR 0028"
     }
   ],
   "requisitos_nao_funcionais": [
@@ -1324,5 +1420,217 @@
       "custo": "R$ 0",
       "estado": "proposta"
     }
-  ]
+  ],
+  "cobertura": {
+    "tools/acervo": {
+      "tela": "guardar",
+      "aba": "varredura"
+    },
+    "tools/akita": {
+      "tela": "estudar",
+      "aba": "leituras"
+    },
+    "tools/avaliador": {
+      "tela": "negocios",
+      "aba": "sites"
+    },
+    "tools/biblioteca": {
+      "tela": "estudar",
+      "aba": "leituras"
+    },
+    "tools/carreira": {
+      "tela": "estudar",
+      "aba": "carreira"
+    },
+    "tools/central": {
+      "tela": "setup",
+      "aba": "hoje"
+    },
+    "tools/cockpit": {
+      "fora": "Painel gerado antigo (docs/cockpit.html). A Central substitui; aposentar quando ela cobrir tudo (frontend.md, seção 7)."
+    },
+    "tools/coerencia": {
+      "tela": "sistemas",
+      "aba": "comandos"
+    },
+    "tools/colher": {
+      "tela": "criar",
+      "aba": "aulas"
+    },
+    "tools/construcao": {
+      "fora": "Estudo da trilha de construção civil (fase f-construcao, ainda não começou). Ganha tela quando a fase começar."
+    },
+    "tools/conteudo": {
+      "tela": "criar",
+      "aba": "conteudo"
+    },
+    "tools/custos": {
+      "tela": "setup",
+      "aba": "custos"
+    },
+    "tools/documentos": {
+      "tela": "criar",
+      "aba": "aulas"
+    },
+    "tools/editora": {
+      "tela": "criar",
+      "aba": "livros"
+    },
+    "tools/empresas": {
+      "tela": "negocios",
+      "aba": "empresas"
+    },
+    "tools/fabrica": {
+      "tela": "criar",
+      "aba": "aulas"
+    },
+    "tools/ferramentas": {
+      "tela": "setup",
+      "aba": "ferramentas"
+    },
+    "tools/financeiro": {
+      "fora": "Finanças pessoais ficam em ~/financas, fora do repositório e do protótipo publicado. Mostrar na Central do notebook é decisão do Alan."
+    },
+    "tools/fontes": {
+      "tela": "perguntar"
+    },
+    "tools/git": {
+      "fora": "Cria as tags depois do merge; é tarefa do Claude, não do Alan, e não precisa de tela."
+    },
+    "tools/ia": {
+      "tela": "setup",
+      "aba": "recursos"
+    },
+    "tools/implantacao": {
+      "tela": "setup",
+      "aba": "implantacao"
+    },
+    "tools/investimentos": {
+      "tela": "negocios",
+      "aba": "investimentos"
+    },
+    "tools/jarvis": {
+      "tela": "setup",
+      "aba": "ideias"
+    },
+    "tools/kitsites": {
+      "tela": "negocios",
+      "aba": "sites"
+    },
+    "tools/motor": {
+      "tela": "delegar",
+      "aba": "conversa"
+    },
+    "tools/negocios": {
+      "tela": "negocios",
+      "aba": "rendas"
+    },
+    "tools/nucleo": {
+      "tela": "inicio"
+    },
+    "tools/organizar": {
+      "tela": "guardar",
+      "aba": "guardar"
+    },
+    "tools/portas": {
+      "tela": "setup",
+      "aba": "hoje"
+    },
+    "tools/portfolio": {
+      "tela": "negocios",
+      "aba": "rendas"
+    },
+    "tools/professor": {
+      "tela": "estudar",
+      "aba": "hoje"
+    },
+    "tools/radar": {
+      "tela": "negocios",
+      "aba": "radar"
+    },
+    "tools/recrutador": {
+      "tela": "estudar",
+      "aba": "carreira"
+    },
+    "tools/recursos": {
+      "tela": "setup",
+      "aba": "recursos"
+    },
+    "tools/registro": {
+      "tela": "estudar",
+      "aba": "revisar"
+    },
+    "tools/remoto": {
+      "tela": "delegar",
+      "aba": "celular"
+    },
+    "tools/repos": {
+      "tela": "sistemas",
+      "aba": "projetos"
+    },
+    "tools/roi": {
+      "tela": "negocios",
+      "aba": "rendas"
+    },
+    "tools/seguranca": {
+      "tela": "sistemas",
+      "aba": "seguranca"
+    },
+    "tools/senhas": {
+      "tela": "setup",
+      "aba": "cofre"
+    },
+    "tools/sessao": {
+      "tela": "delegar",
+      "aba": "celular"
+    },
+    "tools/sites": {
+      "tela": "negocios",
+      "aba": "sites"
+    },
+    "tools/softwares": {
+      "tela": "sistemas",
+      "aba": "projetos"
+    },
+    "tools/triagem": {
+      "tela": "delegar",
+      "aba": "conversa"
+    },
+    "tools/validar": {
+      "tela": "setup",
+      "aba": "hoje"
+    },
+    "tools/vault": {
+      "tela": "setup",
+      "aba": "comandos"
+    },
+    "data/aulas.json": {
+      "tela": "criar",
+      "aba": "aulas"
+    },
+    "data/coerencia.json": {
+      "tela": "sistemas",
+      "aba": "comandos"
+    },
+    "data/mapa.json": {
+      "tela": "sistemas",
+      "aba": "projetos"
+    },
+    "data/negocios.json": {
+      "tela": "negocios",
+      "aba": "rendas"
+    },
+    "data/portas.json": {
+      "tela": "setup",
+      "aba": "hoje"
+    },
+    "data/senhas.json": {
+      "tela": "setup",
+      "aba": "cofre"
+    },
+    "data/softwares.json": {
+      "tela": "sistemas",
+      "aba": "projetos"
+    }
+  }
 }
