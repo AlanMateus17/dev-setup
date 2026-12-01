@@ -77,6 +77,7 @@ Arquitetura e decisões: [ADR 0023](../adr/0023-arquitetura-da-central.md). Muda
 A Central é a evolução natural do aura-status (painel para quem trabalha sozinho): se ela ficar boa, vira produto da AMtech Software. Por isso ela tem ADR própria (0022) e testes desde o começo.
 
 > Stack (ADR 0030, 01/12/2026): a Central migra para a stack definitiva. A tela passa a ser Next.js + TypeScript + Tailwind; o motor continua no FastAPI, agora como API JSON; o banco é PostgreSQL num container Docker. A migração vai em fases (N0 a N8), e o Jinja2 só sai quando o `just paridade` der 0 no Next.js.
+> Atualização (ADR 0031, 01/12/2026): a Central passa a servir qualquer pessoa (perfis nas boas-vindas, Modo simples, Texto maior, Alto contraste; o técnico só em Ajustes › Avançado, para o dono). O motor passa a NestJS + Prisma, e as fases viram N2 a N9. A paridade passa a ser com o canvas aprovado.
 
 ## 3. Arquitetura
 

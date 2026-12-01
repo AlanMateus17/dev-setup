@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.84.0] - 2026-12-01
+
+### Adicionado
+- **ADR 0031: a Central para qualquer pessoa.** Visual aprovado pelo Alan em 01/12/2026 (canvas "Minha AMtech — novo visual para todos").
+  - **Perfis nas boas-vindas** (Estudar, Ensinar, Cuidar de um negócio, Organizar a vida); o Início mostra só as áreas escolhidas.
+  - **Modo simples** (padrão), **Texto maior** e **Alto contraste**, gravados por usuário. Nenhuma tela comum mostra comando, arquivo ou sigla técnica.
+  - **Técnico em Ajustes › Avançado** (Comandos, Setup, Auditoria), só para o papel dono. Caixa "O que você quer fazer hoje?" no topo do Início.
+  - **Motor em NestJS + TypeScript** no lugar do FastAPI, com Prisma como único acesso ao banco; Python fica nos scripts de `tools/`. O FastAPI só sai quando os testes de segurança portados estiverem verdes.
+  - **Fases N2–N9** substituem as N2–N8 da ADR 0030; a paridade passa a ser com o canvas aprovado.
+
+### Alterado
+- ADR 0030 marcada como atualizada pela 0031; `CLAUDE.md` (plano em vigor) e `docs/central/README.md` apontam para a 0031.
+
 ## [2.83.0] - 2026-12-01
 
 ### Adicionado

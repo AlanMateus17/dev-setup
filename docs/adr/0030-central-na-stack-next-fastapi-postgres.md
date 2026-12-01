@@ -1,6 +1,6 @@
 # 0030 · A Central na stack definitiva: Next.js + TypeScript na tela, FastAPI no motor, PostgreSQL no Docker
 
-- **Status:** aceita ao juntar o PR (pedido do Alan em 01/12/2026: "migração de 100% do sistema para 100% da minha stack")
+- **Status:** aceita ao juntar o PR (pedido do Alan em 01/12/2026: "migração de 100% do sistema para 100% da minha stack"). **Atualizada pela [0031](0031-central-para-qualquer-pessoa.md):** o motor passa a NestJS e as fases N2–N8 desta ADR são substituídas pelas N2–N9 da 0031.
 - **Data:** 2026-12-01
 - **Atualiza:** [0023 (arquitetura da Central)](0023-arquitetura-da-central.md) e [0027 (casca em Jinja2)](0027-central-sem-notebook-casca-e-materiais.md), nas partes de tela e banco. A [0017](0017-nucleo-ts-python-dotnet-reserva.md) continua valendo e é o motivo desta.
 
