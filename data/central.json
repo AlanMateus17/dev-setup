@@ -234,6 +234,14 @@
    "args": [],
    "motivo": "é a própria Central"
   },
+  "paridade": {
+   "area": "setup",
+   "nivel": "so-terminal",
+   "celular": false,
+   "descricao": "Paridade protótipo × Central: o que o protótipo tem e a Central ainda não (docs/central/paridade.md)",
+   "args": [],
+   "motivo": "pede a senha da Central no terminal e abre um navegador"
+  },
   "central-usuario": {
    "area": "proibido",
    "nivel": "proibido",
