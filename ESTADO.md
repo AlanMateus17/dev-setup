@@ -135,3 +135,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.79.0: paridade passo 2: Delegar (conversa real do /prompt) e Criar com tudo do protótipo; faltam 935. Próximo: Negócios e Sistemas.
 - 2026-12-01: v2.80.0: paridade passo 3: Negócios e Sistemas com tudo do protótipo; faltam 405. Próximo: Setup.
 - 2026-12-01: v2.81.0: paridade passo 4: Setup com tudo do protótipo; just paridade = 0 na Central inteira (56 telas e abas).
+- 2026-12-01: v2.81.1: just paridade ignora nome de assunto (depende do progresso); na Central real os 5 restantes eram só isso.
