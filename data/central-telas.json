@@ -1019,6 +1019,13 @@
       "requisito": "Exportar dados, auditoria e materiais sem depender de nenhuma empresa",
       "meta": "exportação completa por um comando",
       "estado": "falta"
+    },
+    {
+      "id": "RNF13",
+      "tipo": "Marca e acessibilidade",
+      "requisito": "Cor, fonte e medida só em data/tokens-marca.json; a Central e o protótipo usam a mesma CSS gerada, com fontes servidas pelo próprio servidor",
+      "meta": "nenhuma cor escrita na CSS ou no JS; contraste conferido por teste no claro e no escuro (4,5:1 texto, 3:1 botão, borda e foco)",
+      "estado": "pronto"
     }
   ],
   "elementos_comuns": [
@@ -1422,6 +1429,37 @@
     }
   ],
   "cobertura": {
+    "data/aulas.json": {
+      "tela": "criar",
+      "aba": "aulas"
+    },
+    "data/coerencia.json": {
+      "tela": "sistemas",
+      "aba": "comandos"
+    },
+    "data/mapa.json": {
+      "tela": "sistemas",
+      "aba": "projetos"
+    },
+    "data/negocios.json": {
+      "tela": "negocios",
+      "aba": "rendas"
+    },
+    "data/portas.json": {
+      "tela": "setup",
+      "aba": "hoje"
+    },
+    "data/senhas.json": {
+      "tela": "setup",
+      "aba": "cofre"
+    },
+    "data/softwares.json": {
+      "tela": "sistemas",
+      "aba": "projetos"
+    },
+    "data/tokens-marca.json": {
+      "tela": "configuracoes"
+    },
     "tools/acervo": {
       "tela": "guardar",
       "aba": "varredura"
@@ -1603,34 +1641,6 @@
     "tools/vault": {
       "tela": "setup",
       "aba": "comandos"
-    },
-    "data/aulas.json": {
-      "tela": "criar",
-      "aba": "aulas"
-    },
-    "data/coerencia.json": {
-      "tela": "sistemas",
-      "aba": "comandos"
-    },
-    "data/mapa.json": {
-      "tela": "sistemas",
-      "aba": "projetos"
-    },
-    "data/negocios.json": {
-      "tela": "negocios",
-      "aba": "rendas"
-    },
-    "data/portas.json": {
-      "tela": "setup",
-      "aba": "hoje"
-    },
-    "data/senhas.json": {
-      "tela": "setup",
-      "aba": "cofre"
-    },
-    "data/softwares.json": {
-      "tela": "sistemas",
-      "aba": "projetos"
     }
   }
 }

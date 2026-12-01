@@ -1,0 +1,190 @@
+{
+  "_comment": "Tokens da marca AMTECH na Central (ADR 0028, fase A0). Fonte única: tools/central/tokens.py gera tools/central/static/tokens.css (Central do notebook) e docs/central/prototipo/tokens.css (protótipo) e copia as fontes. Nenhuma cor fora deste arquivo (RNFT-D06): o teste falha se aparecer cor escrita direto na CSS ou no JS da Central. As semânticas (erro, sucesso, alerta, informação, foco) vêm do Aura. 'escuro' só vale onde a página pede (classe tema-auto) e o sistema está no modo escuro. 'contraste' confere texto (4,5:1, WCAG 1.4.3); 'contraste_grafico' confere botão, borda de campo e foco contra o fundo (3:1, WCAG 1.4.11). O foco escureceu de #4A9DD6 para #3B86C9 para passar de 3:1 no fundo claro.",
+  "claro": {
+    "primaria": "#0B1437",
+    "acao": "#1D3BFF",
+    "acao-hover": "#0B1437",
+    "botao": "#0B1437",
+    "link": "#1D3BFF",
+    "texto": "#0B1437",
+    "texto-2": "#3B4668",
+    "texto-escuro-2": "#A9B6DA",
+    "texto-sobre-escuro": "#C9D8DB",
+    "fundo": "#EEF2FA",
+    "superficie": "#FFFFFF",
+    "branco": "#FFFFFF",
+    "preto": "#000000",
+    "borda": "#C9D3EA",
+    "borda-suave": "#DDE3F2",
+    "borda-campo": "#7A88AE",
+    "gelo-claro": "#F7F9FE",
+    "gelo-2": "#E2E8F5",
+    "acento": "#1D3BFF",
+    "acento-suave": "rgba(29,59,255,.08)",
+    "primaria-suave": "rgba(11,20,55,.06)",
+    "acao-25": "rgba(29,59,255,.25)",
+    "acao-55": "rgba(29,59,255,.55)",
+    "branco-08": "rgba(255,255,255,.08)",
+    "branco-14": "rgba(255,255,255,.14)",
+    "branco-16": "rgba(255,255,255,.16)",
+    "branco-18": "rgba(255,255,255,.18)",
+    "gelo-92": "rgba(238,242,250,.92)",
+    "veu": "rgba(14,58,69,.4)",
+    "erro": "#C0392B",
+    "erro-suave": "#F6E1DE",
+    "erro-fundo": "#FBEDEB",
+    "sucesso": "#2E7D5B",
+    "sucesso-suave": "#E3F1EA",
+    "sucesso-fundo": "#EAF4EF",
+    "alerta": "#C99A3E",
+    "alerta-suave": "#F7EEDB",
+    "alerta-texto": "#7A5A1C",
+    "sobre-alerta": "#FFFFFF",
+    "info": "#3B6FA0",
+    "info-suave": "#EDF3F8",
+    "neutro": "#7A8A8C",
+    "neutro-suave": "#ECEFEF",
+    "neutro-texto": "#4E5B5D",
+    "foco": "#3B86C9",
+    "codigo-fundo": "#0D1117",
+    "codigo-texto": "#E6EDF3",
+    "viz-1": "#B08D57",
+    "viz-2": "#4A9DD6",
+    "viz-3": "#C96A3F",
+    "viz-4": "#8A6FD6",
+    "viz-5": "#5AA88A"
+  },
+  "escuro": {
+    "fundo": "#0F1419",
+    "superficie": "#171D24",
+    "texto": "#E6EDF3",
+    "texto-2": "#9AA7B4",
+    "borda": "#30363D",
+    "link": "#8FA2FF",
+    "sucesso": "#3FB950",
+    "erro": "#FF7B72",
+    "alerta-texto": "#D29922",
+    "sobre-alerta": "#0F1419",
+    "botao": "#3D5AFF",
+    "borda-campo": "#6B7A90"
+  },
+  "contraste": [
+    [
+      "texto",
+      "fundo"
+    ],
+    [
+      "texto",
+      "superficie"
+    ],
+    [
+      "texto-2",
+      "fundo"
+    ],
+    [
+      "texto-2",
+      "superficie"
+    ],
+    [
+      "branco",
+      "primaria"
+    ],
+    [
+      "branco",
+      "acao"
+    ],
+    [
+      "link",
+      "superficie"
+    ],
+    [
+      "link",
+      "fundo"
+    ],
+    [
+      "sucesso",
+      "superficie"
+    ],
+    [
+      "erro",
+      "superficie"
+    ],
+    [
+      "sobre-alerta",
+      "alerta-texto"
+    ],
+    [
+      "texto-escuro-2",
+      "primaria"
+    ]
+  ],
+  "fontes": [
+    {
+      "familia": "Inter",
+      "peso": 400,
+      "arquivo": "inter-latin-400-normal.woff2"
+    },
+    {
+      "familia": "Inter",
+      "peso": 500,
+      "arquivo": "inter-latin-500-normal.woff2"
+    },
+    {
+      "familia": "Inter",
+      "peso": 600,
+      "arquivo": "inter-latin-600-normal.woff2"
+    },
+    {
+      "familia": "Space Grotesk",
+      "peso": 600,
+      "arquivo": "space-grotesk-latin-600-normal.woff2"
+    },
+    {
+      "familia": "Space Grotesk",
+      "peso": 700,
+      "arquivo": "space-grotesk-latin-700-normal.woff2"
+    },
+    {
+      "familia": "JetBrains Mono",
+      "peso": 500,
+      "arquivo": "jetbrains-mono-latin-500-normal.woff2"
+    }
+  ],
+  "pilhas": {
+    "fonte": "Inter,ui-sans-serif,system-ui,\"Segoe UI\",Roboto,sans-serif",
+    "mono": "\"JetBrains Mono\",ui-monospace,Consolas,monospace",
+    "titulo": "\"Space Grotesk\",Inter,ui-sans-serif,system-ui,sans-serif"
+  },
+  "medidas": {
+    "r": "8px",
+    "r-p": "4px",
+    "s-sm": "0 1px 2px rgba(14,58,69,.08),0 1px 3px rgba(14,58,69,.06)",
+    "s-lg": "0 12px 32px rgba(14,58,69,.16)",
+    "t1": "120ms",
+    "t2": "220ms",
+    "t3": "380ms",
+    "curva": "cubic-bezier(.2,0,0,1)"
+  },
+  "contraste_grafico": [
+    [
+      "botao",
+      "fundo"
+    ],
+    [
+      "borda-campo",
+      "superficie"
+    ],
+    [
+      "borda-campo",
+      "fundo"
+    ],
+    [
+      "foco",
+      "fundo"
+    ],
+    [
+      "foco",
+      "superficie"
+    ]
+  ]
+}

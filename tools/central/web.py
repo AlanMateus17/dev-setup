@@ -870,9 +870,10 @@ def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None
                '<a href="/ajuda">Ajuda</a>'
                f'<form method="post" action="/sair"><input type="hidden" name="csrf" value="{e(s["csrf"])}">'
                f'<button class="link">Sair ({e(s["nome"])})</button></form></nav>')
-    return ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
+    return ('<!doctype html><html lang="pt-BR" class="tema-auto"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{e(titulo)} · Central AMtech</title><link rel="stylesheet" href="/static/central.css">'
+            f'<title>{e(titulo)} · Central AMtech</title><link rel="stylesheet" href="/static/tokens.css">'
+            '<link rel="stylesheet" href="/static/central.css">'
             '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/static/icone.svg">'
             '<meta name="theme-color" content="#0B1437"><script src="/static/central.js" defer></script></head>'
             f'<body><header><strong>Central AMtech</strong>{nav}</header><main><h1>{e(titulo)}</h1>{corpo}</main></body></html>')

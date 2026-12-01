@@ -52,6 +52,7 @@ jobs:
           python tools/portas/portas.py --check
           python tools/ferramentas/ferramentas.py --check
           python tools/central/allowlist.py --check
+          python tools/central/tokens.py --check
           python tools/central/prototipo.py --check
           # A Central testa as telas de ponta a ponta: precisa das dependências fixas dela.
           python -m pip install --quiet -r tools/central/requirements.txt httpx==0.28.1

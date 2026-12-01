@@ -2,6 +2,26 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.70.0] - 2026-12-01
+
+### Adicionado
+- **Fase A0 (marca na Central de verdade).** `data/tokens-marca.json` é a fonte única de cores, fontes e medidas da marca AMTECH. `tools/central/tokens.py` gera `tools/central/static/tokens.css` (Central do notebook) e `docs/central/prototipo/tokens.css`, e copia as fontes. O `--check` entrou no `just check` e no CI.
+- A Central do notebook (v1) usa a marca: fundo Gelo, cabeçalho Marinho e títulos em Space Grotesk. As fontes são servidas pelo próprio servidor, como a CSP exige, e as telas não mudaram. O modo escuro continua, agora a partir dos tokens.
+- Teste `test_tokens.py`:
+  - nenhuma cor escrita direto na CSS ou no JS da Central e do protótipo (RNFT-D06);
+  - toda variável usada existe;
+  - contraste no claro e no escuro de 4,5:1 para texto e 3:1 para botão, borda de campo e foco;
+  - a cor do tema no HTML e no manifesto bate com os tokens.
+- RNF13 (marca e acessibilidade) no mapa de requisitos.
+
+### Corrigido
+- **Acessibilidade que o teste novo encontrou:**
+  - a borda dos campos de formulário tinha 1,5:1 e ganhou um tom próprio (3,5:1);
+  - o anel de foco foi de `#4A9DD6` para `#3B86C9`, para passar de 3:1 no fundo claro;
+  - no modo escuro, o botão Marinho sumia no fundo (1,1:1) e passou a ser um tom do Azul AMtech (3,6:1);
+  - o selo de aviso usa texto escuro no modo escuro.
+- As fontes saíram do protótipo para `tools/central/static/fontes/`, a cópia única; o protótipo recebe uma cópia gerada.
+
 ## [2.69.0] - 2026-12-01
 
 ### Adicionado
