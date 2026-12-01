@@ -1,0 +1,5 @@
+{#- Conteúdo da gaveta "Para você decidir" (o central.js busca em /gaveta). Os mesmos formulários do Início, com CSRF. -#}
+{% from "_comp.html" import decisao %}
+{% if pend and pode_aprovar %}{% for a in pend %}{{ decisao(a, a.r, s.csrf, voltar) }}{% endfor %}
+{% elif pend %}<p>{{ pend | length }} aprovação(ões) esperando quem pode aprovar.</p>
+{% else %}<div class="gaveta-vazia">{{ ic("check", "i28") }}<p>Nada esperando você. Bom trabalho.</p></div>{% endif %}

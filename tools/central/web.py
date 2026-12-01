@@ -49,6 +49,10 @@ CSP_PROTOTIPO = ("sandbox allow-scripts allow-popups allow-popups-to-escape-sand
                  "script-src 'self' 'unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
                  "font-src 'self'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'")
 PROTOTIPO = Path(__file__).resolve().parents[2] / "docs" / "central" / "prototipo"
+# O laboratório de JS roda o seu código num Web Worker: só o arquivo do worker tem unsafe-eval, e nada ali fala com a rede.
+CSP_LAB = "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'"
+ENTRADA_CENTRAL = Path.home() / "AMtech" / "entrada-central"  # Guardar material: os arquivos esperam aqui o seu ok no just guardar
+LIMITE_ARQUIVO = 25 * 1024 * 1024
 TIPOS_PROTOTIPO = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
                    ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
 e = html.escape
@@ -82,7 +86,9 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             if origem is not None and (origem == "null" or urlsplit(origem).netloc.lower() != (request.headers.get("host") or "").lower()):
                 return Response("Origem não permitida.", status_code=403, media_type="text/plain; charset=utf-8")
         resp = await chamar(request)
-        resp.headers["Content-Security-Policy"] = CSP_PROTOTIPO if request.url.path.startswith("/prototipo/") else CSP
+        caminho = request.url.path
+        resp.headers["Content-Security-Policy"] = (CSP_PROTOTIPO if caminho.startswith("/prototipo/")
+                                                   else CSP_LAB if caminho == "/static/lab-worker.js" else CSP)
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "same-origin"  # no-referrer faz o navegador mandar Origin: null
@@ -547,6 +553,113 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
         if d["url"] not in ("/", "/estudar"):
             app.add_api_route(d["url"], hub(d), methods=["GET"], include_in_schema=False)
 
+    # ------------------------------------------------------------------ páginas transversais do protótipo (fase P1)
+    def tela_transversal(request: Request, modelo: str, titulo: str, montar):
+        s = sessao_de(request)
+        if not s:
+            return ir("/login")
+        c = con()
+        try:
+            n = len(pendentes(c, s["organizacao_id"]))
+            ctx = montar(s, c)
+        finally:
+            c.close()
+        tv = next((x for x in minha.catalogo()["transversais"] if x["id"] == modelo.removesuffix(".html")), None)
+        return HTMLResponse(tela(modelo, titulo, s, n, cat=minha.catalogo(), rx=Rx(s["csrf"], dados), tv=tv,
+                                 contagem=minha.contagem(tv["elementos"]) if tv else None, **ctx))
+
+    @app.get("/guardar")
+    async def guardar(request: Request, aba: str = "guardar"):
+        mat = json.loads((raiz / "data" / "materiais.json").read_text(encoding="utf-8"))
+        def montar(s, c):
+            recebidos = sorted(ENTRADA_CENTRAL.glob("*"))[-20:] if ENTRADA_CENTRAL.is_dir() else []
+            return {"aba": "varredura" if aba == "varredura" else "guardar", "mat": mat,
+                    "destinos_mat": sorted(mat["destinos"], key=lambda d: d["ordem"]),
+                    "recebidos": [{"nome": x.name, "kb": max(1, x.stat().st_size // 1024)} for x in recebidos],
+                    "sinais": {d["id"]: d["sinais"] for d in mat["destinos"]}}
+        return await run_in_threadpool(tela_transversal, request, "guardar.html", "Guardar material", montar)
+
+    @app.post("/guardar/enviar")
+    async def guardar_enviar(request: Request):
+        """Recebe os arquivos escolhidos no Guardar e deixa em ~/AMtech/entrada-central; mover para o destino é com o just guardar."""
+        s = sessao_de(request)
+        if not s:
+            return JSONResponse({"erro": "Entre de novo."}, status_code=401)
+        try:
+            form = await form_com_csrf(request, s)
+        except PermissionError as err:
+            return JSONResponse({"erro": str(err)}, status_code=403)
+        if not pode(s, "avisa"):
+            return JSONResponse({"erro": "Seu papel não pode guardar material."}, status_code=403)
+        ENTRADA_CENTRAL.mkdir(parents=True, exist_ok=True)
+        salvos = []
+        for item, destino in zip(form.getlist("arquivo"), form.getlist("destino")):
+            nome = re.sub(r"[^\w.\- ]+", "_", Path(getattr(item, "filename", "") or "arquivo").name).strip()[:120] or "arquivo"
+            conteudo = await item.read(LIMITE_ARQUIVO + 1)
+            if len(conteudo) > LIMITE_ARQUIVO:
+                return JSONResponse({"erro": f"{nome}: maior que 25 MB."}, status_code=413)
+            dest = re.sub(r"[^a-z-]", "", str(destino))[:20] or "sem-destino"
+            alvo = ENTRADA_CENTRAL / f"{banco.agora():%Y%m%d-%H%M%S}-{dest}-{nome}"
+            alvo.write_bytes(conteudo)
+            salvos.append(alvo.name)
+        c = con()
+        try:
+            banco.auditar(c, "guardar.recebido", organizacao_id=s["organizacao_id"], usuario_id=s["usuario_id"],
+                          resultado=f"{len(salvos)} arquivo(s) em entrada-central")
+        finally:
+            c.close()
+        return JSONResponse({"ok": True, "salvos": salvos})
+
+    @app.get("/perguntar")
+    async def perguntar(request: Request):
+        return await run_in_threadpool(tela_transversal, request, "perguntar.html", "Perguntar", lambda s, c: {})
+
+    @app.get("/configuracoes")
+    async def configuracoes(request: Request):
+        def montar(s, c):
+            usuarios = [dict(r) for r in c.execute(
+                "SELECT nome, papel, ativo FROM central_usuarios WHERE organizacao_id = ? ORDER BY nome",
+                (s["organizacao_id"],))]
+            sessoes = c.execute("SELECT COUNT(*) FROM central_sessoes WHERE usuario_id = ?", (s["usuario_id"],)).fetchone()[0]
+            return {"usuarios": usuarios, "sessoes": sessoes}
+        return await run_in_threadpool(tela_transversal, request, "configuracoes.html", "Configurações", montar)
+
+    @app.get("/gaveta")
+    async def gaveta(request: Request):
+        """O conteúdo da gaveta "Para você decidir" (pedido pelo central.js): as mesmas decisões do Início, com os mesmos formulários."""
+        s = sessao_de(request)
+        if not s:
+            return Response("", status_code=401)
+        c = con()
+        try:
+            pend = pendentes(c, s["organizacao_id"])
+            pode_aprovar = bool(banco.papel(c, s["papel"])["pode_aprovar"])
+        finally:
+            c.close()
+        return HTMLResponse(TEMPLATES.get_template("_gaveta.html").render(
+            s=s, pend=[com_receita(a) for a in pend], pode_aprovar=pode_aprovar, voltar=s["rota"]))
+
+    @app.get("/paleta.json")
+    async def paleta(request: Request):
+        """O que a paleta Ctrl+K procura, como no protótipo: telas, páginas, assuntos do mapa e blocos das camadas."""
+        s = sessao_de(request)
+        if not s:
+            return JSONResponse([], status_code=401)
+        cat = minha.catalogo()
+        itens = [{"rot": d["nome"], "dica": "tela", "ir": d["url"], "ic": d["icone"]} for d in casca.DESTINOS]
+        itens += [{"rot": r, "dica": "página", "ir": u, "ic": i} for r, u, i in PAGINAS_PALETA]
+        camada = {c_["id"]: c_["titulo"] for c_ in cat["camadas"]}
+        tela_da_camada = {cid: t_["id"] for t_ in cat["telas"] for cid in t_["camadas"]}
+        for tr in cat["trilhas"]:
+            for a in tr["assuntos"]:
+                itens.append({"rot": f"{a['id']} · {a['titulo']}", "dica": minha.nome_trilha(tr["id"]), "ir": f"/estudar/aula/{a['id']}", "ic": "book"})
+        for b in cat["blocos"]:
+            t_ = tela_da_camada.get(b["camada"])
+            if t_:
+                itens.append({"rot": b["rotulo"], "dica": camada.get(b["camada"], ""), "bloco": True,
+                              "ir": f"{'/' if t_ == 'inicio' else '/' + t_}?aba=camadas&filtro={quote(b['rotulo'])}", "ic": "layers"})
+        return JSONResponse(itens)
+
     @app.get("/prototipo")
     async def prototipo_raiz():
         return ir("/prototipo/")
@@ -912,10 +1025,13 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             c.close()
         estado = ('<p class="ok">✅ Corrente íntegra: nenhuma linha foi apagada ou mudada.</p>' if ok else
                   f'<p class="erro">🚨 Auditoria alterada a partir da linha {linha}.</p>')
-        tabela = '<table><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Resultado</th></tr>' + "".join(
+        tv = transversal("auditoria")
+        cab = (f'<p class="sub sub-curta">{e(tv["trabalho"])}</p>' + str(COMP.selo(minha.contagem(tv["elementos"])))
+               + '<section class="cartao mt16"><h2>Últimas ações</h2>')
+        tabela = '<table class="tabela"><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Resultado</th></tr>' + "".join(
             f'<tr><td>{e(data(r["quando"]))}</td><td>{e(r["nome"] or r["origem"])}</td><td>{e(r["acao"])}</td>'
             f'<td>{e(r["alvo"][:90])}</td><td>{e(r["resultado"][:60])}</td></tr>' for r in regs) + '</table>'
-        return HTMLResponse(pagina("Auditoria", estado + tabela, s))
+        return HTMLResponse(pagina("Auditoria", cab + estado + tabela + "</section>", s))
 
     @app.get("/api/status")
     async def status(request: Request):
@@ -1036,8 +1152,11 @@ def tela_pedido(csrf: str, x, estados: dict) -> str:
 def tela(modelo: str, titulo: str, s: dict | None, pendentes: int | None = None, **ctx) -> str:
     """Uma tela em template, dentro da casca da Minha AMtech (templates/base.html)."""
     rota = (s or {}).get("rota", "/")
+    agora_ = banco.agora().astimezone()
+    hm = agora_.hour * 60 + agora_.minute
+    silencio = agora_.weekday() == 6 or hm >= 22 * 60 + 30 or hm < 6 * 60 + 30  # rotina: silêncio das 22h30 às 6h30 e no domingo
     return TEMPLATES.get_template(modelo).render(titulo=titulo, s=s, pendentes=pendentes, atual=casca.destino_de(rota),
-                                               voltar=rota, busca=ctx.pop("busca", ""), **ctx)
+                                               voltar=rota, busca=ctx.pop("busca", ""), silencio=silencio, **ctx)
 
 
 def pagina(titulo: str, corpo: str, s: dict | None, pendentes: int | None = None) -> str:
@@ -1085,6 +1204,14 @@ def tela_menu_completo(q: str = "", receitas: dict | None = None) -> str:
     return "".join(blocos) or f'<p class="calmo">Nada encontrado para “{e(q)}”.</p>'
 
 
+def transversal(id_: str) -> dict:
+    return next(x for x in minha.catalogo()["transversais"] if x["id"] == id_)
+
+
+PAGINAS_PALETA = [("Perguntar aos seus materiais", "/perguntar", "search"), ("Auditoria", "/auditoria", "rotate"),
+                  ("Configurações", "/configuracoes", "wrench"), ("Guardar material", "/guardar", "caixa"),
+                  ("Para você decidir", "/aprovar", "bell"), ("Requisitos da Central", "/setup?aba=requisitos", "check"),
+                  ("Ideias fora do plano", "/setup?aba=ideias", "pencil"), ("Protótipo (dados simulados)", "/prototipo/", "fora")]
 ABAS_ESTUDAR = [("hoje", "Hoje"), ("trilhas", "Trilhas"), ("conteudos", "Conteúdos"), ("revisar", "Revisar"), ("leituras", "Leituras"),
                 ("validar", "Validar notas"), ("carreira", "Carreira"), ("progresso", "Progresso")]
 CHECAGENS = [("Cada afirmação tem fonte", "o fontes citar confere o trecho letra por letra na fonte original"),
@@ -1123,11 +1250,14 @@ class Rx:
         return Markup(form_receita(self.csrf, self.dados, nome, r, sub))
 
 
-CHIPS_INICIO = ["o que estudo hoje?", "como está o backup?", "minhas tarefas", "o que está ligado?"]
+CHIPS_INICIO = [("o que estudo hoje?", None), ("guardar um material", "/guardar"), ("perguntar aos materiais", "/perguntar"),
+                ("abrir rendas", "/negocios?aba=rendas")]  # como no protótipo: os três últimos abrem a tela
 ESTAGIOS = {"construcao": "construção", "validacao": "validação", "lancado": "lançado"}
+COMP = None  # macros de _comp.html para o HTML das telas antigas (definido depois dos globais)
 TEMPLATES.globals.update(ic=lambda nome, classe="": Markup(casca.icone(nome, classe)),
                          logo=lambda nome, rotulo="": Markup(casca.logo(nome, rotulo)), destinos=casca.DESTINOS,
                          nivel_rot=minha.NIVEL_ROT, nivel_cor=minha.NIVEL_COR)  # globais: os macros importados não veem o contexto
+COMP = TEMPLATES.get_template("_comp.html").make_module()
 
 
 # ---------------------------------------------------------------------- cofre

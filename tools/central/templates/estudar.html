@@ -11,7 +11,8 @@
   <section class="heroi mb16"><div><span class="rotulo">{{ nome_dia }} · {{ foco }}</span>
     {% if est.dia == 6 %}<h2>Hoje é folga. Descansar também é plano.</h2><p>Nada a cobrar hoje. Amanhã o Professor retoma do ponto em que você parou.</p>
     {% elif a %}<h2>{{ a.id }} · {{ a.titulo }}</h2><p>Próximo nível: {{ cat.niveis[[a.nivel + 1, 4] | min] }}. 4 h por dia é bônus, nunca dívida.</p>
-      <div class="linha"><a class="btn a" href="/estudar/aula/{{ a.id }}">{{ ic("play") }}Começar o bloco</a></div>
+      <div class="linha"><a class="btn a" href="/estudar/aula/{{ a.id }}">{{ ic("play") }}Começar o bloco</a>
+        <button class="btn f branco" type="button" data-foco="{{ a.id }}" data-titulo="{{ a.titulo }}" data-modulo="{{ modulo.id if modulo else '' }}">{{ ic("focus") }}Modo foco</button></div>
     {% else %}<h2>Nada liberado para estudar</h2><p>Registre o nível dos assuntos no Professor para a Central saber onde você está.</p>{% endif %}</div>
     {% if a and est.dia != 6 %}{{ anel(a.nivel * 25, a.nivel ~ "/4") }}{% endif %}</section>
   {% set m = modulo %}
@@ -47,26 +48,28 @@
   <section class="cartao mt16"><h2>Revisões vencidas</h2>{% if est.vencidas %}<table class="tabela"><thead><tr><th>Módulo</th><th>Nível</th><th>Desde</th></tr></thead><tbody>
     {% for v in est.vencidas %}<tr><td class="num">{{ v.topico }}</td><td>{{ cat.niveis[v.nivel] }}</td><td>{{ v.proxima_revisao }}</td></tr>{% endfor %}</tbody></table>
     {% else %}<p class="vazio">Nada para revisar hoje.</p>{% endif %}
-    <div class="linha mt8">{{ rx.botao("professor", "Revisar no Professor", sub="cartoes", icone="rotate", classe="btn p") }}{{ rx.botao("erros", "Ver o caderno de erros") }}{{ rx.botao("atritos", "Ver os atritos") }}</div></section>
+    <div class="linha mt8">{{ rx.botao("professor", "Revisar 10 cartões", sub="cartoes", icone="rotate", classe="btn p") }}<button class="btn" type="button" data-aviso="Falta (A3): simulado que mistura questões de assuntos diferentes já estudados; misturar ajuda a lembrar mais do que repetir um assunto só.">{{ ic("target") }}Fazer simulado intercalado</button>{{ rx.botao("erros", "Ver o caderno de erros") }}{{ rx.botao("atritos", "Ver os atritos") }}</div></section>
   <section class="cartao mt16"><h2>{{ ic("pencil", "i16") }} Registrar um erro</h2><p class="vazio pequeno">Vira questão e cartão da próxima prova.</p>{{ rx.form("erro") }}
     <h2 class="mt16">Registrar o que travou</h2>{{ rx.form("atrito") }}</section>
 
 {% elif aba == "leituras" %}
   {% set sit = {"tenho": ("ok", "você tem"), "comprar": ("al", "comprar"), "gratis-online": ("ne", "grátis online")} %}
   <div class="grade g-cards">{% for l in cat.biblioteca.livros %}{% set cor, txt = sit.get(l.situacao, ("ne", l.situacao)) %}<section class="cartao"><div class="topo-c"><span class="etiqueta {{ cor }}">{{ txt }}</span><small class="cinza">{{ l.assuntos | join(", ") }}</small></div><h3>{{ l.titulo }}</h3><small class="cinza">{{ l.autor }}</small></section>{% endfor %}</div>
-  <section class="cartao mt16"><h2>{{ ic("pencil", "i16") }} Biblioteca</h2><div class="quadro"><b>Regra da biblioteca</b>{{ cat.biblioteca.regra }}</div>
-    <div class="linha">{{ rx.botao("livros", "Livros lidos", sub="lidos", icone="book") }}{{ rx.botao("livros", "O que comprar", sub="comprar") }}</div></section>
+  <section class="cartao mt16"><h2>{{ ic("pencil", "i16") }} Registro de leitura</h2><p class="vazio">O registro do que você leu (páginas, resumo com as suas palavras, ligado ao assunto) sai do <code class="cmd">just livros lidos</code>.</p>
+    <div class="quadro"><b>Regra da biblioteca</b>{{ cat.biblioteca.regra }}</div>
+    <div class="linha">{{ rx.botao("livros", "Ver a biblioteca", sub="lista", icone="book") }}{{ rx.botao("livros", "Livros lidos", sub="lidos") }}{{ rx.botao("livros", "O que comprar", sub="comprar") }}</div></section>
 
 {% elif aba == "validar" %}
   <p class="sub sub-curta">Como aluno, você não consegue garantir sozinho que a nota está certa. Por isso cada nota passa por 5 checagens antes de virar aula, livro ou conteúdo.</p>
   <div class="grade g2 alinha-topo">
     <section class="cartao"><h2>As 5 checagens</h2><ol class="lista">{% for tt, d in checagens %}<li><span class="estado livre">{{ loop.index }}</span><div class="cresce"><strong>{{ tt }}</strong><br><small>{{ d }}</small></div></li>{% endfor %}</ol></section>
     <section class="cartao"><h2>Suas notas</h2><p class="vazio">Sem dados ainda: a fila de validação das notas é uma lacuna P0 que espera a sua decisão.</p>
-      <div class="linha mt8">{{ rx.botao("fontes", "Conferir as fontes citadas", sub="conferir", icone="check", classe="btn p") }}</div></section></div>
+      <div class="linha mt8"><button class="btn p" type="button" data-aviso="Falta (P0): validar roda as checagens 1 a 4 no notebook e põe a nota na fila de revisão humana; nada é publicado antes do seu ok.">{{ ic("check", "i16") }}Validar uma nota</button>{{ rx.botao("fontes", "Conferir as fontes citadas", sub="conferir", icone="check") }}</div></section></div>
+  <section class="cartao mt16"><h2>{{ ic("artigo", "i16") }} Glossário</h2><p class="vazio">Falta (A3): cada termo com a definição da fonte e <strong>onde você vai usá-lo</strong> no setup (por exemplo, "commit" ligado ao Git das camadas Windows e Linux), para estudar já sabendo para que serve.</p></section>
 
 {% elif aba == "carreira" %}
   <p class="sub sub-curta">O Recrutador transforma o que você estudou em respostas de entrevista e te avalia como entrevistador. {{ cat.recrutador.pronto }}</p>
-  <div class="grade g-cards">{% for f in cat.recrutador.formatos %}<section class="cartao"><h3>{{ f.nome }}</h3><small class="cinza">{{ f.estilo }}</small></section>{% endfor %}</div>
+  <div class="grade g-cards">{% for f in cat.recrutador.formatos %}<section class="cartao"><h3>{{ f.nome }}</h3><small class="cinza">{{ f.estilo }}</small><div class="linha mt12">{{ rx.botao("recrutador", "Simular", sub="formatos", classe="btn pq p") }}</div></section>{% endfor %}</div>
   <div class="linha mt16">{{ rx.botao("recrutador", "Simulações da semana", sub="semana", classe="btn p") }}{{ rx.botao("recrutador", "Progresso", sub="progresso") }}</div>
   <section class="cartao mt16"><h2>Escala do entrevistador</h2><ul class="lista">{% for n, tt in cat.recrutador.escala.items() %}<li><span class="nivel">{{ n }}</span><div class="cresce">{{ tt }}</div></li>{% endfor %}</ul></section>
   <h2 class="mt24">Certificações</h2>

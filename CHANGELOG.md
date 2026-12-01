@@ -2,6 +2,48 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.78.0] - 2026-12-01
+
+### Adicionado
+- **Paridade, passo 1: a casca, o Início e o Estudar com tudo do protótipo, mais as páginas Guardar, Perguntar e Configurações.** O `just paridade` dá **0** nessas 9 telas. O total cai de 1.263 para 1.209; o resto está em Delegar, Criar, Negócios, Sistemas e Setup.
+  - **Casca:**
+    - no trilho, Guardar material e Perguntar;
+    - na busca, o atalho Ctrl K;
+    - o aviso "Silêncio até 6h30" das 22h30 às 6h30 e no domingo;
+    - o botão Menu fixo;
+    - o sino e "Para você decidir", que abrem a **gaveta**;
+    - o avatar, que leva às Configurações.
+  - **Paleta Ctrl+K:** procura telas, páginas, os 180 assuntos do mapa e os blocos das camadas (`/paleta.json`).
+  - **Gaveta "Para você decidir"** (`/gaveta`): as aprovações de verdade, com os mesmos formulários de sempre (CSRF, papel, allowlist e auditoria).
+  - **Modo foco:** 25 minutos e o protocolo de fim de bloco, com os 5 itens. "Fechar o bloco" roda `just professor fechar <módulo> <minutos>` de verdade, pelo `/rodar`.
+  - **Início:** os chips do protótipo (guardar um material, perguntar aos materiais e abrir rendas abrem a tela), Modo foco, Ver e decidir, o cartão Hoje com a sua rotina e o Continuar, que abre o assunto.
+  - **Estudar:**
+    - Modo foco;
+    - Revisar 10 cartões (`professor cartoes`);
+    - Fazer simulado intercalado (avisa que falta, A3);
+    - Registro de leitura, com Ver a biblioteca, Livros lidos e O que comprar;
+    - Validar uma nota (avisa que falta, P0) e Glossário;
+    - Simular (`recrutador formatos`);
+    - "Ver" nas receitas que só rodam no terminal;
+    - no assunto, as **notas** (ficam no navegador, por assunto) e "Anterior".
+  - **Laboratório de JS na própria Central:** o código roda num Web Worker (`/static/lab-worker.js`). Só esse arquivo tem `unsafe-eval`, e nada ali fala com a rede (`connect-src 'none'`). O resto da Central segue sem `unsafe`. Nos laboratórios do notebook, Subir e Limpar copiam o comando.
+  - **Guardar material** (`/guardar`):
+    - sugere o destino pelo nome (os sinais de `data/materiais.json`), e você pode trocar;
+    - "Guardar" envia para `~/AMtech/entrada-central` (no máximo 25 MB por arquivo, com CSRF, papel e auditoria);
+    - mover para a pasta certa continua com o `just guardar`, depois do seu ok;
+    - a aba Varredura mostra as fontes, e os botões da fase M1/M2 avisam que ainda faltam.
+  - **Perguntar** (`/perguntar`): roda `just fontes buscar` de verdade. A resposta citando `~/AMtech` é a lacuna P0, e a tela diz isso.
+  - **Configurações** (`/configuracoes`): menu fixo deste aparelho, os usuários e papéis do banco, as sessões abertas e as conexões que faltam.
+  - **Auditoria:** cabeçalho e selo como no protótipo.
+- O Início passa a ter os 6 blocos do protótipo (pedido, continuar, decidir, semana, hoje, rendas), e não mais 5. "Para você decidir" continua subindo quando há algo esperando.
+- Classes que os templates usavam e a `amtech.css` não tinha (`mt12`, `mt16`, `mt24`, `alinha-topo`, `estreito`...) passam a existir.
+- Teste `test_paginas_e_recursos_do_prototipo`, que falha sem a mudança:
+  - as páginas novas pedem login, e o Guardar exige CSRF;
+  - o arquivo enviado fica na pasta certa, e um nome com `../` não sai dela;
+  - a paleta traz assuntos e blocos, e a gaveta traz os formulários.
+- O teste do laboratório confere a CSP do worker.
+- Conferido no navegador, sem erro no console: a paleta acha "linguagem", a gaveta aprova, o foco monta o `professor fechar mat-linguagem`, o laboratório passa 4 de 4, a nota volta depois de recarregar, o Guardar envia e o aviso aparece.
+
 ## [2.77.0] - 2026-12-01
 
 ### Adicionado

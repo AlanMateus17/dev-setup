@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{#- Configurações (telas.configuracoes no protótipo), com o estado real: menu fixo deste aparelho, usuários do banco, sessões abertas. -#}
+{% from "_comp.html" import cabecalho_t %}
+{% block conteudo %}
+{{ cabecalho_t(tv, contagem) }}
+<div class="grade g2 alinha-topo">
+  <section class="cartao"><h2>{{ ic("sidebar", "i16") }} Aparência e rotina</h2><ul class="lista">
+    <li><div class="cresce">Menu fixo neste aparelho</div><form method="post" action="/preferencias/menu" class="inline"><input type="hidden" name="csrf" value="{{ s.csrf }}"><input type="hidden" name="menu_fixo" value="{{ 0 if s.menu_fixo else 1 }}"><input type="hidden" name="voltar" value="/configuracoes"><button class="btn pq" aria-pressed="{{ 'true' if s.menu_fixo else 'false' }}">{{ "Ligado" if s.menu_fixo else "Desligado" }}</button></form></li>
+    <li><div class="cresce">Silêncio das 22h30 às 6h30 e no domingo<br><small>parcial: a tela já mostra; os avisos ainda não respeitam</small></div><span class="etiqueta al">parcial</span></li></ul></section>
+  <section class="cartao"><h2>{{ ic("lock", "i16") }} Acesso</h2><ul class="lista">
+    <li><div class="cresce">Usuários, papéis e organizações<br><small>{% for u in usuarios %}{{ u.nome }} ({{ u.papel }}{{ ", inativo" if not u.ativo }}){{ ", " if not loop.last }}{% endfor %}</small></div><span class="etiqueta al">parcial</span></li>
+    <li><div class="cresce">Aparelhos e sessões abertas<br><small>{{ sessoes }} sessão(ões) abertas na sua conta; ver e encerrar cada uma ainda falta</small></div><span class="etiqueta er">falta</span></li>
+    <li><div class="cresce">Login forte (código de 6 dígitos ou passkey)<br><small>obrigatório antes da caixa postal</small></div><span class="etiqueta er">falta</span></li></ul></section>
+  <section class="cartao"><h2>{{ ic("fora", "i16") }} Conexões</h2><ul class="lista">
+    <li><div class="cresce">Google (Drive só leitura, Agenda só leitura)</div><span class="etiqueta er">falta</span></li>
+    <li><div class="cresce">GitHub (token só leitura)</div><span class="etiqueta er">falta</span></li>
+    <li><div class="cresce">E-mails pessoais (mbsync)</div><span class="etiqueta er">falta</span></li></ul></section>
+</div>
+{% endblock %}

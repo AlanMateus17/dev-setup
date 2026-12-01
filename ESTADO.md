@@ -131,3 +131,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.75.0: protótipo inteiro em /prototipo/ dentro da Central (login, sandbox sem cookie nem rede), para comparar com as telas reais. Próximo: B2, Estudar real.
 - 2026-12-01: v2.76.0: B2: Estudar do protótipo com dado real (abas, trilha, assunto com 8 passos, laboratório); botões pela allowlist. Próximo: B3 (Delegar e Criar).
 - 2026-12-01: v2.77.0: just paridade (protótipo × Central); faltam 1.263 elementos (docs/central/paridade.md). Critério das telas: paridade 0, nada do protótipo retirado.
+- 2026-12-01: v2.78.0: paridade passo 1: casca (paleta Ctrl+K, gaveta, foco), Início, Estudar, Guardar, Perguntar e Configurações com tudo do protótipo; paridade 0 nessas telas. Próximo: Delegar e Criar.

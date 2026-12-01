@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{#- Guardar material (telas.guardar no protótipo, ADR 0027 decisão 5): sugere o destino pelo nome, mostra a regra e só move com o seu ok.
+    Os arquivos escolhidos vão para ~/AMtech/entrada-central (POST /guardar/enviar, com CSRF); o just guardar move depois do seu ok. -#}
+{% set ia_txt = {"nunca": "nunca vai para IA na nuvem", "trecho": "só trecho curto citado", "depois-da-limpeza": "só depois da limpeza de dados de aluno", "com-termo": "só com termo assinado do cliente", "sim": "pode ir para IA"} %}
+{% block conteudo %}
+<h1>Guardar material</h1><p class="sub">Uma porta só para tudo que você quer pôr no setup. Fica em {{ mat.raiz }}: fora do Git e no backup diário.</p>
+<nav class="abas" aria-label="Abas"><a class="aba" href="/guardar?aba=guardar"{% if aba == "guardar" %} aria-selected="true" aria-current="page"{% endif %}>Guardar</a><a class="aba" href="/guardar?aba=varredura"{% if aba == "varredura" %} aria-selected="true" aria-current="page"{% endif %}>Varredura automática</a></nav>
+<div role="tabpanel">
+{% if aba == "varredura" %}
+  {% set v = mat.varredura %}
+  <div class="grade g2 alinha-topo">
+    <section class="cartao"><div class="topo-c"><h2 class="m0">{{ ic("search", "i16") }} O que o setup vasculha</h2><span class="etiqueta ne">toda noite às {{ v.horario }}</span></div>
+      <ul class="lista">{% for f in v.fontes %}<li>{{ ic("fora" if f.tipo == "drive" else "caixa", "i16") }}<div class="cresce"><strong>{{ f.nome }}</strong><br><code class="cmd">{{ f.caminho }}</code> <span class="etiqueta ok">só leitura</span></div><span class="etiqueta {{ 'ac' if f.fase == 'M1' else 'ne' }}">{{ f.fase }}</span></li>{% endfor %}</ul>
+      <p class="vazio pequeno">Nunca altera, move ou apaga a origem. Classifica por regra (0 tokens) e, na dúvida, pela IA local (R$ 0); nada vai para IA na nuvem.</p>
+      <div class="linha"><button class="btn p" type="button" data-aviso="Falta (fase M1): just minerar ainda não existe. Quando existir, este botão roda a varredura agora e avisa quando o lote estiver pronto.">{{ ic("search", "i16") }}Varrer agora</button>
+        <button class="btn" type="button" data-aviso="Falta (fase M2): o rclone abre o navegador uma vez para você autorizar o Drive só para leitura; o token fica cifrado, com a senha no KeePassXC.">{{ ic("fora", "i16") }}Autorizar o Drive</button></div></section>
+    <section class="cartao"><div class="topo-c"><h2 class="m0">{{ ic("bell", "i16") }} Último lote</h2></div>
+      <p class="vazio">Sem dados ainda: a varredura da fase M1 ainda não rodou nenhuma vez.</p>
+      <div class="linha mt12"><button class="btn p" type="button" data-aviso="Falta (fase M1): aprovar o lote copia para ~/AMtech, e você pode ajustar item por item antes. Vai para “Para você decidir”.">Revisar e aprovar o lote</button></div>
+      <p class="vazio pequeno">O primeiro lote, com tudo o que já existe, sai em partes de {{ v.lote_maximo }} arquivos.</p></section></div>
+{% else %}
+  <div class="grade g2 alinha-topo">
+    <section class="cartao" data-guardar data-csrf="{{ s.csrf }}" data-sinais="{{ sinais | tojson | forceescape }}" data-destinos="{{ destinos_mat | map(attribute='id') | list | tojson | forceescape }}" data-nomes="{{ destinos_mat | map(attribute='nome') | list | tojson | forceescape }}">
+      <label class="soltar" id="soltar" for="arquivos">{{ ic("caixa", "i28") }}<strong>Solte arquivos aqui ou toque para escolher</strong><span>A Central sugere o destino pelo nome. Guardar envia para {{ mat.raiz }}/entrada-central; o just guardar move para a pasta certa só depois do seu ok.</span></label>
+      <input type="file" id="arquivos" multiple hidden data-arquivos>
+      <div id="lista-arquivos" class="mt12"></div>
+      {% if recebidos %}<h3 class="mt16">Esperando o just guardar</h3><ul class="lista">{% for r in recebidos %}<li>{{ ic("caixa", "i16") }}<div class="cresce"><small>{{ r.nome }}</small></div><small class="cinza">{{ r.kb }} KB</small></li>{% endfor %}</ul>{% endif %}
+    </section>
+    <section class="cartao"><h2>Para onde cada coisa vai</h2><ul class="lista">{% for d in destinos_mat %}<li><span class="etiqueta {{ 'er' if d.ia_nuvem == 'nunca' else 'ok' if d.ia_nuvem == 'sim' else 'al' }}">{{ d.nome }}</span><div class="cresce"><small>{{ d.exemplos }}</small><br><code class="cmd">{{ d.pasta }}</code> · <small>{{ ia_txt.get(d.ia_nuvem, d.ia_nuvem) }}</small></div></li>{% endfor %}</ul>
+      <div class="quadro"><b>Do celular, sem nuvem</b>Solte o arquivo na pasta Entrada do Syncthing. Ele chega em <code class="cmd">{{ mat.entrada_celular }}</code> quando o notebook estiver ligado e aparece aqui para você decidir o destino.</div></section>
+  </div>
+  <section class="cartao mt16"><h2>{{ ic("caixa", "i16") }} Organizar a pasta Downloads</h2><p class="vazio">tools/organizar separa os Downloads por tipo. Por padrão só mostra o que faria; mover pede o seu ok.</p>
+    <button class="btn pq" type="button" data-copiar-texto="python3 tools/organizar/downloads.py" title="Copia o comando para o terminal do notebook">Ver o que seria organizado</button>
+    <p class="vazio pequeno mt8">O botão copia o comando: rode no terminal do notebook (só mostra). Com <code class="cmd">--aplicar</code>, move de verdade.</p></section>
+{% endif %}
+</div>
+{% endblock %}

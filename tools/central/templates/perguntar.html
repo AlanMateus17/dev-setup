@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{#- Perguntar aos materiais (telas.perguntar no protótipo). Hoje a busca é a receita "fontes buscar" (fontes oficiais, por regra);
+    a resposta da IA local citando ~/AMtech é a lacuna P0 que espera a sua decisão. -#}
+{% from "_comp.html" import cabecalho_t %}
+{% block conteudo %}
+{{ cabecalho_t(tv, contagem) }}
+<section class="cartao"><h2>{{ ic("search", "i16") }} Pergunte aos seus materiais</h2>
+  <form class="caixa-pedido m0" method="post" action="/rodar"><input type="hidden" name="csrf" value="{{ s.csrf }}"><input type="hidden" name="receita" value="fontes"><input type="hidden" name="subcomando" value="buscar">
+    <input id="pergunta" name="sub_1" maxlength="120" required placeholder="Ex.: onde explico complemento de dois nas minhas notas?" aria-label="Pergunta" autocomplete="off"><button class="btn p">{{ ic("search", "i16") }}Perguntar</button></form>
+  <p class="vazio pequeno mt8">Hoje a busca roda <code class="cmd">just fontes buscar</code> nas fontes oficiais ligadas ao seu mapa. Responder só com o que está em ~/AMtech, citando arquivo e página, é a lacuna P0 (falta): resposta sem citação não vale para conteúdo.</p></section>
+<section class="cartao mt16"><div class="topo-c"><h2 class="m0">Como a resposta vai aparecer</h2><span class="etiqueta ne">quando a P0 existir</span></div>
+  <p>Resposta curta, com cada frase ligada à fonte.</p>
+  <ul class="lista"><li>{{ ic("artigo", "i16") }}<div class="cresce"><strong>Arquivo das suas notas</strong><br><small>seção e linhas citadas · trecho conferido pelo fontes citar</small></div></li>
+  <li>{{ ic("book", "i16") }}<div class="cresce"><strong>Livro que você tem</strong><br><small>página citada · só o trecho citado, nunca o livro inteiro</small></div></li></ul></section>
+{% endblock %}

@@ -1,15 +1,28 @@
-{#- Cartão de laboratório (labCartao no protótipo). O do navegador abre no protótipo isolado (/prototipo). -#}
+{#- Cartão de laboratório (labCartao no protótipo). O do navegador roda o seu código num Web Worker
+    (/static/lab-worker.js, com CSP própria e sem rede); o do notebook mostra os comandos e os botões. -#}
 {% macro lab_cartao(l, m, rx, nivel_rot) -%}
 <section class="lab">
-  <div class="topo-c"><h3 class="m0">{{ ic("code" if l.tipo == "navegador" else "terminal", "i16") }} {{ l.titulo }}</h3><span class="etiqueta {{ 'al' if l.nivel == 'pede-ok' else 'ok' }}">{{ nivel_rot.get(l.nivel, l.nivel) }}</span></div>
+{% if l.tipo == "navegador" %}
+  <div class="topo-c"><h3 class="m0">{{ ic("code", "i16") }} {{ l.titulo }}</h3><span class="etiqueta ok">{{ nivel_rot.get(l.nivel, l.nivel) }}</span></div>
   <p class="vazio pequeno">{{ l.onde }}</p>
-  {% if l.tipo == "navegador" %}<p class="por-escrever mt8">O laboratório no navegador roda o seu código num Worker isolado, e por isso fica no protótipo, que a Central isola do resto (sandbox, sem cookie nem rede).</p>
-  <div class="linha mt8"><a class="btn p" href="/prototipo/#lab/{{ l.id }}">{{ ic("play", "i16") }}Abrir o laboratório</a></div>
-  {% else %}<ol class="lista">
-    <li><span class="estado livre">1</span><div class="cresce"><strong>Subir</strong><br><code class="cmd">{{ l.subir }}</code></div></li>
+  <label class="rotulo" for="codigo">Seu código</label>
+  <textarea id="codigo" class="codigo" spellcheck="false" data-lab-codigo>// Exercício de exemplo (os exercícios reais vêm do AM Mentor).
+// Escreva implica(p, q): verdadeiro, a não ser quando p é verdadeiro e q é falso.
+function implica(p, q) {
+  return !p || q;
+}
+console.log(implica(true, false));</textarea>
+  <div class="linha mt8"><button class="btn p" type="button" data-rodar>{{ ic("play", "i16") }}Rodar e testar</button><span class="etiqueta ne">exercício de exemplo: implica(p, q)</span></div>
+  <pre class="saida" id="saida" aria-live="polite">A saída e os testes aparecem aqui.</pre>
+{% else %}
+  <div class="topo-c"><h3 class="m0">{{ ic("terminal", "i16") }} {{ l.titulo }}</h3><span class="etiqueta {{ 'al' if l.nivel == 'pede-ok' else 'ok' }}">{{ nivel_rot.get(l.nivel, l.nivel) }}</span></div>
+  <p class="vazio pequeno">{{ l.onde }}</p>
+  <ol class="lista">
+    <li><span class="estado livre">1</span><div class="cresce"><strong>Subir</strong><br><code class="cmd">{{ l.subir }}</code></div><button class="btn pq p" type="button" data-copiar-texto="{{ l.subir }}" title="Copia o comando para colar no terminal do notebook">Subir</button></li>
     <li><span class="estado livre">2</span><div class="cresce"><strong>Tarefa</strong><br><small>{{ m.pratica if m else "A tarefa vem do módulo do Professor deste assunto." }}</small></div></li>
     <li><span class="estado livre">3</span><div class="cresce"><strong>Conferir</strong><br><small>{{ l.conferir }}</small></div></li>
-    <li><span class="estado livre">4</span><div class="cresce"><strong>Limpar</strong><br><code class="cmd">{{ l.limpar }}</code></div></li></ol>
-  <p class="vazio pequeno">Rode os comandos no terminal do notebook: subir e limpar laboratórios ainda não estão na allowlist da Central.</p>{% endif %}
+    <li><span class="estado livre">4</span><div class="cresce"><strong>Limpar</strong><br><code class="cmd">{{ l.limpar }}</code></div><button class="btn pq" type="button" data-copiar-texto="{{ l.limpar }}" title="Copia o comando para colar no terminal do notebook">Limpar</button></li></ol>
+  <p class="vazio pequeno">Os botões copiam o comando: subir e limpar laboratórios rodam no terminal do notebook, fora da allowlist da Central.</p>
+{% endif %}
 </section>
 {%- endmacro %}

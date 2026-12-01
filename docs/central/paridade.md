@@ -1,83 +1,42 @@
 # Paridade protótipo × Central
 
 Gerado por `tools/central/paridade.py`. Não edite. Cada linha é algo que o protótipo mostra e a Central ainda não.
-**Total que falta: 1263.**
+**Total que falta: 1209.**
 
 
-## inicio (`/`): faltam 6
-- título: 0.2 · Linguagem matemática e lógica
-- botão: guardar um material
-- botão: perguntar aos materiais
-- botão: abrir rendas
-- botão: Modo foco
-- botão: Ver e decidir
+## inicio (`/`): completo
 
-## estudar › hoje (`/estudar?aba=hoje`): faltam 3
-- título: 0.2 · Linguagem matemática e lógica
-- botão: Modo foco
-- link: 0.4 · Como o computador funciona
+## estudar › hoje (`/estudar?aba=hoje`): completo
 
 ## estudar › trilhas (`/estudar?aba=trilhas`): completo
 
 ## estudar › conteudos (`/estudar?aba=conteudos`): completo
 
-## estudar › revisar (`/estudar?aba=revisar`): faltam 1
-- botão: Fazer simulado intercalado
+## estudar › revisar (`/estudar?aba=revisar`): completo
 
-## estudar › leituras (`/estudar?aba=leituras`): faltam 1
-- título: Registro de leitura
+## estudar › leituras (`/estudar?aba=leituras`): completo
 
-## estudar › validar (`/estudar?aba=validar`): faltam 2
-- título: Glossário
-- botão: Validar uma nota
+## estudar › validar (`/estudar?aba=validar`): completo
 
-## estudar › carreira (`/estudar?aba=carreira`): faltam 1
-- botão: Simular
+## estudar › carreira (`/estudar?aba=carreira`): completo
 
 ## estudar › progresso (`/estudar?aba=progresso`): completo
 
-## estudar › comandos (`/estudar?aba=comandos`): faltam 1
-- botão: Ver
+## estudar › comandos (`/estudar?aba=comandos`): completo
 
 ## estudar › camadas (`/estudar?aba=camadas`): completo
 
 ## estudar › jornadas (`/estudar?aba=jornadas`): completo
 
-## trilha/0 (`/estudar/trilha/0`): faltam 2
-- link: 0.2 · Linguagem matemática e lógica
-- link: 0.4 · Como o computador funciona
+## trilha/0 (`/estudar/trilha/0`): completo
 
-## aula/0.1 (`/estudar/aula/0.1`): faltam 4
-- título: Suas notas deste assunto
-- botão: Modo foco
-- botão: Anterior
-- campo: Escreva com as suas palavras. No real, vai para o Obsidian pelo fechar.
+## aula/0.1 (`/estudar/aula/0.1`): completo
 
-## lab/js-navegador (`/estudar/lab/js-navegador`): faltam 2
-- botão: Rodar e testar
-- campo: codigo
+## lab/js-navegador (`/estudar/lab/js-navegador`): completo
 
-## guardar › guardar (`/guardar?aba=guardar`): tela não existe na Central (HTTP 404), 8 elementos
-- título: Guardar material
-- título: Para onde cada coisa vai
-- título: Organizar a pasta Downloads
-- aba: Guardar
-- aba: Varredura automática
-- botão: Guardar
-- botão: Varredura automática
-- botão: Ver o que seria organizado
+## guardar › guardar (`/guardar?aba=guardar`): completo
 
-## guardar › varredura (`/guardar?aba=varredura`): tela não existe na Central (HTTP 404), 10 elementos
-- título: Guardar material
-- título: O que o setup vasculha
-- título: Último lote
-- aba: Guardar
-- aba: Varredura automática
-- botão: Guardar
-- botão: Varredura automática
-- botão: Varrer agora
-- botão: Autorizar o Drive
-- botão: Revisar e aprovar o lote
+## guardar › varredura (`/guardar?aba=varredura`): completo
 
 ## delegar › conversa (`/delegar?aba=conversa`): faltam 15
 - aba: Conversa
@@ -1184,7 +1143,7 @@ Gerado por `tools/central/paridade.py`. Não edite. Cada linha é algo que o pro
 - botão: Faltam
 - link: 4 prontos · 5 parciais · 3 faltam
 
-## setup › comandos (`/setup?aba=comandos`): faltam 18
+## setup › comandos (`/setup?aba=comandos`): faltam 19
 - aba: Visão geral
 - aba: Custos
 - aba: Ferramentas
@@ -1202,6 +1161,7 @@ Gerado por `tools/central/paridade.py`. Não edite. Cada linha é algo que o pro
 - botão: Camadas (4)
 - botão: Jornadas (1)
 - botão: Rodar
+- botão: Ver
 - link: 4 prontos · 5 parciais · 3 faltam
 
 ## setup › camadas (`/setup?aba=camadas`): faltam 133
@@ -1359,23 +1319,9 @@ Gerado por `tools/central/paridade.py`. Não edite. Cada linha é algo que o pro
 - botão: Um comando de voz até a tomada 7 passos
 - link: 4 prontos · 5 parciais · 3 faltam
 
-## perguntar (`/perguntar`): tela não existe na Central (HTTP 404), 6 elementos
-- título: Busca e perguntar
-- título: Pergunte aos seus materiais
-- título: Como a resposta vai aparecer
-- botão: Perguntar
-- link: 1 pronto · 0 parciais · 1 falta
-- campo: Pergunta
+## perguntar (`/perguntar`): completo
 
-## auditoria (`/auditoria`): faltam 2
-- título: Últimas ações
-- link: 1 pronto · 1 parcial · 1 falta
+## auditoria (`/auditoria`): completo
 
-## configuracoes (`/configuracoes`): tela não existe na Central (HTTP 404), 6 elementos
-- título: Configurações
-- título: Aparência e rotina
-- título: Acesso
-- título: Conexões
-- botão: Ligado
-- link: 1 pronto · 2 parciais · 3 faltam
+## configuracoes (`/configuracoes`): completo
 
