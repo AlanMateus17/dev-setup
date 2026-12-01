@@ -5,7 +5,7 @@ Esqueleto da Fábrica de aulas. Copiado do dev-setup (infra/templates/repo-aulas
 | Pasta | O que vai |
 |---|---|
 | `regras/` | `alan.toml`: suas regras (máximo de objetivos, fontes permitidas, o que é proibido). Cada correção sua vira uma linha |
-| `ementas/` | Uma ementa por disciplina e turma (`.toml`, modelo em tools/fabrica/modelos) |
+| `ementas/` | Uma ementa por disciplina e turma (`.toml`, modelo em `ementas/exemplo.toml`) |
 | `modelos-escola/` | Os modelos .docx que a escola exige, com campos `{{assim}}` |
 | `aulas/` | Aulas geradas e revisadas, por disciplina e semana |
 | `documentos/` | Planejamentos e guias preenchidos |

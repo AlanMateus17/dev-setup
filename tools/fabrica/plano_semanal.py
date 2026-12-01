@@ -4,7 +4,7 @@
     python tools/fabrica/plano_semanal.py ementa.toml regras.toml 12 > contexto-semana-12.toml
 
 ementa.toml: [[semana]] numero, tema, objetivos (lista), habilidades (lista), recursos (lista), atividade.
-regras.toml: as suas regras (modelo em tools/fabrica/modelos/regras.example.toml), como o máximo de objetivos.
+regras.toml: as suas regras (modelo em infra/templates/repo-aulas/regras/alan.toml), como o máximo de objetivos.
 """
 from __future__ import annotations
 
