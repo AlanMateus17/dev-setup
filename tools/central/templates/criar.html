@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_comp.html" import cabecalho, abas, abas_comuns %}
+{#- Criar, como no protótipo (telas.criar em app.js): aulas que já têm texto, conteúdo e livros, com dado real do catálogo. -#}
+{% block conteudo %}
+{{ cabecalho(t, "", contagem) }}
+{{ abas(lista_abas, aba, "/criar") }}
+<div role="tabpanel">
+{% if aba == "aulas" %}
+  <div class="grade g2">
+    <section class="cartao"><h2>Pronto para virar aula</h2><ul class="lista">{% for a in com_aula %}<li><span class="estado feito">{{ ic("check", "i16") }}</span><div class="cresce">{{ a.id }} · {{ a.titulo }}<br><small>plano · slides · lista N1–N4 · gabarito · roteiro de 50 min</small></div>{{ rx.botao("colher", "Liberar", args={"etapa": a.id}, classe="btn pq") }}</li>
+      {% else %}<li>Nenhum assunto com texto escrito ainda no mapa-de-estudo.</li>{% endfor %}</ul>
+      <p class="vazio pequeno">Liberar pede o seu ok: vai para “Para você decidir” e vira material da turma.</p></section>
+    <section class="cartao"><h2>Suas turmas</h2><p class="vazio">Sem dados ainda: as turmas e as próximas aulas entram quando o repositório de aulas estiver ligado. Aqui nunca aparece nome, nota, foto ou voz de aluno.</p>
+      <button class="btn" type="button" data-copiar-texto="python3 tools/fabrica/preencher.py MODELO.docx contexto.toml SAIDA.docx" title="Copia o comando para o terminal do notebook">Gerar documento da escola</button>
+      <p class="vazio pequeno mt8">O botão copia o comando da fábrica de documentos (<code class="cmd">tools/fabrica/preencher.py</code>, no modelo da escola) para rodar no notebook.</p></section></div>
+{% elif aba == "conteudo" %}
+  <div class="grade g2">
+    <section class="cartao"><h2>{{ ic("video", "i16") }} Videoaulas e posts</h2><p class="vazio">Gravação (OBS), edição (DaVinci ou Kdenlive) e legenda (Whisper local) no notebook; o arquivo final vai para ~/AMtech/midia.</p><a class="btn" href="/guardar">{{ ic("caixa", "i16") }}Guardar um conteúdo</a></section>
+    <section class="cartao"><h2>{{ ic("clock", "i16") }} Pipeline de conteúdo</h2><span class="etiqueta al">parado por decisão</span><p class="vazio">O timer precisa de chave de API paga, que você decidiu não criar (FinOps). Rever em 20/01/2027 (ADR 0022).</p></section></div>
+{% elif aba == "livros" %}
+  <section class="cartao"><span class="etiqueta al">{{ cat.livros_estado }}</span>{% for l in cat.livros %}<h2 class="mt12">{{ l.titulo }}</h2><p class="vazio">{{ l.subtitulo }}</p>{% endfor %}
+    <p class="vazio pequeno mt12">Referências e trechos citados ficam em ~/AMtech/editora (Guardar material); só trecho curto, sempre com a fonte.</p></section>
+{% else %}{{ abas_comuns(aba, t, cat.receitas.lista, rx, camadas, filtro, "/criar", jornadas, s.csrf) }}{% endif %}
+</div>
+{% endblock %}

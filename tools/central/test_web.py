@@ -240,6 +240,21 @@ class TestCentral(unittest.TestCase):
                             files={"arquivo": ("../../fora.txt", b"x", "text/plain")})
             self.assertTrue(all(p.parent == Path(pasta) for p in Path(pasta).rglob("*")), "nome com ../ não sai da pasta")
 
+    def test_delegar_e_criar_do_prototipo(self):
+        self.entrar()
+        for rota, trecho in (("/delegar", "Oi, Alan"), ("/delegar?aba=celular", "Fila de pedidos do celular"),
+                             ("/criar?aba=aulas", "Pronto para virar aula"), ("/criar?aba=conteudo", "Pipeline de conteúdo"),
+                             ("/criar?aba=livros", "Lógica"), ("/criar?aba=comandos", "Receitas da allowlist"),
+                             ("/delegar?aba=jornadas", "Pedir o próximo passo")):
+            r = self.c.get(rota)
+            self.assertEqual(r.status_code, 200, rota)
+            self.assertIn(trecho, r.text, rota)
+        self.pedir("como está o backup?")
+        conversa = self.c.get("/delegar").text
+        self.assertIn('<div class="msg eu">como está o backup?</div>', conversa, "a conversa é o histórico real de /prompt")
+        self.assertIn("regra fixa", conversa)
+        self.assertIn('name="receita" value="fila"', self.c.get("/delegar?aba=celular").text)
+
     def test_leitor_ve_mas_nao_aprova_no_inicio(self):
         self.entrar()
         self.c.post("/rodar", data={"csrf": self.csrf, "receita": "backup"})

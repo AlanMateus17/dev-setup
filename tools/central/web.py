@@ -549,9 +549,51 @@ def criar_app(raiz: Path, caminho_banco: Path, hosts: set[str] | None = None, ex
             return {"l": lab, "m": minha.modulo_de(cat, lab["assuntos"][0]) if lab and lab["assuntos"] else None} if lab else None
         return await run_in_threadpool(tela_estudar, request, "estudar_lab.html", "Laboratório", montar)
 
+    # ------------------------------------------------------------------ destinos do protótipo (fases P2 a P4), com dado real
+    def montar_delegar(s, c, cat):
+        conversa = []
+        for x in c.execute("SELECT id, texto, origem, plano, tokens, criado, executado FROM central_prompts WHERE organizacao_id = ? "
+                           "ORDER BY criado DESC LIMIT 8", (s["organizacao_id"],)).fetchall()[::-1]:
+            plano = json.loads(x["plano"])
+            conversa.append({"id": x["id"], "texto": x["texto"], "degrau": ORIGEM.get(x["origem"], (x["origem"], ""))[0],
+                             "custo": ORIGEM.get(x["origem"], ("", ""))[1], "cor": COR_ORIGEM.get(x["origem"], "ne"),
+                             "resposta": plano.get("resposta", ""), "passos": len(plano.get("passos", [])), "executado": x["executado"]})
+        return {"conversa": conversa, "chips": CHIPS_DELEGAR}
+
+    def montar_criar(s, c, cat):
+        com_aula = [a for tr in cat["trilhas"] for a in tr["assuntos"] if a["escrito"]]
+        return {"com_aula": com_aula}
+
+    PAGINAS_DESTINO = {"delegar": ([("conversa", "Conversa"), ("celular", "Celular e contexto")], montar_delegar),
+                       "criar": ([("aulas", "Aulas"), ("conteudo", "Conteúdo"), ("livros", "Livros")], montar_criar)}
+
+    def pagina_destino(d: dict):
+        abas_proprias, montar = PAGINAS_DESTINO[d["id"]]
+
+        def gerar(request: Request, aba: str, filtro: str):
+            s = sessao_de(request)
+            if not s:
+                return ir("/login")
+            cat = minha.catalogo()
+            t_ = minha.tela_de(cat, d["id"])
+            lista = minha.abas(t_, abas_proprias)
+            c = con()
+            try:
+                n = len(pendentes(c, s["organizacao_id"]))
+                ctx = montar(s, c, cat)
+            finally:
+                c.close()
+            return HTMLResponse(tela(f"{d['id']}.html", d["nome"], s, n, cat=cat, t=t_, lista_abas=lista, aba=minha.aba_valida(lista, aba),
+                                     contagem=minha.contagem(t_["elementos"]), rx=Rx(s["csrf"], dados), filtro=filtro[:60],
+                                     camadas=minha.camadas_da_tela(cat, t_, filtro[:60]), jornadas=minha.jornadas_da_tela(cat, t_), **ctx))
+
+        async def rota(request: Request, aba: str = "", filtro: str = ""):
+            return await run_in_threadpool(gerar, request, aba, filtro)
+        return rota
+
     for d in casca.DESTINOS:
         if d["url"] not in ("/", "/estudar"):
-            app.add_api_route(d["url"], hub(d), methods=["GET"], include_in_schema=False)
+            app.add_api_route(d["url"], pagina_destino(d) if d["id"] in PAGINAS_DESTINO else hub(d), methods=["GET"], include_in_schema=False)
 
     # ------------------------------------------------------------------ páginas transversais do protótipo (fase P1)
     def tela_transversal(request: Request, modelo: str, titulo: str, montar):
@@ -1206,6 +1248,10 @@ def tela_menu_completo(q: str = "", receitas: dict | None = None) -> str:
 
 def transversal(id_: str) -> dict:
     return next(x for x in minha.catalogo()["transversais"] if x["id"] == id_)
+
+
+COR_ORIGEM = {"regra": "ok", "voce": "al", "ia-local": "ac", "fila": "ac", "nada": "ne"}
+CHIPS_DELEGAR = ["o que estudo hoje?", "guardar um material", "como está o backup?", "aprovar o PR 53", "criar uma landing page para o mini-curso"]
 
 
 PAGINAS_PALETA = [("Perguntar aos seus materiais", "/perguntar", "search"), ("Auditoria", "/auditoria", "rotate"),
