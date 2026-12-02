@@ -8301,6 +8301,16 @@
      "blocos": []
     },
     {
+     "id": "central-n4-voce",
+     "titulo": "N4 · Motor NestJS: rodar uma receita, aprovar e abrir o cofre",
+     "quem": "voce",
+     "pronto": "Pronto quando just central-api testar passa e, com o motor no ar, um pedido de 'agora' roda e o cofre abre com a sua senha mestra pela API",
+     "tempo_min": 15,
+     "blocos": [],
+     "comando": "cd ~/dev/dev-setup && just central-api testar && just central-api iniciar",
+     "nota": "ADR 0031. Os testes do motor usam um just falso e uma fila de teste: nada de verdade roda. O motor ainda não tem tela; ela chega na N5."
+    },
+    {
      "id": "central-n5",
      "titulo": "N5 · Tela em Next.js: Boas-vindas, Início e Ajustes, com perfis e conforto",
      "quem": "claude",

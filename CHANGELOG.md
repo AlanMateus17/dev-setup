@@ -2,6 +2,22 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.87.0] - 2026-12-02
+
+### Adicionado
+- **N4 da ADR 0031: executor, allowlist, aprovações e cofre no motor NestJS, com as mesmas regras do FastAPI.**
+  - **Allowlist** (`apps/central-api/src/receitas/allowlist.ts`): o mesmo `montar()` do Python, lendo o `data/central.json` a cada pedido. Os padrões casam com o valor inteiro, o corte e o espaço em branco contam como no Python, o nome que começa com "-" é recusado, o campo desconhecido também, e opção pode subir ou baixar o nível.
+  - **Teste cruzado da allowlist:** 3.990 pedidos montados a partir do `data/central.json` de verdade (todas as receitas, campos, subcomandos e opções, mais injeção, emoji e caracteres de controle). Para cada pedido, a decisão do NestJS (roda ou não, com que argumentos e em que nível) é comparada com a resposta ao vivo do Python (`allowlist.py --montar-lote`), e todas são iguais.
+  - **Executor:** roda o just como lista de argumentos, sem shell, num grupo de processos próprio. O ambiente é mínimo (sem `GH_TOKEN` nem a URL do banco). O tempo esgotado para o grupo inteiro, e um filho que escapou não prende a receita (no máximo 2 s depois do fim). A memória guarda até 5.000 linhas, o banco guarda 20.000 caracteres, e rodam no máximo 4 ao mesmo tempo, nunca a mesma receita duas vezes. A ação Python `fila.adicionar` passa pelo `python3`.
+  - **Rotas:** `GET /api/receitas` (as proibidas nunca aparecem, e cada receita diz se o seu papel pode pedir), `POST /api/rodar` (automático e avisa rodam; pede-ok vira aprovação, com 202), `GET /api/aprovacoes`, `POST /api/aprovacoes/:id` e `GET /api/execucoes/:id?desde=`.
+  - **Aprovações:** uso único, com validade e confirmação dupla no merge. Na hora de aprovar, a allowlist é conferida de novo. Sem vaga, nada é gasto e a aprovação volta para pendente.
+  - **Cofre KeePassXC** (`/api/cofre/*`, só o dono): desbloqueio por sessão de 5 a 60 min, com a senha mestra só na memória e pela entrada padrão do `keepassxc-cli`. Cinco erros bloqueiam por 15 min. Pelo celular (Host do Tailscale), cada segredo pede a senha mestra de novo. Sair tranca o cofre. A auditoria registra a entrada e o campo lidos, nunca o segredo. "O que guardar" lê o inventário do `tools/senhas/senhas.py`.
+  - **Testes portados:** os do `/rodar` e do `/aprovar` (`test_web.py`), os do executor (`test_allowlist.py`) e os do cofre (`test_cofre.py`, unidade e web). São 75 testes do motor no total, contra o Postgres de verdade, com um just falso e uma fila de teste: nada de verdade roda.
+- `tools/central/allowlist.py --montar-lote` e o passo `central-n4-voce` no roteiro.
+
+### Alterado
+- A sessão do motor passa a levar o `nivel_max` do papel (quem pode pedir o quê).
+
 ## [2.86.0] - 2026-12-02
 
 ### Adicionado

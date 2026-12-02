@@ -4,6 +4,8 @@ import { z } from "zod";
 // Importado para registrar o contrato no z.globalRegistry antes de gerar o documento.
 import "../saude/saude.schema.js";
 import "../seguranca/seguranca.schema.js";
+import "../receitas/receitas.schema.js";
+import "../cofre/cofre.controller.js";
 import { Publico } from "../seguranca/guarda.js";
 
 /** Todo contrato com .meta({ id }) vira um esquema em components/schemas, com $ref no formato do OpenAPI. */
@@ -69,6 +71,44 @@ export function documentoOpenApi() {
           },
         },
       },
+      "/api/receitas": { get: { summary: "Receitas que aparecem, por área (as proibidas nunca), e se o seu papel pode pedir", responses: { "200": { description: "Receitas por área" }, "401": erro("Sem sessão") } } },
+      "/api/rodar": {
+        post: {
+          summary: "Pedir uma receita da allowlist (automático e avisa rodam; pede-ok vira aprovação)",
+          parameters: csrf,
+          requestBody: { required: true, content: json("PedidoReceita") },
+          responses: {
+            "201": { description: "Começou", content: json("Rodar") },
+            "202": { description: "Esperando aprovação", content: json("Rodar") },
+            "400": erro("Fora da allowlist"),
+            "403": erro("Papel sem permissão ou CSRF"),
+            "409": erro("Sem vaga ou a mesma receita já rodando"),
+          },
+        },
+      },
+      "/api/aprovacoes": { get: { summary: "Aprovações pendentes da organização", responses: { "200": { description: "Pendentes" } } } },
+      "/api/aprovacoes/{id}": {
+        post: {
+          summary: "Aprovar ou recusar (uso único, dentro da validade; a allowlist é conferida de novo)",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }, ...csrf],
+          requestBody: { required: true, content: json("Decisao") },
+          responses: { "200": { description: "Decidida" }, "400": erro("Confirmação não bate"), "403": erro("Papel não aprova"), "404": erro("Não existe"), "409": erro("Já decidida, expirada, sem vaga ou allowlist mudou") },
+        },
+      },
+      "/api/execucoes/{id}": {
+        get: {
+          summary: "Saída de uma execução, a partir da posição desde",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }, { name: "desde", in: "query", schema: { type: "integer" } }],
+          responses: { "200": { description: "Linhas novas", content: json("Execucao") }, "404": erro("Não existe") },
+        },
+      },
+      "/api/cofre": { get: { summary: "Estado do cofre nesta sessão (só o dono)", responses: { "200": { description: "Estado" }, "403": erro("Só o dono") } } },
+      "/api/cofre/abrir": { post: { summary: "Desbloquear por 5, 15, 30 ou 60 min", parameters: csrf, requestBody: { required: true, content: json("AbrirCofre") }, responses: { "200": { description: "Aberto" }, "401": erro("Senha mestra errada ou bloqueado") } } },
+      "/api/cofre/trancar": { post: { summary: "Trancar agora", parameters: csrf, responses: { "200": { description: "Trancado" } } } },
+      "/api/cofre/entradas": { get: { summary: "Nomes das entradas (com busca sem acento)", responses: { "200": { description: "Lista" }, "401": erro("Trancado") } } },
+      "/api/cofre/entrada": { get: { summary: "Usuário, URL e se tem notas ou TOTP (sem a senha)", responses: { "200": { description: "Detalhe" }, "404": erro("Não existe") } } },
+      "/api/cofre/segredo": { post: { summary: "Ler senha, TOTP ou notas (pelo celular, pede a senha mestra de novo)", parameters: csrf, requestBody: { required: true, content: json("PedirSegredo") }, responses: { "200": { description: "Valor" }, "403": erro("Confirmação do celular falhou"), "404": erro("Não existe") } } },
+      "/api/cofre/o-que-guardar": { get: { summary: "Inventário do setup (docs/senhas.md) e onde está no cofre", responses: { "200": { description: "Itens" } } } },
       "/api/openapi.json": {
         get: { summary: "Este documento", responses: { "200": { description: "OpenAPI 3.1" } } },
       },

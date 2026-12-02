@@ -4,6 +4,7 @@
 Fonte única: data/central.json. Este módulo só usa a biblioteca padrão, para rodar no just check e no CI.
 
     python3 tools/central/allowlist.py --check     # toda receita classificada e nenhuma colando argumento no bash
+    python3 tools/central/allowlist.py --montar-lote < pedidos.json   # o que o montar() responde (teste cruzado do NestJS)
 """
 from __future__ import annotations
 
@@ -200,8 +201,24 @@ def visiveis(dados: dict) -> dict[str, list[tuple[str, dict]]]:
     return por_area
 
 
+def montar_lote(pedidos: list[dict], dados: dict | None = None) -> list[dict]:
+    """Para o teste cruzado (ADR 0031, N4): cada pedido vira {"args", "nivel"} ou {"erro"}, como o NestJS precisa responder."""
+    dados = carregar() if dados is None else dados
+    saida = []
+    for p in pedidos:
+        try:
+            args, nivel = montar(dados, p.get("receita", ""), p.get("campos"), p.get("opcoes"), p.get("subcomando"))
+            saida.append({"args": args, "nivel": nivel})
+        except ErroAllowlist as e:
+            saida.append({"erro": str(e)})
+    return saida
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--montar-lote"]:
+        print(json.dumps(montar_lote(json.loads(sys.stdin.read() or "[]")), ensure_ascii=False))
+        return 0
     if argv[:1] != ["--check"]:
         print(__doc__)
         return 2

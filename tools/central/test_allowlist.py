@@ -102,6 +102,14 @@ class TestMontar(unittest.TestCase):
         self.assertEqual(montar(self.d, "site", {"marca": "amtech"}), (["amtech"], "pede-ok"))
         self.assertEqual(montar(self.d, "site", {"marca": "amtech"}, ["--checar"]), (["amtech", "--checar"], "automatico"))
 
+    def test_montar_lote_para_o_teste_cruzado(self):
+        """N4: o NestJS compara a allowlist dele com esta resposta, pedido por pedido."""
+        lote = allowlist.montar_lote([{"receita": "agora"}, {"receita": "senha"},
+                                      {"receita": "colher", "campos": {"etapa": "0.2"}, "opcoes": ["--seco"]}], self.d)
+        self.assertEqual(lote[0], {"args": [], "nivel": "automatico"})
+        self.assertIn("erro", lote[1])
+        self.assertEqual(lote[2], {"args": ["0.2", "--seco"], "nivel": "pede-ok"})
+
     def test_aprovar_so_numero(self):
         self.assertEqual(montar(self.d, "aprovar", {"n": "41"}), (["41"], "pede-ok"))
         with self.assertRaises(ErroAllowlist):

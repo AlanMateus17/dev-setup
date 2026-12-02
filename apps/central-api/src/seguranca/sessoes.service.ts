@@ -15,6 +15,8 @@ export type SessaoAtiva = {
   nome: string;
   papel: string;
   pode_aprovar: boolean;
+  /** O nível mais alto que o papel pode pedir (automatico, avisa ou pede-ok). */
+  nivel_max: string;
 };
 
 @Injectable()
@@ -51,6 +53,7 @@ export class SessoesService {
       nome: s.usuario.nome,
       papel: s.usuario.papel,
       pode_aprovar: s.usuario.papel_ref.pode_aprovar,
+      nivel_max: s.usuario.papel_ref.nivel_max,
     };
   }
 

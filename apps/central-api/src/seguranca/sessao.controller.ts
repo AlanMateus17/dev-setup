@@ -1,6 +1,7 @@
 // Entrar, ver a sessão e sair (ADR 0031, N3). O cookie é HttpOnly e SameSite=Strict, como no FastAPI.
 import { BadRequestException, Body, Controller, Get, HttpCode, Inject, Post, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { CofreService } from "../cofre/cofre.service.js";
 import { AuditoriaService } from "./auditoria.service.js";
 import { COOKIE_SESSAO, lerCookie, type PedidoComSessao, Publico } from "./guarda.js";
 import { LoginSchema, type Sessao, SessaoSchema } from "./seguranca.schema.js";
@@ -25,6 +26,7 @@ export class SessaoController {
     @Inject(UsuariosService) private readonly usuarios: UsuariosService,
     @Inject(SessoesService) private readonly sessoes: SessoesService,
     @Inject(AuditoriaService) private readonly auditoria: AuditoriaService,
+    @Inject(CofreService) private readonly cofre: CofreService,
   ) {}
 
   @Publico()
@@ -57,7 +59,9 @@ export class SessaoController {
   @HttpCode(200)
   async sair(@Req() req: PedidoComSessao, @Res({ passthrough: true }) res: Response): Promise<{ ok: true }> {
     const s = req.sessao!;
-    await this.sessoes.encerrar(lerCookie(req.headers.cookie, COOKIE_SESSAO));
+    const token = lerCookie(req.headers.cookie, COOKIE_SESSAO);
+    this.cofre.trancar(token); // sair tranca o cofre desta sessão
+    await this.sessoes.encerrar(token);
     await this.auditoria.auditar("logout", { organizacao_id: s.organizacao_id, usuario_id: s.usuario_id });
     res.clearCookie(COOKIE_SESSAO, opcoesCookie(req));
     return { ok: true };
