@@ -138,3 +138,4 @@ O pacote de contexto (tools/sessao/contexto.py --resumo) lê as últimas linhas 
 - 2026-12-01: v2.81.1: just paridade ignora nome de assunto (depende do progresso); na Central real os 5 restantes eram só isso.
 - 2026-12-01: v2.82.0: ADR 0030: Central migra para Next.js + TypeScript + Tailwind (tela), FastAPI como API (motor) e PostgreSQL no Docker (banco), em 9 fases N0–N8. Próximo: N1.
 - 2026-12-01: v2.83.0: N1: Postgres 17 da Central no Docker (127.0.0.1:5434), esquema e migração 0001 no Prisma (apps/central-db), backup por pg_dump, just central-db e Postgres no just validar. Próximo: N2 (FastAPI no Postgres).
+- 2026-12-01: v2.84.0: ADR 0031: Central para qualquer pessoa (perfis, Modo simples, técnico só em Avançado) e 100% da stack do mapa (NestJS + Prisma + Zod + Vitest); papéis 3–6 do CLAUDE.md na stack nova; referencias.md (nenhum .canvas achado); passos N2–N9 no roteiro; termos proibidos nas telas comuns. Próximo: N2.
