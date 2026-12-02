@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2023",
+    "lib": ["ES2024"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -12,5 +13,5 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["src", "gerado", "vitest.config.ts", "prisma.config.ts"]
+  "include": ["src", "gerado", "teste", "vitest.config.ts", "prisma.config.ts"]
 }

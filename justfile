@@ -341,9 +341,9 @@ central *opcao:
 central-db *opcao:
     python3 tools/central/pg.py "$@"
 
-# Motor da Central em NestJS (ADR 0031, N2), em http://127.0.0.1:8701/api/saude: just central-api instalar · just central-api testar · just central-api iniciar
-central-api acao:
-    python3 tools/central/api.py "$1"
+# Motor da Central em NestJS (ADR 0031, N2 e N3), em http://127.0.0.1:8701/api/saude: just central-api instalar · testar · iniciar · usuario alan [--papel leitor]
+central-api acao *mais:
+    python3 tools/central/api.py "$@"
 
 # Paridade protótipo × Central (com a Central no ar): lista tudo que o protótipo tem e a Central ainda não, em docs/central/paridade.md
 # just paridade   ·   outra porta: just paridade --base http://127.0.0.1:8700

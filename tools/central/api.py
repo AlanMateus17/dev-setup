@@ -4,6 +4,7 @@
     python3 tools/central/api.py instalar   # npm ci + prisma generate (idempotente)
     python3 tools/central/api.py testar     # tipos (tsc) + Vitest; com o Postgres da N1 no ar, testa contra ele também
     python3 tools/central/api.py iniciar    # compila e sobe em http://127.0.0.1:8701/api/saude (Ctrl+C para parar)
+    python3 tools/central/api.py usuario alan [--papel dono|leitor|bot]   # cria ou troca a senha no Postgres (pede aqui, sem mostrar)
 
 A URL do banco vem do tools/central/pg.py (CENTRAL_DATABASE_URL ou infra/central/.env) e nunca é impressa.
 O just check roda o testar; no CI, o Postgres de serviço entra pelo CENTRAL_PG_TESTE.
@@ -11,6 +12,8 @@ O just check roda o testar; no CI, o Postgres de serviço entra pelo CENTRAL_PG_
 from __future__ import annotations
 
 import argparse
+import getpass
+import json
 import os
 import shutil
 import subprocess
@@ -45,6 +48,8 @@ def passos(acao: str, app: Path = APP) -> list[list[str]]:
         return antes + [["npm", "run", "--silent", "tipos"], ["npm", "test", "--silent"]]
     if acao == "iniciar":
         return antes + [["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "iniciar"]]
+    if acao == "usuario":  # o último passo (node dist/src/cli/usuario.js) recebe a senha por stdin, em usuario()
+        return antes + [["npm", "run", "--silent", "build"]]
     raise ValueError(f"ação desconhecida: {acao}")
 
 
@@ -82,10 +87,47 @@ def executar(acao: str, rodar: Rodar = _rodar, env_e_aviso: tuple[dict[str, str]
     return 0
 
 
+def pedir_senha(nome: str, ler: Callable[[str], str] = getpass.getpass) -> str | None:
+    """Pede duas vezes sem mostrar; None se não baterem ou forem curtas (a regra é a mesma do Python e do motor)."""
+    senha = ler(f"Senha para {nome} (mínimo 12 caracteres): ")
+    if senha != ler("Repita a senha: "):
+        print("As senhas não batem. Nada mudou.")
+        return None
+    if len(senha) < 12:
+        print("A senha precisa de pelo menos 12 caracteres. Nada mudou.")
+        return None
+    return senha
+
+
+def usuario(nome: str, papel: str, rodar: Rodar = _rodar, ler: Callable[[str], str] = getpass.getpass,
+            entregar: Callable[[list[str], dict[str, str], bytes], int] | None = None) -> int:
+    """Cria ou troca a senha de um usuário no Postgres da Central. A senha vai por stdin, nunca por argumento."""
+    env, aviso = ambiente("iniciar")
+    if aviso:
+        print(aviso)
+        return 1
+    senha = pedir_senha(nome, ler)
+    if senha is None:
+        return 1
+    if (c := executar("usuario", rodar, (env, ""))) != 0:
+        return c
+    entrada = json.dumps({"nome": nome, "senha": senha, "papel": papel}).encode()
+    cmd = ["node", "dist/src/cli/usuario.js"]
+    if entregar is None:
+        return subprocess.run(cmd, cwd=APP, env=env, input=entrada).returncode
+    return entregar(cmd, env, entrada)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Motor da Central em NestJS (ADR 0031)")
-    ap.add_argument("acao", choices=["instalar", "testar", "iniciar"])
+    ap.add_argument("acao", choices=["instalar", "testar", "iniciar", "usuario"])
+    ap.add_argument("nome", nargs="?", help="só no usuario: o nome de quem entra")
+    ap.add_argument("--papel", choices=["dono", "leitor", "bot"], default="dono")
     a = ap.parse_args(argv)
+    if a.acao == "usuario":
+        if not a.nome:
+            ap.error("diga o nome: just central-api usuario alan")
+        return usuario(a.nome, a.papel)
     if a.acao == "iniciar":
         print(f"Subindo em http://127.0.0.1:{PORTA}/api/saude (só nesta máquina).")
     return executar(a.acao)

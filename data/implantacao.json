@@ -8282,6 +8282,16 @@
      "blocos": []
     },
     {
+     "id": "central-n3-voce",
+     "titulo": "N3 · Motor NestJS: criar seu usuário no Postgres e entrar",
+     "quem": "voce",
+     "pronto": "Pronto quando just central-api testar passa e o login em http://127.0.0.1:8701/api/login devolve o seu papel (dono)",
+     "tempo_min": 10,
+     "blocos": [],
+     "comando": "cd ~/dev/dev-setup && just central-api testar && just central-api usuario alan && just central-api iniciar",
+     "nota": "ADR 0031. A senha é pedida no terminal, sem aparecer; pode ser a mesma da Central de hoje. A Central de uso continua na 8700 (FastAPI); o motor novo ainda não tem tela."
+    },
+    {
      "id": "central-n4",
      "titulo": "N4 · Executor, allowlist e cofre KeePassXC no NestJS",
      "quem": "claude",
