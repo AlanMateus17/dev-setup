@@ -20,6 +20,12 @@
    "protocolo": "tcp"
   },
   {
+   "id": "central-api",
+   "nome": "Motor da Central em NestJS (ADR 0031; da N2 à N7; na N8 passa para a 8700)",
+   "porta": 8701,
+   "protocolo": "tcp"
+  },
+  {
    "id": "ollama-wsl",
    "nome": "Ollama do WSL (o do setup; o wslrelay publica em 127.0.0.1 no Windows)",
    "porta": 11434,

@@ -30,6 +30,12 @@ jobs:
           python-version: "3.12"
       - name: Dependências fixas da Central (testes de ponta a ponta das telas)
         run: python -m pip install --quiet -r tools/central/requirements.txt httpx==0.28.1
+      # Motor da Central em NestJS (ADR 0031, N2): o just check roda tsc e Vitest no apps/central-api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/central-api/package-lock.json
       - name: Instalar o just (o mesmo 1.21 do apt que o bootstrap usa no Ubuntu)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq just
       # A lista de verificações vive só no justfile (receita check): o CI roda a mesma coisa que você roda antes do commit.

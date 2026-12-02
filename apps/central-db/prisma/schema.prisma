@@ -1,6 +1,7 @@
 // Esquema do banco da Central no PostgreSQL (ADR 0030, fase N1). O Prisma é o dono do esquema e das migrações.
 // Origem: as 5 migrações SQLite de tools/central/banco.py, num esquema só (0001_central_v1).
-// O FastAPI lê e grava com SQL (psycopg) nestas tabelas a partir da N2; o Next.js, a partir da N4.
+// A partir da N2 (ADR 0031), o motor NestJS (apps/central-api) fala com estas tabelas só pelo Prisma; o FastAPI
+// segue no nucleo.db até sair, na N8.
 //
 // Escolhas que valem para todas as tabelas:
 // - nomes de tabela e coluna iguais aos do SQLite (o código Python não muda de SQL na N2, só de driver);
@@ -9,9 +10,12 @@
 // - JSON gravado como texto no SQLite vira Json (jsonb), menos o que entra em hash;
 // - as regras CHECK (nível do papel e estado da aprovação) ficam no SQL da migração, porque o Prisma não as descreve.
 
+// O cliente gerado vai para o motor NestJS (apps/central-api/gerado/prisma), único que fala com o banco pelo Prisma (ADR 0031).
 generator client {
-  provider = "prisma-client"
-  output   = "../gerado"
+  provider            = "prisma-client"
+  output              = "../../central-api/gerado/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
