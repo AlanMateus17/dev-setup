@@ -38,6 +38,19 @@ desde a N1, então a base de dados já comporta várias pessoas.
      são reescritos como testes de integração do NestJS (Vitest + Supertest) e precisam passar contra o mesmo Postgres. O FastAPI só sai
      quando todos estiverem verdes.
 
+7. **De onde vem o desenho de cada tela, nesta ordem:**
+   1. **Os desenhos do próprio Alan:** arquivos `*.canvas` do Obsidian no vault (`~/dev/notas`), `data/tokens-marca.json` e a logo (ADR 0028),
+      o protótipo em `docs/central/prototipo/`, as funções listadas em `data/central-telas.json` e o canvas aprovado de 01/12.
+      Onde dois divergirem, vale o mais recente aprovado pelo Alan.
+   2. **Só onde não houver desenho dele:** referências atuais de mercado, escolhidas pelo que há de mais moderno e testado em produto para
+      público geral (onboarding por perfil, caixa de pedido em linguagem natural e por voz, painel que mostra só o próximo passo, modo simples),
+      registradas com fonte em `docs/central/referencias.md`. Copiar padrão de uso, nunca marca, logo ou tela de outra empresa.
+   3. Toda tela nova é desenhada no canvas e aprovada pelo Alan **antes** do código da fase.
+8. **Os 15 papéis do `CLAUDE.md` passam a valer para a stack nova**, à risca, em toda fase. O `CLAUDE.md` é atualizado no mesmo PR desta ADR, porque hoje
+   ele descreve a stack antiga: Back-end (4) passa a "TypeScript/NestJS na API, Python só em `tools/`"; Front-end (5) passa a "Next.js + Tailwind,
+   funciona em 390 px, WCAG 2.2 AA, Playwright", no lugar de "HTML, HTMX, sem build obrigatório"; DBA (6) passa a "PostgreSQL via Prisma";
+   UX/UI (3) passa a "como **qualquer pessoa** usa", no lugar de "como o Alan usa". Todo PR traz o responsável e 2–3 revisores, como já manda o `CLAUDE.md`.
+
 ## Fases revistas (substituem N2–N8 da 0030; um PR e uma versão por fase; merge do Alan)
 
 | Fase | O que entrega | Pronto quando |
@@ -53,9 +66,9 @@ desde a N1, então a base de dados já comporta várias pessoas.
 
 ## Consequências
 
-- **Critério de pronto da N5 à N8 muda:** em vez de "paridade 0 com o protótipo antigo", vale **paridade com o canvas aprovado**. O `just paridade`
+- **Critério de pronto da N4 à N7 muda:** em vez de "paridade 0 com o protótipo antigo", vale **paridade com o canvas aprovado**. O `just paridade`
   passa a comparar com a lista de elementos do canvas novo; o protótipo antigo fica como referência das funções, não do visual.
-- **Telas novas a desenhar antes de cada fase:** Boas-vindas, Início e Ajustes já estão no canvas (N5); faltam Aprender (N6), Meu negócio, Assistente e Meus arquivos (N7) e Avançado (N8).
+- **Telas novas a desenhar antes de cada fase:** Aprender (N5), Meu negócio e Assistente (N6), Meus arquivos, Ajustes e Avançado (N7).
 - **Segurança não pode piorar:** sessão, CSRF, allowlist, cofre e auditoria HMAC mudam de linguagem, não de regra; o Avançado continua restrito ao papel dono.
 - **Mais tempo de migração:** reescrever o motor custa mais que a 0030 previa. Em troca, cada fase estuda exatamente os assuntos ★ das etapas 3 e 4
   do mapa e já monta o esqueleto que o AM Gestão vai usar (o "ativo da etapa 4").

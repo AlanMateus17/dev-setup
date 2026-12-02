@@ -9,11 +9,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   - **Perfis nas boas-vindas** (Estudar, Ensinar, Cuidar de um negócio, Organizar a vida); o Início mostra só as áreas escolhidas.
   - **Modo simples** (padrão), **Texto maior** e **Alto contraste**, gravados por usuário. Nenhuma tela comum mostra comando, arquivo ou sigla técnica.
   - **Técnico em Ajustes › Avançado** (Comandos, Setup, Auditoria), só para o papel dono. Caixa "O que você quer fazer hoje?" no topo do Início.
-  - **Motor em NestJS + TypeScript** no lugar do FastAPI, com Prisma como único acesso ao banco; Python fica nos scripts de `tools/`. O FastAPI só sai quando os testes de segurança portados estiverem verdes.
+  - **100% da stack do mapa-de-estudo:** motor em NestJS + TypeScript no lugar do FastAPI, Zod e OpenAPI, Prisma como único acesso ao banco, Vitest; Python só em `tools/`. O FastAPI só sai quando os testes de segurança portados estiverem verdes.
+  - **De onde vem o desenho:** primeiro os desenhos do Alan, depois referência de mercado com fonte; toda tela é aprovada no canvas antes do código.
   - **Fases N2–N9** substituem as N2–N8 da ADR 0030; a paridade passa a ser com o canvas aprovado.
+- `docs/central/referencias.md`: fontes de desenho da Central. A busca por `*.canvas` no vault, nos clones de `~/dev` e nos 10 repositórios do GitHub não achou nenhum arquivo, e isso fica registrado.
+- Passos N2 a N9 no roteiro (`data/implantacao.json`, fase da Central).
+- `data/coerencia.json`, bloco `telas_comuns`: termos proibidos nas telas comuns (`just `, `data/`, `.json`, `tokens`, `nucleo.db`), fora de Ajustes › Avançado. O teste de linguagem da N5 lê essa lista; até lá não há tela em `apps/central-web` para conferir.
 
 ### Alterado
-- ADR 0030 marcada como atualizada pela 0031; `CLAUDE.md` (plano em vigor) e `docs/central/README.md` apontam para a 0031.
+- `CLAUDE.md`: papéis 3 (UX/UI: como qualquer pessoa usa), 4 (Back-end: NestJS na API, Python só em `tools/`), 5 (Front-end: Next.js + Tailwind, WCAG 2.2 AA, Playwright) e 6 (DBA: PostgreSQL via Prisma) atualizados para a stack nova, como manda o item 8 da ADR; plano em vigor com N0–N9.
+- ADR 0030 marcada como atualizada pela 0031; `docs/central/README.md` aponta para a 0031.
 
 ## [2.83.0] - 2026-12-01
 

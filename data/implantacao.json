@@ -8254,6 +8254,78 @@
      "nota": "ADR 0030. Guarde a CENTRAL_DB_SENHA no KeePassXC. A Central ainda usa o nucleo.db até a N2; o Postgres já entra no backup diário (pg_dump)."
     },
     {
+     "id": "central-n2",
+     "titulo": "N2 · Motor da Central em NestJS: saúde, Prisma no Postgres, Zod e OpenAPI",
+     "quem": "claude",
+     "pronto": "Pronto quando apps/central-api responde /api/saude com o Postgres da N1 e o just check roda o Vitest; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n3",
+     "titulo": "N3 · Segurança no NestJS: login, sessão, CSRF, papéis e auditoria HMAC",
+     "quem": "claude",
+     "pronto": "Pronto quando os testes de segurança do FastAPI, portados para Vitest + Supertest, passam contra o Postgres; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n4",
+     "titulo": "N4 · Executor, allowlist e cofre KeePassXC no NestJS",
+     "quem": "claude",
+     "pronto": "Pronto quando os mesmos testes de allowlist e cofre do FastAPI passam no NestJS; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n5",
+     "titulo": "N5 · Tela em Next.js: Boas-vindas, Início e Ajustes, com perfis e conforto",
+     "quem": "claude",
+     "pronto": "Pronto quando paridade com o canvas aprovado, Playwright verde, CSP com nonce e nenhum termo proibido nas telas comuns; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n6",
+     "titulo": "N6 · Aprender (desenho novo aprovado antes)",
+     "quem": "claude",
+     "pronto": "Pronto quando paridade com o canvas aprovado de Aprender; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n7",
+     "titulo": "N7 · Meu negócio, Assistente e Meus arquivos (desenho novo aprovado antes)",
+     "quem": "claude",
+     "pronto": "Pronto quando paridade com o canvas aprovado dessas telas; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n8",
+     "titulo": "N8 · Ajustes › Avançado; Next.js + NestJS na porta 8700; FastAPI e Jinja2 saem",
+     "quem": "claude",
+     "pronto": "Pronto quando nada do Python servindo tela ou API e just validar verde; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
+     "id": "central-n9",
+     "titulo": "N9 · Núcleo (domínio, eventos, lembretes) do SQLite para o Postgres",
+     "quem": "claude",
+     "pronto": "Pronto quando nenhum .db em uso pela Central; just check verde; PR revisado e juntado por você",
+     "tempo_min": 120,
+     "fora": "Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.",
+     "blocos": []
+    },
+    {
      "id": "central-f1",
      "titulo": "F1 · Portal Homepage gerado dos dados (:3010)",
      "quem": "claude",

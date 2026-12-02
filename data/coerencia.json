@@ -154,5 +154,23 @@
       "motivo": "C# saiu do centro (ADR 0017): os exemplos de estudo são em TypeScript e Python"
     }
   ],
-  "permitir_linhas": "(saíram|saiu|sai|saem) do plano|fora do plano|[Dd]escartad|no lugar d[aoe]s? |\\bex-|vem d[oa] |virou|viraram|era o |antes chamad|acabou|[Ee]m vez d|melhor que|arquivad|[Ii]mpério|antig[oa]s?\\b|não stack fixa|[Ss]ubstitu|99-arquivo"
+  "permitir_linhas": "(saíram|saiu|sai|saem) do plano|fora do plano|[Dd]escartad|no lugar d[aoe]s? |\\bex-|vem d[oa] |virou|viraram|era o |antes chamad|acabou|[Ee]m vez d|melhor que|arquivad|[Ii]mpério|antig[oa]s?\\b|não stack fixa|[Ss]ubstitu|99-arquivo",
+  "telas_comuns": {
+    "_comment": "ADR 0031, item 3: nenhuma tela comum da Central mostra comando, arquivo, caminho, sigla técnica ou contagem de tokens. Vale para apps/central-web, menos Ajustes › Avançado (papel dono). Quem cobra é o teste de linguagem da N5, que lê esta lista.",
+    "arquivos": [
+      "apps/central-web/**"
+    ],
+    "exceto": [
+      "apps/central-web/**/avancado/**",
+      "apps/central-web/**/*.test.*",
+      "apps/central-web/**/*.spec.*"
+    ],
+    "termos_proibidos": [
+      "just ",
+      "data/",
+      ".json",
+      "tokens",
+      "nucleo.db"
+    ]
+  }
 }
