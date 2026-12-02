@@ -266,6 +266,14 @@
     ]
    }
   },
+  "central-api": {
+   "area": "setup",
+   "nivel": "so-terminal",
+   "celular": false,
+   "descricao": "Motor da Central em NestJS (ADR 0031, N2): instalar, testar e iniciar em 127.0.0.1:8701",
+   "args": [],
+   "motivo": "o iniciar fica no ar até o Ctrl+C; é ferramenta de desenvolvimento até a N8"
+  },
   "paridade": {
    "area": "setup",
    "nivel": "so-terminal",

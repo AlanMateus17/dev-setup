@@ -2,6 +2,22 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.85.0] - 2026-12-02
+
+### Adicionado
+- **N2 da ADR 0031: o motor da Central em NestJS existe.** Ele roda ao lado do FastAPI, que continua servindo a Central na 8700 até a N8.
+  - **`apps/central-api`:** NestJS 12 + TypeScript 5.9, com as versões fixas e `package-lock.json`. Escuta só em `127.0.0.1:8701` e não manda o cabeçalho `x-powered-by`.
+  - **`GET /api/saude`:** consulta o Postgres da N1 pelo Prisma (`SELECT 1`). Devolve 200 quando o banco responde e 503 quando não responde, em até 2 s. A resposta nunca traz host, usuário nem senha.
+  - **Contratos em Zod e `GET /api/openapi.json`:** o OpenAPI 3.1 é gerado dos esquemas Zod, que também validam a resposta.
+  - **Prisma como único acesso ao banco:** o cliente é gerado do `schema.prisma` de `apps/central-db` para `apps/central-api/gerado/prisma`, com o adapter `pg`. O teste falha se aparecer SQL solto.
+  - **`just central-api instalar | testar | iniciar`** (`tools/central/api.py`): monta a URL do banco pelo `pg.py`, sem mostrar a senha, e instala só o que falta.
+  - **Vitest no `just check`:** tipos (`tsc`) e testes com SWC, porque o NestJS precisa dos metadados de decorator. Há 5 testes da API, mais 1 contra o Postgres de verdade: o da N1 no notebook, quando está no ar, e o de serviço no CI.
+- Porta 8701 reservada em `data/portas.json` (motor da N2 à N7) e receita `central-api` na allowlist como `so-terminal`.
+
+### Alterado
+- `apps/central-db/prisma/schema.prisma`: o cliente gerado vai para o motor NestJS (ESM, imports com `.js`).
+- CI: o job do `just check` instala o Node 22.
+
 ## [2.84.0] - 2026-12-01
 
 ### Adicionado

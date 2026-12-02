@@ -8263,6 +8263,16 @@
      "blocos": []
     },
     {
+     "id": "central-n2-voce",
+     "titulo": "N2 · Motor NestJS: instalar, testar e abrir a saúde",
+     "quem": "voce",
+     "pronto": "Pronto quando http://127.0.0.1:8701/api/saude mostra \"status\":\"ok\" com o Postgres da N1 no ar",
+     "tempo_min": 10,
+     "blocos": [],
+     "comando": "cd ~/dev/dev-setup && just central-api instalar && just central-api testar && just central-api iniciar",
+     "nota": "ADR 0031. O motor fica no ar até o Ctrl+C e só escuta em 127.0.0.1. A Central de uso continua na 8700 (FastAPI) até a N8."
+    },
+    {
      "id": "central-n3",
      "titulo": "N3 · Segurança no NestJS: login, sessão, CSRF, papéis e auditoria HMAC",
      "quem": "claude",

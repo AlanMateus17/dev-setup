@@ -90,6 +90,7 @@ check:
     python3 tools/central/tokens.py --check
     python3 tools/central/prototipo.py --check
     python3 -m unittest discover -s tools -p "test_gerar_docs.py" -q
+    python3 tools/central/api.py testar
     for d in tools/*/; do if ls "$d"test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s "$d" -q; fi; done
     if command -v gitleaks >/dev/null; then gitleaks git --no-banner -v . >/dev/null; else echo "gitleaks ausente: rode o bootstrap"; fi
     if command -v shellcheck >/dev/null; then shellcheck -S warning scripts/wsl/*.sh infra/automacao/*.sh infra/automacao/sql/*.sh os/instalar.sh os/amtech; fi
@@ -339,6 +340,10 @@ central *opcao:
 # Postgres da Central (ADR 0030, N1): just central-db estado · just central-db migrar · just central-db restaurar-teste · just central-db dump ARQUIVO
 central-db *opcao:
     python3 tools/central/pg.py "$@"
+
+# Motor da Central em NestJS (ADR 0031, N2), em http://127.0.0.1:8701/api/saude: just central-api instalar · just central-api testar · just central-api iniciar
+central-api acao:
+    python3 tools/central/api.py "$1"
 
 # Paridade protótipo × Central (com a Central no ar): lista tudo que o protótipo tem e a Central ainda não, em docs/central/paridade.md
 # just paridade   ·   outra porta: just paridade --base http://127.0.0.1:8700

@@ -4,7 +4,7 @@
 
 [← Central](README.md) · Decisão: [ADR 0028](../adr/0028-marca-amtech-e-mapa-de-requisitos-da-central.md) · Protótipo: [prototipo/index.html](prototipo/index.html)
 
-Cada uma das 23 camadas, 61 receitas permitidas e 22 fluxos do setup tem uma tela. O teste falha se algo ficar de fora.
+Cada uma das 23 camadas, 62 receitas permitidas e 22 fluxos do setup tem uma tela. O teste falha se algo ficar de fora.
 
 ## Telas
 
@@ -16,7 +16,7 @@ Cada uma das 23 camadas, 61 receitas permitidas e 22 fluxos do setup tem uma tel
 | **Criar** | Aulas da escola, conteúdo seu, livros da Editora e produtos, a partir do que você estudou. | Produção de conteúdo (8)<br>Editora AMS Silva (produção de livros) (36)<br>Produtos (o que você vende) (8) | `diagrama` | Do livro ao leitor<br>Produzir um capítulo do livro<br>Ilustrar um capítulo<br>Do trabalho ao conteúdo<br>Vender o mini-curso<br>Publicar automaticamente no melhor horário |
 | **Negócios** | Estou ganhando mais com menos horas? Rendas, clientes, vendas, marketing, sites e finanças. | Negócios do grupo (Barbacena) (14)<br>Plataformas de venda e recebimento (15)<br>Marketing, automação e medição (30)<br>Público e canais (12)<br>Vitrine web (sites e domínio) (15)<br>Pessoa física: impostos e finanças (21)<br>Operação do grupo (esteira, marca, qualidade) (32) | `site`, `vitrine` | Site para um cliente<br>Medir o lucro de uma campanha<br>Abrir o próximo negócio<br>Dados de venda viram decisão<br>Do documento antigo à venda<br>Do notebook à primeira venda<br>Um teste de intrusão, do contrato ao reteste<br>Do modelo BIM à estimativa da obra |
 | **Sistemas** | Construir e entregar: AM Gestão, repositórios, CI, containers, nuvem e observabilidade. | Aplicação: AM Gestão e as suítes AM (26)<br>Nuvem, código e entrega (32)<br>Containers, Kubernetes e infra como código (16)<br>Observabilidade (10)<br>Dados e treino de IA (22) | `aprovar`, `repos-visibilidade`, `ci-local`, `check`, `coerencia`, `docs` | — |
-| **Setup** | Operar o setup no mínimo de tempo: serviços, backup, cofre, segurança, máquina, casa e custos. | Hardware (26)<br>Segurança e cofre (25)<br>Windows 11, apps e máquinas virtuais (32)<br>Linux (Ubuntu no WSL2, Arch no 2º disco) (30) | `backup`, `backup-externo`, `central-db`, `bootstrap-simular`, `validar`, `verificar`, `ligar`, `desligar`, `ligado`, `servico`, `instalar`, `extensoes-wsl`, `lab-fechar`, `os-simular`, `vault-espelho`, `senhas`, `senhas-lista`, `cofre-fechar`, `default`, `paridade` | Um comando de voz até a tomada |
+| **Setup** | Operar o setup no mínimo de tempo: serviços, backup, cofre, segurança, máquina, casa e custos. | Hardware (26)<br>Segurança e cofre (25)<br>Windows 11, apps e máquinas virtuais (32)<br>Linux (Ubuntu no WSL2, Arch no 2º disco) (30) | `backup`, `backup-externo`, `central-db`, `central-api`, `bootstrap-simular`, `validar`, `verificar`, `ligar`, `desligar`, `ligado`, `servico`, `instalar`, `extensoes-wsl`, `lab-fechar`, `os-simular`, `vault-espelho`, `senhas`, `senhas-lista`, `cofre-fechar`, `default`, `paridade` | Um comando de voz até a tomada |
 
 ## Páginas e elementos
 
@@ -236,5 +236,5 @@ Cada pasta de `tools/` e cada `data/*.json` que o protótipo não lê direto apa
 | automatico | `agora`, `akita`, `arquiteto`, `atritos`, `bootstrap-simular`, `buscar`, `central-db`, `check`, `coerencia`, `cofre-fechar`, `conversa`, `decisoes`, `default`, `erros`, `fila`, `fontes`, `lab-fechar`, `ligado`, `livros`, `motor`, `motor-relatorio`, `os-simular`, `professor`, `progresso`, `rapido`, `recrutador`, `repos-visibilidade`, `senhas`, `senhas-lista`, `tarefas`, `triagem`, `validar`, `verificar` |
 | avisa | `atrito`, `ci-local`, `diag`, `diagrama`, `docs`, `erro`, `feito`, `lembrar`, `motor-custo`, `motor-ok`, `motor-refazer`, `pedir`, `professor-mapa`, `vault-espelho` |
 | pede-ok | `aprovar`, `arquiteto-claude`, `backup`, `backup-externo`, `colher`, `desligar`, `extensoes-wsl`, `instalar`, `ligar`, `servico`, `site` |
-| so-terminal | `ficha`, `paridade`, `vitrine` |
+| so-terminal | `central-api`, `ficha`, `paridade`, `vitrine` |
 | proibido | 11 receitas, que não aparecem na Central nem nos dados do protótipo |
