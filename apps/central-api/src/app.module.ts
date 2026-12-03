@@ -1,7 +1,12 @@
 import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
+import { CofreController } from "./cofre/cofre.controller.js";
+import { CofreService } from "./cofre/cofre.service.js";
 import { OpenApiController } from "./openapi/openapi.js";
 import { PrismaService } from "./prisma/prisma.service.js";
+import { AprovacoesService } from "./receitas/aprovacoes.service.js";
+import { ExecutorService } from "./receitas/executor.service.js";
+import { ReceitasController } from "./receitas/receitas.controller.js";
 import { SaudeController } from "./saude/saude.controller.js";
 import { SaudeService } from "./saude/saude.service.js";
 import { AuditoriaController } from "./seguranca/auditoria.controller.js";
@@ -13,13 +18,16 @@ import { SessoesService } from "./seguranca/sessoes.service.js";
 import { UsuariosService } from "./seguranca/usuarios.service.js";
 
 @Module({
-  controllers: [SaudeController, OpenApiController, SessaoController, AuditoriaController],
+  controllers: [SaudeController, OpenApiController, SessaoController, AuditoriaController, ReceitasController, CofreController],
   providers: [
     PrismaService,
     SaudeService,
     UsuariosService,
     SessoesService,
     AuditoriaService,
+    ExecutorService,
+    AprovacoesService,
+    CofreService,
     // Toda rota exige sessão (e CSRF quando muda algo), menos as marcadas com @Publico() (ADR 0031, N3).
     { provide: APP_GUARD, useClass: SegurancaGuard },
   ],

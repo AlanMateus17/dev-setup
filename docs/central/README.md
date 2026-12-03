@@ -80,6 +80,7 @@ A Central é a evolução natural do aura-status (painel para quem trabalha sozi
 > Atualização (ADR 0031, 01/12/2026): a Central passa a servir qualquer pessoa (perfis nas boas-vindas, Modo simples, Texto maior, Alto contraste; o técnico só em Ajustes › Avançado, para o dono). O motor passa a NestJS + Prisma, e as fases viram N2 a N9. A paridade passa a ser com o canvas aprovado.
 > N2 (02/12/2026): o motor NestJS roda em `http://127.0.0.1:8701/api/saude` com `just central-api iniciar`; `just central-api testar` roda os tipos e o Vitest.
 > N3 (02/12/2026): o motor tem login (`POST /api/login`), sessão em cookie HttpOnly + SameSite=Strict, CSRF no cabeçalho `X-CSRF-Token`, papéis e auditoria HMAC no Postgres; `just central-api usuario alan` cria o seu usuário lá. A corrente do Postgres tem âncora própria (`central-auditoria-pg.ancora`) e a mesma chave da do `nucleo.db`.
+> N4 (02/12/2026): o motor roda receitas da allowlist (`POST /api/rodar`), guarda as aprovações (`/api/aprovacoes`), mostra a saída (`/api/execucoes/ID`) e abre o cofre KeePassXC (`/api/cofre`, só o dono), com as mesmas regras do FastAPI.
 
 ## 3. Arquitetura
 
