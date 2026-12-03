@@ -4,8 +4,8 @@
 // segue no nucleo.db até sair, na N8.
 //
 // Escolhas que valem para todas as tabelas:
-// - nomes de tabela e coluna iguais aos do SQLite (o código Python não muda de SQL na N2, só de driver);
-// - datas em TIMESTAMP(0) sem fuso, porque o código grava a hora local, como hoje;
+// - nomes de tabela e coluna iguais aos do SQLite, para a cópia do nucleo.db para cá ser direta quando o FastAPI sair;
+// - datas em TIMESTAMP(0) sem fuso; o Prisma grava em UTC (na cópia do nucleo.db, a hora local do Python vira UTC);
 // - exceção: central_auditoria.quando continua texto, porque o texto exato entra no hash assinado da corrente;
 // - JSON gravado como texto no SQLite vira Json (jsonb), menos o que entra em hash;
 // - as regras CHECK (nível do papel e estado da aprovação) ficam no SQL da migração, porque o Prisma não as descreve.

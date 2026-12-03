@@ -3,6 +3,8 @@ import { Controller, Get } from "@nestjs/common";
 import { z } from "zod";
 // Importado para registrar o contrato no z.globalRegistry antes de gerar o documento.
 import "../saude/saude.schema.js";
+import "../seguranca/seguranca.schema.js";
+import { Publico } from "../seguranca/guarda.js";
 
 /** Todo contrato com .meta({ id }) vira um esquema em components/schemas, com $ref no formato do OpenAPI. */
 function esquemas(): Record<string, unknown> {
@@ -16,7 +18,10 @@ function esquemas(): Record<string, unknown> {
 }
 
 export function documentoOpenApi() {
-  const saude = { "application/json": { schema: { $ref: "#/components/schemas/Saude" } } };
+  const json = (id: string) => ({ "application/json": { schema: { $ref: `#/components/schemas/${id}` } } });
+  const saude = json("Saude");
+  const erro = (description: string) => ({ description, content: json("Erro") });
+  const csrf = [{ name: "X-CSRF-Token", in: "header", required: true, schema: { type: "string" } }];
   return {
     openapi: "3.1.0",
     info: { title: "Motor da Central AMtech", version: "0.1.0", description: "API da Central (NestJS). Só em 127.0.0.1." },
@@ -30,6 +35,40 @@ export function documentoOpenApi() {
           },
         },
       },
+      "/api/login": {
+        post: {
+          summary: "Entrar com usuário e senha (abre a sessão no cookie central_sessao, HttpOnly e SameSite=Strict)",
+          requestBody: { required: true, content: json("Login") },
+          responses: {
+            "200": { description: "Entrou; traz o código CSRF", content: json("Sessao") },
+            "400": erro("Faltou usuário ou senha"),
+            "401": erro("Usuário ou senha incorretos, ou bloqueado por 15 min"),
+          },
+        },
+      },
+      "/api/sessao": {
+        get: {
+          summary: "Quem está na sessão e o código CSRF",
+          responses: { "200": { description: "Sessão ativa", content: json("Sessao") }, "401": erro("Sem sessão") },
+        },
+      },
+      "/api/sair": {
+        post: {
+          summary: "Sair (apaga a sessão)",
+          parameters: csrf,
+          responses: { "200": { description: "Saiu" }, "401": erro("Sem sessão"), "403": erro("CSRF ausente ou errado") },
+        },
+      },
+      "/api/auditoria": {
+        get: {
+          summary: "Corrente de auditoria e últimas 50 linhas (só o papel dono)",
+          responses: {
+            "200": { description: "Conferência e linhas", content: json("Auditoria") },
+            "401": erro("Sem sessão"),
+            "403": erro("Papel sem permissão"),
+          },
+        },
+      },
       "/api/openapi.json": {
         get: { summary: "Este documento", responses: { "200": { description: "OpenAPI 3.1" } } },
       },
@@ -38,6 +77,7 @@ export function documentoOpenApi() {
   };
 }
 
+@Publico()
 @Controller("api")
 export class OpenApiController {
   @Get("openapi.json")

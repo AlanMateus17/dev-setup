@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.86.0] - 2026-12-02
+
+### Adicionado
+- **N3 da ADR 0031: a segurança da Central no motor NestJS, igual à do FastAPI, no Postgres.**
+  - **Login (`POST /api/login`):** a senha usa o mesmo scrypt e o mesmo formato do Python, então uma senha gravada por um confere no outro. São 5 erros para bloquear por 15 minutos, e um usuário que não existe leva o mesmo tempo para responder.
+  - **Sessão:** cookie `central_sessao` HttpOnly, SameSite=Strict e Path=/, com Secure quando a conexão é https. O banco guarda só o SHA-256 do token. A sessão cai depois de 12 h parada ou de 7 dias, e trocar a senha derruba todas as sessões.
+  - **CSRF:** todo POST, PUT, PATCH e DELETE exige o código da sessão no cabeçalho `X-CSRF-Token`. A API só aceita corpo em JSON (415 para formulário), e isso substitui o cookie "pre" do login antigo.
+  - **Proteção geral:** Host só da lista (127.0.0.1, localhost e `AMTECH_CENTRAL_HOSTS`). Origin de outro site, de outra porta ou `null` é recusado. Cabeçalhos de segurança e `no-store` em toda resposta, sem `X-Powered-By`.
+  - **Papéis:** guarda global. Toda rota exige sessão, menos `@Publico()` (saúde e OpenAPI). `@Papeis("dono")` e `@PodeAprovar()` limitam a rota. `GET /api/auditoria` é só do dono.
+  - **Auditoria HMAC no Postgres:** a mesma corrente, a mesma chave (`~/.config/amtech/central-auditoria.key`) e a mesma conferência. Uma gravação por vez, pela trava `pg_advisory_xact_lock`. A âncora do Postgres é outra (`central-auditoria-pg.ancora`), para não brigar com a do `nucleo.db` enquanto o FastAPI estiver no ar.
+  - **Teste cruzado Python × NestJS:** `tools/central/test_seguranca_cruzada.py --gerar` escreve uma fixture com uma corrente assinada pelo `banco.py`: linhas v1 e v2, emoji, acentos, caracteres de controle, U+2028 e corte em 500 caracteres. O Vitest confere cada hash, a âncora e a corrente inteira, e mostra que ela continua no Postgres. A senha é conferida nos dois sentidos. O teste Python falha se o `banco.py` mudar e a fixture ficar velha.
+  - **Testes do FastAPI portados:** 25 testes de ponta a ponta (Vitest + Supertest), que cobrem login, bloqueio, sessões, auditoria e as tentativas de adulteração, cada um num banco descartável criado no mesmo Postgres. O banco `central` de verdade nunca é tocado.
+  - **`just central-api usuario alan [--papel leitor]`:** cria ou troca a senha no Postgres. A senha é pedida sem aparecer e vai por stdin, nunca por argumento. Fica registrado como `usuario.salvo` na auditoria.
+- Passo `central-n3-voce` no roteiro.
+
+### Alterado
+- `apps/central-db/prisma/schema.prisma`: corrigidos os comentários velhos ("o código Python não muda de SQL na N2" e a hora local, que no Prisma é UTC).
+- `apps/central-api`: `pg` e `@types/pg` só para os testes (a ajuda `teste/banco.ts`, fora de `src/`); `lib` ES2024 no TypeScript.
+
 ## [2.85.0] - 2026-12-02
 
 ### Adicionado

@@ -1,0 +1,166 @@
+{
+ "_aviso": "Gerado por tools/central/test_seguranca_cruzada.py --gerar. Não edite à mão.",
+ "chave_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "inicio_corrente": "0000000000000000000000000000000000000000000000000000000000000000",
+ "linhas": [
+  {
+   "id": 1,
+   "quando": "2026-12-02T10:00:00",
+   "organizacao_id": null,
+   "usuario_id": null,
+   "origem": "web",
+   "acao": "login.falha",
+   "alvo": "alan",
+   "nivel": "",
+   "resultado": "127.0.0.1",
+   "hash_anterior": "0000000000000000000000000000000000000000000000000000000000000000",
+   "hash": "94114df15af09a810b4e189b336b7fb5d3bfb3a7b59f465accb7e2a5ba918c00",
+   "assinatura": 1
+  },
+  {
+   "id": 2,
+   "quando": "2026-12-02T10:01:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "login.ok",
+   "alvo": "",
+   "nivel": "",
+   "resultado": "127.0.0.1",
+   "hash_anterior": "94114df15af09a810b4e189b336b7fb5d3bfb3a7b59f465accb7e2a5ba918c00",
+   "hash": "4ae414114ec1fa837c5d563c54eef24abd1503473966d5a04bb35eb0fa5eb8b0",
+   "assinatura": 1
+  },
+  {
+   "id": 3,
+   "quando": "2026-12-02T10:02:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "rodar",
+   "alvo": "aspas \" e barra \\ no meio",
+   "nivel": "avisa",
+   "resultado": "aspas \" e barra \\ no meio",
+   "hash_anterior": "4ae414114ec1fa837c5d563c54eef24abd1503473966d5a04bb35eb0fa5eb8b0",
+   "hash": "e09dae70616c14dc83eafaae6dca72688e8356d2f546e363eb12c7cc731e0975",
+   "assinatura": 2
+  },
+  {
+   "id": 4,
+   "quando": "2026-12-02T10:03:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "rodar",
+   "alvo": "acentos: ação, coração, pão, ç",
+   "nivel": "avisa",
+   "resultado": "acentos: ação, coração, pão, ç",
+   "hash_anterior": "e09dae70616c14dc83eafaae6dca72688e8356d2f546e363eb12c7cc731e0975",
+   "hash": "1f287ff3e7d40db7d2ad1b124efd636d3d1cf5718265837d40cd52dfeeaf435b",
+   "assinatura": 2
+  },
+  {
+   "id": 5,
+   "quando": "2026-12-02T10:04:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "rodar",
+   "alvo": "emoji 🔐 e 👩🏽‍💻 (pares substitutos em UTF-16)",
+   "nivel": "avisa",
+   "resultado": "emoji 🔐 e 👩🏽‍💻 (pares substitutos em UTF-16)",
+   "hash_anterior": "1f287ff3e7d40db7d2ad1b124efd636d3d1cf5718265837d40cd52dfeeaf435b",
+   "hash": "ac9f5b831f8b6fdbed5c77b5ce916f2dd4ba1059b8fd5f77045498d1461f22ec",
+   "assinatura": 2
+  },
+  {
+   "id": 6,
+   "quando": "2026-12-02T10:05:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "rodar",
+   "alvo": "controle:\n\t\r\b\f e \u0001 \u001f e DEL ",
+   "nivel": "avisa",
+   "resultado": "controle:\n\t\r\b\f e \u0001 \u001f e DEL ",
+   "hash_anterior": "ac9f5b831f8b6fdbed5c77b5ce916f2dd4ba1059b8fd5f77045498d1461f22ec",
+   "hash": "b255518113ce03106bbc773533ef46d2c8ee5ba82e876b584ff8bade18361fd1",
+   "assinatura": 2
+  },
+  {
+   "id": 7,
+   "quando": "2026-12-02T10:06:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "rodar",
+   "alvo": "separadores   e   e barra / normal",
+   "nivel": "avisa",
+   "resultado": "separadores   e   e barra / normal",
+   "hash_anterior": "b255518113ce03106bbc773533ef46d2c8ee5ba82e876b584ff8bade18361fd1",
+   "hash": "a4f9fed9db562f1ac8f8bc95e7696f7e1ebdfc4bb085a50a5e52eee34ccab3d2",
+   "assinatura": 2
+  },
+  {
+   "id": 8,
+   "quando": "2026-12-02T10:07:00",
+   "organizacao_id": 1,
+   "usuario_id": 1,
+   "origem": "web",
+   "acao": "rodar",
+   "alvo": "",
+   "nivel": "avisa",
+   "resultado": "",
+   "hash_anterior": "a4f9fed9db562f1ac8f8bc95e7696f7e1ebdfc4bb085a50a5e52eee34ccab3d2",
+   "hash": "200b64b1ea2e7a4f62d14242130bc6d36c9f638c921f687d92f85a505bae91eb",
+   "assinatura": 2
+  },
+  {
+   "id": 9,
+   "quando": "2026-12-02T10:08:00",
+   "organizacao_id": 1,
+   "usuario_id": null,
+   "origem": "telegram",
+   "acao": "pedido",
+   "alvo": "🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "nivel": "pede-ok",
+   "resultado": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "hash_anterior": "200b64b1ea2e7a4f62d14242130bc6d36c9f638c921f687d92f85a505bae91eb",
+   "hash": "7d4031d759f5ee26012fbeea4cc95fc2fcfb7e32cc39ff3d354d8c8fef42c58f",
+   "assinatura": 2
+  },
+  {
+   "id": 10,
+   "quando": "2026-12-02T10:09:00",
+   "organizacao_id": null,
+   "usuario_id": 2,
+   "origem": "web",
+   "acao": "logout",
+   "alvo": "",
+   "nivel": "",
+   "resultado": "",
+   "hash_anterior": "7d4031d759f5ee26012fbeea4cc95fc2fcfb7e32cc39ff3d354d8c8fef42c58f",
+   "hash": "f8444fcc121d383f16997f06e83207f3c6262a0953fdfab013afc47a63fafa9f",
+   "assinatura": 2
+  }
+ ],
+ "ancora": "10 f8444fcc121d383f16997f06e83207f3c6262a0953fdfab013afc47a63fafa9f 3 7eb3b2ae0254a7813c594b01f7b75da275d68bc867f2426d37e2ea0b1bfea1a2",
+ "senha": {
+  "texto": "senha-de-teste-123",
+  "hash": "scrypt$16384$8$1$6811a78026b0452fab2028a48130fb77$a33ae4027ec458158d37c23b7fab772d4dc2a43ed8e257ed2425afa1823ce393"
+ },
+ "cortes": [
+  {
+   "entrada": "🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "saida": "🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "entrada": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa👩🏽‍💻bbbbbbbbbb",
+   "saida": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa👩"
+  },
+  {
+   "entrada": "curto",
+   "saida": "curto"
+  }
+ ]
+}

@@ -69,6 +69,42 @@ class Ambiente(unittest.TestCase):
         self.assertIn("Falhou:", saida.getvalue())
 
 
+class Usuario(unittest.TestCase):
+    """N3: just central-api usuario NOME cria o usuário no Postgres; a senha vai por stdin, nunca por argumento."""
+
+    def test_senhas_diferentes_ou_curtas_nao_mudam_nada(self):
+        for respostas in (["senha-longa-123", "outra-senha-456"], ["curta", "curta"]):
+            r = iter(respostas)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertIsNone(api.pedir_senha("alan", lambda _: next(r)))
+
+    def test_senha_vai_por_stdin_e_nao_aparece_no_comando(self):
+        respostas = iter(["senha-longa-123", "senha-longa-123"])
+        rodou, entregue = [], []
+        antes = api.ambiente
+        api.ambiente = lambda acao, *a, **k: ({"CENTRAL_DATABASE_URL": "postgresql://x"}, "")
+        try:
+            codigo = api.usuario("alan", "leitor", rodar=lambda c, e: rodou.append(c) or 0, ler=lambda _: next(respostas),
+                                 entregar=lambda c, e, entrada: entregue.append((c, entrada)) or 0)
+        finally:
+            api.ambiente = antes
+        self.assertEqual(codigo, 0)
+        cmd, entrada = entregue[0]
+        self.assertEqual(cmd, ["node", "dist/src/cli/usuario.js"])
+        self.assertNotIn("senha-longa-123", " ".join(cmd + [x for c in rodou for x in c]))
+        self.assertEqual(json.loads(entrada), {"nome": "alan", "senha": "senha-longa-123", "papel": "leitor"})
+
+    def test_sem_senha_do_banco_para_antes_de_pedir_a_senha(self):
+        antes = api.ambiente
+        api.ambiente = lambda acao, *a, **k: ({}, "Falta CENTRAL_DB_SENHA em infra/central/.env")
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                codigo = api.usuario("alan", "dono", ler=lambda _: self.fail("não devia pedir a senha"))
+        finally:
+            api.ambiente = antes
+        self.assertEqual(codigo, 1)
+
+
 class RegrasDoApp(unittest.TestCase):
     """Segurança e arquitetura que não podem regredir (ADR 0031)."""
 
