@@ -447,6 +447,16 @@
      "blocos": []
     },
     {
+     "id": "fd-faxina",
+     "titulo": "Faxina do computador: duplicados, clones repetidos e lixo",
+     "quem": "voce",
+     "pronto": "~/dev/FAXINA.md gerado e cada item decidido (apagar, mover ou manter)",
+     "tempo_min": 30,
+     "comando": "cd ~/dev/dev-setup && just faxina",
+     "nota": "Só leitura: nada é apagado. Repositório clonado em duas pastas é o primeiro item a resolver (fique com ~/dev); depois duplicados grandes, instaladores com mais de 30 dias e o disco do WSL.",
+     "blocos": []
+    },
+    {
      "id": "fd-motor",
      "titulo": "Motor de decisão: escada, custo e regra de três",
      "quem": "script",
