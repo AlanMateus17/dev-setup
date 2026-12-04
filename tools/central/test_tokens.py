@@ -34,6 +34,10 @@ class TestTokens(unittest.TestCase):
         }
         for arq in sorted(TEMPLATES.glob("*.html")):  # templates Jinja2 da casca (A1): estilo só pela CSS
             alvos[f"tools/central/templates/{arq.name}"] = _estilo_do_html(arq.read_text(encoding="utf-8"))
+        # Tela em Next.js (N5): a CSS global e todo componente; a marca.css é gerada destes tokens e fica de fora.
+        web = tokens.RAIZ / "apps" / "central-web"
+        for arq in [web / "app" / "globals.css", *web.glob("app/**/*.tsx"), *web.glob("componentes/**/*.tsx"), *web.glob("lib/*.ts")]:
+            alvos[str(arq.relative_to(tokens.RAIZ))] = arq.read_text(encoding="utf-8")
         for nome, texto in alvos.items():
             self.assertEqual(COR.findall(texto), [], nome)
 
@@ -51,6 +55,14 @@ class TestTokens(unittest.TestCase):
         self.assertEqual(tokens.fracos(self.t), [])
         self.assertTrue(self.t["contraste_grafico"], "botão, borda e foco também são conferidos")
         self.assertEqual(tokens.contraste("#FFFFFF", "#000000"), 21.0)
+
+    def test_alto_contraste_confere_a_7_para_1(self):
+        # ADR 0031, item 2: o Alto contraste tem tokens próprios, conferidos pelo teste de contraste (WCAG 1.4.6).
+        alto = [p for p in tokens.pares_de_contraste(self.t) if p[0] == "alto contraste"]
+        self.assertTrue(alto, "o modo Alto contraste entra na conferência")
+        self.assertEqual([p for p in alto if p[3] < 7.0], [])
+        self.assertIn(":root.alto-contraste", tokens.css(self.t, "/fontes/", alto=True))
+        self.assertNotIn("alto-contraste", tokens.css(self.t, "/fontes/"))
 
     def test_paginas_carregam_os_tokens_e_a_cor_do_tema_bate(self):
         casca = (TEMPLATES / "base.html").read_text(encoding="utf-8")  # desde a A1, a casca é o template base

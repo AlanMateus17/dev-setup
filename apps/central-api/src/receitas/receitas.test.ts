@@ -15,6 +15,7 @@ import { CofreService } from "../cofre/cofre.service.js";
 import { AuditoriaService } from "../seguranca/auditoria.service.js";
 import { UsuariosService } from "../seguranca/usuarios.service.js";
 import { ExecutorService, LINHAS_MAX } from "./executor.service.js";
+import { carregar } from "./allowlist.js";
 
 const SENHA = "senha-longa-123";
 
@@ -149,6 +150,8 @@ describe.skipIf(!URL_BASE)("receitas, aprovações, executor e cofre no Postgres
       expect((await leitor.post(`/api/aprovacoes/${pedido.body.aprovacao}`, { acao: "aprovar" })).status).toBe(403);
       const lista = await leitor.agente.get("/api/aprovacoes");
       expect(lista.body).toMatchObject({ pode_aprovar: false, pendentes: [{ receita: "backup" }] });
+      // A tela comum (N5) mostra a descrição em português, não o nome técnico.
+      expect(lista.body.pendentes[0].descricao).toBe(carregar().receitas.backup.descricao);
     });
 
     it("CSRF obrigatório: sem ele, nada roda", async () => {

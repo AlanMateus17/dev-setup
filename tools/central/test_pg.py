@@ -20,6 +20,8 @@ import pg  # noqa: E402
 
 SCHEMA = pg.APP / "prisma" / "schema.prisma"
 MIGRACAO = pg.MIGRACOES / "0001_central_v1" / "migration.sql"
+# Tabelas que nasceram no Postgres, depois do nucleo.db (não existem no SQLite do FastAPI).
+SO_NO_POSTGRES = {"central_conforto"}  # ADR 0031, N5: perfis e conforto por pessoa
 TESTE_PG = os.environ.get("CENTRAL_PG_TESTE")
 
 
@@ -50,7 +52,7 @@ def colunas_prisma(texto: str) -> dict[str, set[str]]:
         campos = set()
         for linha in corpo.splitlines():
             m = re.match(r"^\s+(\w+)\s+(\w+)(\[\])?\??", linha)
-            if not m or m.group(3) or m.group(2) in modelos:  # lista ou relação: não é coluna
+            if not m or m.group(2) in modelos:  # relação (com ou sem lista) não é coluna; String[] é
                 continue
             campos.add(m.group(1))
         cols[tabela] = campos
@@ -60,13 +62,18 @@ def colunas_prisma(texto: str) -> dict[str, set[str]]:
 class TestEsquema(unittest.TestCase):
     def test_tres_fontes_com_as_mesmas_tabelas_e_colunas(self):
         sqlite_ = colunas_sqlite()
-        migracao = colunas_migracao(MIGRACAO.read_text(encoding="utf-8"))
+        migracao: dict[str, set[str]] = {}
+        for m in pg.migracoes_no_repo():
+            migracao.update(colunas_migracao((pg.MIGRACOES / m / "migration.sql").read_text(encoding="utf-8")))
         prisma = colunas_prisma(SCHEMA.read_text(encoding="utf-8"))
-        self.assertEqual(set(sqlite_), set(migracao), "tabelas do SQLite × migração do Prisma")
+        self.assertEqual(set(sqlite_), set(migracao) - SO_NO_POSTGRES, "tabelas do SQLite × migrações do Prisma")
         self.assertEqual(set(migracao), set(prisma), "tabelas da migração × schema.prisma")
         for tabela in sqlite_:
             with self.subTest(tabela=tabela):
                 self.assertEqual(sqlite_[tabela], migracao[tabela])
+                self.assertEqual(migracao[tabela], prisma[tabela])
+        for tabela in SO_NO_POSTGRES:
+            with self.subTest(tabela=tabela):
                 self.assertEqual(migracao[tabela], prisma[tabela])
 
     def test_dados_iniciais_e_regras_check_vieram_do_sqlite(self):
@@ -82,7 +89,7 @@ class TestEsquema(unittest.TestCase):
         self.assertRegex(MIGRACAO.read_text(encoding="utf-8"), r'"quando" TEXT NOT NULL')
 
     def test_migracoes_numeradas_e_trava_do_prisma(self):
-        self.assertEqual(pg.migracoes_no_repo(), ["0001_central_v1"])
+        self.assertEqual(pg.migracoes_no_repo(), ["0001_central_v1", "0002_conforto"])
         self.assertIn('provider = "postgresql"', (pg.MIGRACOES / "migration_lock.toml").read_text(encoding="utf-8"))
 
     def test_url_so_pelo_ambiente_no_prisma(self):

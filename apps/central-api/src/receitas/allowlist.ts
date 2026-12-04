@@ -1,8 +1,9 @@
 // Allowlist da Central (ADR 0023, mantida na ADR 0031, N4): o que pode rodar, com que argumentos e em que nível.
 // Fonte única: data/central.json. Mesmas regras do tools/central/allowlist.py (o teste cruzado compara as duas respostas).
 // A conferência do arquivo inteiro (--check, receita do justfile sem classificação etc.) continua no Python, no just check.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const NIVEIS_EXECUTAVEIS = ["automatico", "avisa", "pede-ok"] as const;
 export type Nivel = (typeof NIVEIS_EXECUTAVEIS)[number];
@@ -36,8 +37,20 @@ export type Pedido = { receita: string; campos?: Record<string, unknown>; opcoes
 
 export class ErroAllowlist extends Error {}
 
-export function raizDoRepositorio(): string {
-  return process.env.AMTECH_RAIZ || join(new URL("../../../../", import.meta.url).pathname);
+/**
+ * A raiz do repositório: a primeira pasta acima deste arquivo que tem data/central.json.
+ * Procura subindo, porque o mesmo código roda de src/ (testes) e de dist/src/ (just central-api iniciar), um nível abaixo.
+ */
+export function raizDoRepositorio(inicio: string = dirname(fileURLToPath(import.meta.url))): string {
+  if (process.env.AMTECH_RAIZ) return process.env.AMTECH_RAIZ;
+  let pasta = inicio;
+  for (let i = 0; i < 8; i++) {
+    if (existsSync(join(pasta, "data", "central.json"))) return pasta;
+    const acima = dirname(pasta);
+    if (acima === pasta) break;
+    pasta = acima;
+  }
+  throw new Error("Não achei data/central.json acima do motor: defina AMTECH_RAIZ com a pasta do dev-setup.");
 }
 
 export function carregar(raiz = raizDoRepositorio()): Allowlist {

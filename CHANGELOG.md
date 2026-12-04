@@ -2,6 +2,24 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.89.0] - 2026-12-04
+
+### Adicionado
+- **N5 parte 1 (ADR 0031): a tela da Central em Next.js 16 + TypeScript + Tailwind 4** (`apps/central-web`, `127.0.0.1:8710`), no desenho do canvas aprovado em 04/12 ("Minha AMtech — tela Ajustes (N5)"):
+  - Entrar, Boas-vindas (perfis Estudar, Ensinar, Cuidar de um negócio e Organizar a vida; Texto maior e Alto contraste valem na hora), casca com trilho de 6 áreas no computador e barra de 5 no celular.
+  - Início com saudação no fuso de Brasília, caixa "O que você quer fazer hoje?" (o assistente chega na N7, e a caixa diz isso sem fingir), "Precisa da sua resposta" com as aprovações reais do motor ("Agora não" e "Pode fazer"; a pessoa comum vê "Esperando o dono aprovar") e cartões só das áreas escolhidas.
+  - Ajustes com perfis e conforto (Modo simples, Texto maior, Alto contraste), gravados na hora, e Sair. Aparência, silêncio, aparelhos, conta e pessoas ficam para a parte 2; os dados dos cartões do Início, para a parte 3.
+  - Segurança: o navegador nunca fala com o motor (só o servidor do Next, repassando o cookie HttpOnly + SameSite=Strict); CSP com nonce novo a cada página, sem `unsafe-inline`; nenhum atributo `style=`.
+- `/api/eu` no motor (GET e PUT), com contrato em Zod e no OpenAPI: perfis e conforto por pessoa, em qualquer aparelho. Migração do Prisma `0002_conforto` (tabela `central_conforto`, com CHECK dos 4 perfis).
+- Alto contraste com tokens próprios em `data/tokens-marca.json`, conferidos a 7:1 (WCAG AAA); `tools/central/tokens.py` gera `apps/central-web/app/marca.css` e copia as fontes.
+- `just central-web instalar | testar | iniciar | e2e` (`tools/central/nextweb.py`); o `just check` roda o build, o tsc, o Vitest (36 testes) e o Playwright de ponta a ponta (12 cenários no computador e no celular, com Postgres descartável, motor compilado e usuários de teste). O CI instala o Chromium do Playwright.
+- Teste de linguagem da N5: toda tela comum é conferida contra os termos proibidos de `data/coerencia.json` (texto, rótulos de acessibilidade e placeholders), no Vitest e no navegador.
+
+### Corrigido
+- Motor compilado (`dist/`) procurava `data/central.json` uma pasta acima: `/api/aprovacoes` e `/api/rodar` davam erro 500 fora dos testes. Agora a raiz é achada subindo até o arquivo (teste novo cobre `src/` e `dist/src/`).
+- `just central-api testar` gera o cliente do Prisma de novo quando o esquema é mais novo (depois de um `git pull` com migração, o tsc falhava sem dizer por quê).
+- `/api/aprovacoes` traz a descrição em português de cada pedido; a tela mostra a primeira frase, nunca o nome técnico.
+
 ## [2.87.0] - 2026-12-02
 
 ### Adicionado

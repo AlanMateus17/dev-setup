@@ -35,7 +35,13 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: apps/central-api/package-lock.json
+          cache-dependency-path: |
+            apps/central-api/package-lock.json
+            apps/central-web/package-lock.json
+      # Tela em Next.js (ADR 0031, N5): o just check roda o Playwright de ponta a ponta; o Chromium vem da versão fixada no app.
+      - name: Chromium do Playwright (tela da Central)
+        working-directory: apps/central-web
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Instalar o just (o mesmo 1.21 do apt que o bootstrap usa no Ubuntu)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq just
       # A lista de verificações vive só no justfile (receita check): o CI roda a mesma coisa que você roda antes do commit.

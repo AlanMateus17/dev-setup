@@ -24,6 +24,7 @@ Ele é um projeto de artefato com três opções de modelo para o site `alanmate
 | Fonte | O que define |
 |---|---|
 | Canvas aprovado de 01/12/2026, "Minha AMtech — novo visual para todos" (https://claude.ai/artifact/5WUbhoKw3Kj7YWUsrk5EEf) | Visual novo: Boas-vindas com perfis, Início no computador e no celular, caixa "O que você quer fazer hoje?". É a base da paridade das fases N5 a N8 |
+| Canvas aprovado de 04/12/2026, "Minha AMtech — tela Ajustes (N5)" (https://claude.ai/artifact/VDaymN9S2RNAGHMUgq5vrq) | **Em vigor.** O canvas de 01/12 não abre mais. Ajustes no computador (dono) e no celular (pessoa comum), Boas-vindas no celular, Início no computador e no celular. Base da paridade da N5 |
 | `data/tokens-marca.json` (ADR 0028) | Cores dos temas claro, escuro e **alto contraste**, fontes e pilhas, medidas, contraste mínimo de gráficos |
 | Logo AMTECH (ADR 0028), `tools/central/static/icone.svg` | Símbolo no trilho, ícone do celular, favicon e PWA |
 | `docs/central/prototipo/` | Protótipo antigo das 56 telas e abas. Fica como **referência das funções**, não do visual (ADR 0031, Consequências) |

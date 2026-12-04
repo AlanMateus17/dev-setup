@@ -2,10 +2,11 @@
 // Cria um banco descartável no mesmo Postgres, aplica a migração do Prisma e apaga no fim.
 // Nunca usa o banco "central" de verdade: no notebook, a corrente de auditoria e a âncora reais ficam intactas.
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import pg from "pg";
 
-const MIGRACAO = new URL("../../central-db/prisma/migrations/0001_central_v1/migration.sql", import.meta.url);
+// Todas as migrações do Prisma, na ordem do nome (0001, 0002...), como o prisma migrate deploy aplica.
+const MIGRACOES = new URL("../../central-db/prisma/migrations/", import.meta.url);
 
 /** URL base para os testes de ponta a ponta: CENTRAL_PG_TESTE (CI) ou CENTRAL_DATABASE_URL (just central-api testar). */
 export const URL_BASE = process.env.CENTRAL_PG_TESTE ?? process.env.CENTRAL_DATABASE_URL;
@@ -29,7 +30,9 @@ export async function criarBancoDeTeste(prefixo: string): Promise<BancoDeTeste> 
   const url = comBanco(URL_BASE, nome);
   const cliente = new pg.Client({ connectionString: url });
   await cliente.connect();
-  await cliente.query(readFileSync(MIGRACAO, "utf8"));
+  for (const m of readdirSync(MIGRACOES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    await cliente.query(readFileSync(new URL(`${m}/migration.sql`, MIGRACOES), "utf8"));
+  }
   return {
     url,
     sql: (texto, valores) => cliente.query(texto, valores),
@@ -45,6 +48,6 @@ export async function criarBancoDeTeste(prefixo: string): Promise<BancoDeTeste> 
 
 /** Limpa o que os testes gravam, mantendo os papéis e a organização da migração. */
 export async function limpar(b: BancoDeTeste): Promise<void> {
-  await b.sql("TRUNCATE central_auditoria, central_sessoes, central_preferencias, central_config RESTART IDENTITY CASCADE");
+  await b.sql("TRUNCATE central_auditoria, central_sessoes, central_preferencias, central_conforto, central_config RESTART IDENTITY CASCADE");
   await b.sql("DELETE FROM central_usuarios");
 }
