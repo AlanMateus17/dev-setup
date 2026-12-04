@@ -392,6 +392,7 @@
         "central-api",
         "bootstrap-simular",
         "validar",
+        "faxina",
         "verificar",
         "ligar",
         "desligar",
@@ -1524,6 +1525,10 @@
     "tools/fabrica": {
       "tela": "criar",
       "aba": "aulas"
+    },
+    "tools/faxina": {
+      "tela": "setup",
+      "aba": "hoje"
     },
     "tools/ferramentas": {
       "tela": "setup",

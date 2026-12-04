@@ -1179,6 +1179,20 @@
    "descricao": "Vitrine para clientes",
    "args": [],
    "motivo": "publica README em repositório público; faça no terminal"
+  },
+  "faxina": {
+   "area": "setup",
+   "nivel": "automatico",
+   "celular": false,
+   "descricao": "Faxina do computador, só leitura: duplicados, repositório clonado duas vezes, caches, instaladores velhos e discos do WSL em ~/dev/FAXINA.md",
+   "args": [],
+   "timeout": 1800,
+   "gatilhos": [
+    "faxina do computador",
+    "arquivos duplicados",
+    "o que posso apagar",
+    "liberar espaco"
+   ]
   }
  }
 }

@@ -353,3 +353,7 @@ paridade *opcao:
 # Cria ou troca a senha de um usuário da Central (pede a senha aqui no terminal): just central-usuario alan
 central-usuario nome:
     uv run --quiet --no-project --with-requirements tools/central/requirements.txt python tools/central/central.py usuario "$1"
+
+# Faxina do computador, SÓ LEITURA: duplicados, repositório clonado duas vezes, caches, instaladores velhos e discos do WSL em ~/dev/FAXINA.md: just faxina [--pasta /mnt/d] [--minimo-mb 1]
+faxina *opcoes:
+    python3 tools/faxina/faxina.py "$@"

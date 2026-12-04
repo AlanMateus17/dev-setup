@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.88.0] - 2026-12-04
+
+### Adicionado
+- `just faxina` (`tools/faxina/faxina.py`), **só leitura**: varre a pasta de usuário do Windows e a home do Ubuntu e grava `~/dev/FAXINA.md` com repositórios clonados mais de uma vez, arquivos duplicados por conteúdo (tamanho → início → hash), lixo regenerável (node_modules, .venv, caches, Temp, lixeira), instaladores e imagens velhos em Downloads e na Área de trabalho, os 20 maiores arquivos e os discos virtuais do WSL e do Docker. Nada é apagado nem enviado. Passo `fd-faxina` no roteiro, receita na allowlist da Central (tela Setup).
+- `docs/avaliacao/2026-12-04-pendencias-por-papel.md`: as 3 conversas de 25/11 organizadas e a lista única do que falta resolver, por papel (P0 a P2, quem faz), com a ordem sugerida e as sugestões do que estava faltando.
+
 ## [2.87.0] - 2026-12-02
 
 ### Adicionado
