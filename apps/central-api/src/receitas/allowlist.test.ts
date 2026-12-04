@@ -1,6 +1,9 @@
 // N4 (ADR 0031): a allowlist do NestJS decide igual à do Python, pedido por pedido, com o data/central.json de verdade.
 // O Python responde ao vivo (tools/central/allowlist.py --montar-lote): mudou o central.json, os dois continuam comparados.
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { carregar, ErroAllowlist, montar, type Pedido, raizDoRepositorio, visiveis } from "./allowlist.js";
 
@@ -94,5 +97,20 @@ describe("allowlist: casos do test_allowlist.py", () => {
   it("as proibidas não aparecem em nenhuma área", () => {
     const nomes = Object.values(visiveis(dados)).flat().map((x) => x.nome);
     for (const nome of ["senhas-rodar", "cofre-abrir", "medir", "central-usuario"]) expect(nomes).not.toContain(nome);
+  });
+});
+
+describe("raiz do repositório", () => {
+  // O motor compilado roda de dist/src/receitas, um nível abaixo de src/receitas: antes da N5, a conta fixa de "../../../../"
+  // apontava para apps/ e o /api/aprovacoes e o /api/rodar davam 500 fora dos testes (achado no ponta a ponta da tela).
+  it("acha data/central.json subindo, de src/ e de dist/src/", () => {
+    const raiz = raizDoRepositorio();
+    expect(existsSync(join(raiz, "data", "central.json"))).toBe(true);
+    expect(raizDoRepositorio(join(raiz, "apps", "central-api", "src", "receitas"))).toBe(raiz);
+    expect(raizDoRepositorio(join(raiz, "apps", "central-api", "dist", "src", "receitas"))).toBe(raiz);
+  });
+
+  it("sem data/central.json acima, diz o que fazer", () => {
+    expect(() => raizDoRepositorio(tmpdir())).toThrow(/AMTECH_RAIZ/);
   });
 });

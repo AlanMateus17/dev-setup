@@ -68,6 +68,30 @@
     "botao": "#3D5AFF",
     "borda-campo": "#6B7A90"
   },
+  "alto_contraste": {
+    "_comment": "Alto contraste (ADR 0031, item 2; fase N5): preto no branco e bordas fortes, como no canvas aprovado de 03/12. Só redefine o que muda; o resto vem do claro. Texto confere a 7:1 (WCAG AAA).",
+    "primaria": "#000000",
+    "acao": "#000000",
+    "acao-hover": "#000000",
+    "botao": "#000000",
+    "link": "#000000",
+    "acento": "#000000",
+    "texto": "#000000",
+    "texto-2": "#000000",
+    "texto-escuro-2": "#FFFFFF",
+    "fundo": "#FFFFFF",
+    "superficie": "#FFFFFF",
+    "borda": "#000000",
+    "borda-suave": "#000000",
+    "borda-campo": "#000000",
+    "foco": "#000000",
+    "primaria-suave": "#FFFFFF",
+    "acento-suave": "#FFFFFF",
+    "erro": "#9B1C1C",
+    "sucesso": "#14532D",
+    "alerta-texto": "#000000",
+    "sobre-alerta": "#FFFFFF"
+  },
   "contraste": [
     [
       "texto",

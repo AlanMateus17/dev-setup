@@ -390,6 +390,7 @@
         "backup-externo",
         "central-db",
         "central-api",
+        "central-web",
         "bootstrap-simular",
         "validar",
         "verificar",

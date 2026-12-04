@@ -4,6 +4,7 @@
 - **Data:** 2026-12-01
 - **Atualiza:** [0030 (Central na stack Next.js + FastAPI + PostgreSQL)](0030-central-na-stack-next-fastapi-postgres.md): motor passa a NestJS e as fases N2–N8 são substituídas pelas desta ADR; [0028 (marca AMTECH)](0028-marca-amtech-e-mapa-de-requisitos-da-central.md) continua valendo.
 - **Referência visual:** canvas "Minha AMtech — novo visual para todos" (https://claude.ai/artifact/5WUbhoKw3Kj7YWUsrk5EEf): Início no computador, Boas-vindas e Início no celular.
+- **Desenho em vigor (desde 04/12/2026):** o canvas de 01/12 não abre mais. Vale o canvas "Minha AMtech — tela Ajustes (N5)" (https://claude.ai/artifact/VDaymN9S2RNAGHMUgq5vrq), aprovado pelo Alan em 04/12: Ajustes no computador e no celular, Boas-vindas no celular e Início no computador e no celular. É a base da paridade da N5.
 
 ## Contexto
 
@@ -58,7 +59,7 @@ desde a N1, então a base de dados já comporta várias pessoas.
 | **N2** | `apps/central-api` em NestJS: módulo de saúde, Prisma ligado ao Postgres da N1, Zod e OpenAPI | `just check` roda Vitest; `/api/saude` responde |
 | **N3** | Segurança em NestJS: login (hash igual ao atual), sessão em cookie HttpOnly + SameSite=Strict, CSRF, papéis (dono, leitor, bot) e auditoria HMAC | Testes portados do FastAPI verdes contra o Postgres |
 | **N4** | Executor e allowlist (`data/central.json`) e cofre KeePassXC no NestJS | Mesmos testes de allowlist e cofre verdes |
-| **N5** | `apps/central-web`: Boas-vindas, Início e Ajustes do canvas, com perfis e Modo simples, Texto maior, Alto contraste | Paridade com o canvas; Playwright verde; CSP com nonce |
+| **N5** | `apps/central-web`: Boas-vindas, Início e Ajustes do canvas, com perfis e Modo simples, Texto maior, Alto contraste. Em 3 partes (04/12): 1) base, entrar, Boas-vindas, Início com "Precisa da sua resposta" e Ajustes com perfis e conforto; 2) Ajustes completo (aparência, silêncio, aparelhos, conta e pessoas); 3) cartões do Início com dado real | Paridade com o canvas; Playwright verde; CSP com nonce |
 | **N6** | Aprender (desenho novo antes) | Paridade com o canvas |
 | **N7** | Meu negócio, Assistente, Meus arquivos (desenho novo antes) | Paridade com o canvas |
 | **N8** | Ajustes › Avançado (Comandos, Setup, Auditoria); Next.js + NestJS assumem a porta 8700; FastAPI e Jinja2 saem | Nada do Python servindo tela ou API; `just validar` verde |

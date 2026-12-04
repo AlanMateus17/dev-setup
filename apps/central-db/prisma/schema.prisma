@@ -55,6 +55,7 @@ model Usuario {
   papel_ref      Papel         @relation(fields: [papel], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sessoes        Sessao[]
   preferencias   Preferencia[]
+  conforto       Conforto?
 
   @@unique([organizacao_id, nome])
   @@map("central_usuarios")
@@ -156,4 +157,18 @@ model Preferencia {
 
   @@id([usuario_id, aparelho])
   @@map("central_preferencias")
+}
+
+// Perfis e conforto de cada pessoa (ADR 0031, itens 1 e 2; fase N5). Valem em qualquer aparelho, por isso por usuário e não por aparelho.
+model Conforto {
+  usuario_id     Int       @id
+  perfis         String[]  @default([])
+  modo_simples   Boolean   @default(true)
+  texto_maior    Boolean   @default(false)
+  alto_contraste Boolean   @default(false)
+  boas_vindas    DateTime? @db.Timestamp(0)
+  atualizado     DateTime  @db.Timestamp(0)
+  usuario        Usuario   @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("central_conforto")
 }

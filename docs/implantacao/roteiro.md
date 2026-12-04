@@ -4,13 +4,13 @@
 
 [← Implantação](README.md)
 
-65 fases, 611 passos, cerca de **1489 h 23 min** de trabalho no total. Cada passo tem um critério de pronto que dá para conferir. A versão para marcar o progresso é o [`acompanhamento.html`](acompanhamento.html) (e o artefato Implantação AMtech).
+65 fases, 612 passos, cerca de **1489 h 38 min** de trabalho no total. Cada passo tem um critério de pronto que dá para conferir. A versão para marcar o progresso é o [`acompanhamento.html`](acompanhamento.html) (e o artefato Implantação AMtech).
 
 Legenda de quem faz: **Você** (só você pode: contas, senhas, decisões), **Script** (você roda o comando), **Claude com você** (o Claude faz pelo conector ou pelo Claude Code, com a sua aprovação).
 
 **Todo o planejamento está aqui:** os 481 blocos do [mapa do setup](../mapa.html), de todas as 23 camadas, entram em algum passo, com a data ou o gatilho de quando, e cada uma das 98 ofertas do portfólio tem o passo em que entra à venda. Nada fica de fora; o CI falha se um bloco ou uma oferta nova não tiver passo ([quando entra cada bloco](#quando-entra-cada-bloco)).
 
-**Dá para fazer hoje:** 488 dos 611 passos (670 h 38 min) só precisam do notebook e de contas grátis. Os outros dizem o que falta: comprar algo, pagar um serviço, ter um conteúdo seu pronto ou esperar o gatilho da fase.
+**Dá para fazer hoje:** 489 dos 612 passos (670 h 53 min) só precisam do notebook e de contas grátis. Os outros dizem o que falta: comprar algo, pagar um serviço, ter um conteúdo seu pronto ou esperar o gatilho da fase.
 
 | Fase | Quando | Passos | Tempo |
 |---|---|---:|---:|
@@ -78,7 +78,7 @@ Legenda de quem faz: **Você** (só você pode: contas, senhas, decisões), **Sc
 | [61 · Jarvis: o setup e a casa por comando de voz](#f-jarvis) | Voz no PC e política em dez/2026; servidor da casa e cada aparelho conforme a compra (2027); orquestrador depois da Operação 24 horas | 13 | 30 h 50 min |
 | [62 · Hugging Face e IA física: TI, casa inteligente e agropecuária](#f-ia-fisica) | Modelos em dez/2026 (nada a comprar); SO-101 na primeira compra de robótica de 2027; Reachy Mini e LeKiwi depois do primeiro treino | 16 | 44 h 35 min |
 | [63 · Construção civil, arquitetura e engenharia civil (pela TI)](#f-construcao) | Ferramentas grátis no estudo da manhã a partir de jan/2027; serviços e o AM Obra só depois das rendas de agora passarem no portão | 13 | 126 h 10 min |
-| [64 · Central AMtech: uma tela para tudo do setup](#f-central) | Depois da fase Senhas · dez/2026 (protótipo em docs/central/prototipo) | 22 | 32 h 15 min |
+| [64 · Central AMtech: uma tela para tudo do setup](#f-central) | Depois da fase Senhas · dez/2026 (protótipo em docs/central/prototipo) | 23 | 32 h 30 min |
 
 <a id="f0"></a>
 
@@ -7475,77 +7475,90 @@ cd ~/dev/dev-setup && just central-api testar && just central-api iniciar
 - **Fora do terminal:** Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.
 - [ ] **Pronto quando:** Pronto quando paridade com o canvas aprovado, Playwright verde, CSP com nonce e nenhum termo proibido nas telas comuns; just check verde; PR revisado e juntado por você
 
-### 64.12 N6 · Aprender (desenho novo aprovado antes)
+### 64.12 N5 · Tela nova: entrar, Boas-vindas, Início e Ajustes no navegador
+
+**Você** · 15 min
+
+No **Ubuntu** (linha `alanmateus@...$`):
+
+```bash
+cd ~/dev/dev-setup && just central-db migrar && just central-api testar && just central-web testar && just central-web e2e && just central-web iniciar
+```
+
+- [ ] **Pronto quando:** Pronto quando, com o motor no ar, http://127.0.0.1:8710 abre as Boas-vindas, o Início mostra só as áreas que você escolheu e o Alto contraste fica gravado em Ajustes
+- ADR 0031, N5 parte 1. Rode o just central-api iniciar num terminal e o just central-web iniciar em outro. O pedido em linguagem natural e os dados dos cartões chegam nas próximas partes; a Central de uso continua na 8700 até a N8.
+
+### 64.13 N6 · Aprender (desenho novo aprovado antes)
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.
 - [ ] **Pronto quando:** Pronto quando paridade com o canvas aprovado de Aprender; just check verde; PR revisado e juntado por você
 
-### 64.13 N7 · Meu negócio, Assistente e Meus arquivos (desenho novo aprovado antes)
+### 64.14 N7 · Meu negócio, Assistente e Meus arquivos (desenho novo aprovado antes)
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.
 - [ ] **Pronto quando:** Pronto quando paridade com o canvas aprovado dessas telas; just check verde; PR revisado e juntado por você
 
-### 64.14 N8 · Ajustes › Avançado; Next.js + NestJS na porta 8700; FastAPI e Jinja2 saem
+### 64.15 N8 · Ajustes › Avançado; Next.js + NestJS na porta 8700; FastAPI e Jinja2 saem
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.
 - [ ] **Pronto quando:** Pronto quando nada do Python servindo tela ou API e just validar verde; just check verde; PR revisado e juntado por você
 
-### 64.15 N9 · Núcleo (domínio, eventos, lembretes) do SQLite para o Postgres
+### 64.16 N9 · Núcleo (domínio, eventos, lembretes) do SQLite para o Postgres
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: uma fase por PR, como manda a ADR 0031; você junta com just aprovar N.
 - [ ] **Pronto quando:** Pronto quando nenhum .db em uso pela Central; just check verde; PR revisado e juntado por você
 
-### 64.16 F1 · Portal Homepage gerado dos dados (:3010)
+### 64.17 F1 · Portal Homepage gerado dos dados (:3010)
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: cole o Bloco fixo e o prompt F1 de docs/central/PROMPTS.md.
 - [ ] **Pronto quando:** Pronto quando da fase em docs/central/README.md, seção 5; just check verde; PR revisado por você
 
-### 64.17 F2 · OliveTin com a lista fechada de receitas (:1337)
+### 64.18 F2 · OliveTin com a lista fechada de receitas (:1337)
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: cole o Bloco fixo e o prompt F2 de docs/central/PROMPTS.md.
 - [ ] **Pronto quando:** Pronto quando da fase em docs/central/README.md, seção 5; just check verde; PR revisado por você
 
-### 64.18 R2 · Revisão de segurança da F2 (Opus)
+### 64.19 R2 · Revisão de segurança da F2 (Opus)
 
 **Claude com você** · 1 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: cole o Bloco fixo e o prompt R de docs/central/PROMPTS.md.
 - [ ] **Pronto quando:** Pronto quando da fase em docs/central/README.md, seção 5; just check verde; PR revisado por você
 
-### 64.19 F3 · Central: API de leitura e executor com saída ao vivo
+### 64.20 F3 · Central: API de leitura e executor com saída ao vivo
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: cole o Bloco fixo e o prompt F3 de docs/central/PROMPTS.md.
 - [ ] **Pronto quando:** Pronto quando da fase em docs/central/README.md, seção 5; just check verde; PR revisado por você
 
-### 64.20 F4 · Central: as 9 telas, igual ao protótipo
+### 64.21 F4 · Central: as 9 telas, igual ao protótipo
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: cole o Bloco fixo e o prompt F4 de docs/central/PROMPTS.md.
 - [ ] **Pronto quando:** Pronto quando da fase em docs/central/README.md, seção 5; just check verde; PR revisado por você
 
-### 64.21 F5 · Caixa de aprovações ligada de verdade (PRs, Akita, motor, decisões)
+### 64.22 F5 · Caixa de aprovações ligada de verdade (PRs, Akita, motor, decisões)
 
 **Claude com você** · 2 h 00 min
 
 - **Fora do terminal:** Roda no Claude Code do notebook: cole o Bloco fixo e o prompt F5 de docs/central/PROMPTS.md.
 - [ ] **Pronto quando:** Pronto quando da fase em docs/central/README.md, seção 5; just check verde; PR revisado por você
 
-### 64.22 F6 · Celular: login, app instalável e Tailscale; testes de ponta a ponta
+### 64.23 F6 · Celular: login, app instalável e Tailscale; testes de ponta a ponta
 
 **Claude com você** · 2 h 00 min
 

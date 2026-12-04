@@ -111,9 +111,19 @@ export class ReceitasController {
   @Get("aprovacoes")
   async pendentes(@Req() req: PedidoComSessao) {
     const lista = await this.aprovacoes.pendentes(req.sessao!.organizacao_id);
+    const receitas = this.dados().receitas;
     return {
       pode_aprovar: req.sessao!.pode_aprovar,
-      pendentes: lista.map((a) => ({ id: a.id, receita: a.receita, args: a.args, origem: a.origem, criado: a.criado, expira: a.expira })),
+      pendentes: lista.map((a) => ({
+        id: a.id,
+        receita: a.receita,
+        // A descrição em português da allowlist: a tela (N5) mostra a primeira frase no lugar do nome técnico.
+        descricao: (Object.hasOwn(receitas, a.receita) ? receitas[a.receita].descricao : undefined) ?? "",
+        args: a.args,
+        origem: a.origem,
+        criado: a.criado,
+        expira: a.expira,
+      })),
     };
   }
 

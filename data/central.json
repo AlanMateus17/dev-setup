@@ -274,6 +274,14 @@
    "args": [],
    "motivo": "o iniciar fica no ar até o Ctrl+C; é ferramenta de desenvolvimento até a N8"
   },
+  "central-web": {
+   "area": "setup",
+   "nivel": "so-terminal",
+   "celular": false,
+   "descricao": "Tela da Central em Next.js (ADR 0031, N5): instalar, testar, iniciar em 127.0.0.1:8710 e o ponta a ponta",
+   "args": [],
+   "motivo": "o iniciar fica no ar até o Ctrl+C; é ferramenta de desenvolvimento até a N8"
+  },
   "paridade": {
    "area": "setup",
    "nivel": "so-terminal",

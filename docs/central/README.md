@@ -81,6 +81,7 @@ A Central é a evolução natural do aura-status (painel para quem trabalha sozi
 > N2 (02/12/2026): o motor NestJS roda em `http://127.0.0.1:8701/api/saude` com `just central-api iniciar`; `just central-api testar` roda os tipos e o Vitest.
 > N3 (02/12/2026): o motor tem login (`POST /api/login`), sessão em cookie HttpOnly + SameSite=Strict, CSRF no cabeçalho `X-CSRF-Token`, papéis e auditoria HMAC no Postgres; `just central-api usuario alan` cria o seu usuário lá. A corrente do Postgres tem âncora própria (`central-auditoria-pg.ancora`) e a mesma chave da do `nucleo.db`.
 > N4 (02/12/2026): o motor roda receitas da allowlist (`POST /api/rodar`), guarda as aprovações (`/api/aprovacoes`), mostra a saída (`/api/execucoes/ID`) e abre o cofre KeePassXC (`/api/cofre`, só o dono), com as mesmas regras do FastAPI.
+> N5 parte 1 (04/12/2026): a tela nova em Next.js roda em `http://127.0.0.1:8710` com `just central-web iniciar` (o motor na 8701). Entrar, Boas-vindas com perfis, Texto maior e Alto contraste, Início com "Precisa da sua resposta" e Ajustes com perfis e conforto. `just central-web e2e` testa tudo no navegador com um Postgres descartável. A Central de uso continua na 8700 até a N8.
 
 ## 3. Arquitetura
 

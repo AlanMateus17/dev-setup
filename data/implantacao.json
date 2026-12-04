@@ -8320,6 +8320,16 @@
      "blocos": []
     },
     {
+     "id": "central-n5-voce",
+     "titulo": "N5 · Tela nova: entrar, Boas-vindas, Início e Ajustes no navegador",
+     "quem": "voce",
+     "pronto": "Pronto quando, com o motor no ar, http://127.0.0.1:8710 abre as Boas-vindas, o Início mostra só as áreas que você escolheu e o Alto contraste fica gravado em Ajustes",
+     "tempo_min": 15,
+     "blocos": [],
+     "comando": "cd ~/dev/dev-setup && just central-db migrar && just central-api testar && just central-web testar && just central-web e2e && just central-web iniciar",
+     "nota": "ADR 0031, N5 parte 1. Rode o just central-api iniciar num terminal e o just central-web iniciar em outro. O pedido em linguagem natural e os dados dos cartões chegam nas próximas partes; a Central de uso continua na 8700 até a N8."
+    },
+    {
      "id": "central-n6",
      "titulo": "N6 · Aprender (desenho novo aprovado antes)",
      "quem": "claude",

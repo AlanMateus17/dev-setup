@@ -26,6 +26,12 @@
    "protocolo": "tcp"
   },
   {
+   "id": "central-web",
+   "nome": "Tela da Central em Next.js (ADR 0031; da N5 à N7; na N8 passa para a 8700)",
+   "porta": 8710,
+   "protocolo": "tcp"
+  },
+  {
    "id": "ollama-wsl",
    "nome": "Ollama do WSL (o do setup; o wslrelay publica em 127.0.0.1 no Windows)",
    "porta": 11434,

@@ -28,6 +28,24 @@ class Passos(unittest.TestCase):
             self.assertEqual(api.passos("testar", app), [["npm", "run", "--silent", "tipos"], ["npm", "test", "--silent"]])
             self.assertEqual(api.passos("instalar", app), [["npm", "run", "--silent", "gerar"]])
 
+    def test_esquema_mais_novo_que_o_cliente_gera_de_novo(self):
+        # Depois de um git pull com migração nova, o cliente velho faria o tsc falhar sem dizer por quê.
+        import os
+        with tempfile.TemporaryDirectory() as t:
+            app = Path(t) / "central-api"
+            (app / "node_modules").mkdir(parents=True)
+            cliente = app / "gerado" / "prisma" / "client.ts"
+            cliente.parent.mkdir(parents=True)
+            cliente.write_text("")
+            esquema = Path(t) / "central-db" / "prisma" / "schema.prisma"
+            esquema.parent.mkdir(parents=True)
+            esquema.write_text("")
+            os.utime(cliente, (1000, 1000))
+            os.utime(esquema, (2000, 2000))
+            self.assertEqual(api.passos("testar", app)[0], ["npm", "run", "--silent", "gerar"])
+            os.utime(cliente, (3000, 3000))
+            self.assertEqual(api.passos("testar", app)[0], ["npm", "run", "--silent", "tipos"])
+
     def test_iniciar_compila_antes(self):
         with tempfile.TemporaryDirectory() as t:
             self.assertEqual(api.passos("iniciar", Path(t))[-2:], [["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "iniciar"]])

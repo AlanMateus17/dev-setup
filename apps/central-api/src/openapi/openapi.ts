@@ -6,6 +6,7 @@ import "../saude/saude.schema.js";
 import "../seguranca/seguranca.schema.js";
 import "../receitas/receitas.schema.js";
 import "../cofre/cofre.controller.js";
+import "../eu/eu.schema.js";
 import { Publico } from "../seguranca/guarda.js";
 
 /** Todo contrato com .meta({ id }) vira um esquema em components/schemas, com $ref no formato do OpenAPI. */
@@ -45,6 +46,23 @@ export function documentoOpenApi() {
             "200": { description: "Entrou; traz o código CSRF", content: json("Sessao") },
             "400": erro("Faltou usuário ou senha"),
             "401": erro("Usuário ou senha incorretos, ou bloqueado por 15 min"),
+          },
+        },
+      },
+      "/api/eu": {
+        get: {
+          summary: "Quem sou eu: papel, perfis escolhidos e conforto (Modo simples, Texto maior, Alto contraste)",
+          responses: { "200": { description: "Perfis e conforto", content: json("Eu") }, "401": erro("Sem sessão") },
+        },
+        put: {
+          summary: "Mudar perfis e conforto (só os campos mandados)",
+          parameters: csrf,
+          requestBody: { required: true, content: json("MudarEu") },
+          responses: {
+            "200": { description: "Gravado; devolve tudo como ficou", content: json("Eu") },
+            "400": erro("Campo a mais, perfil desconhecido ou nenhuma área escolhida"),
+            "401": erro("Sem sessão"),
+            "403": erro("Sem o código CSRF"),
           },
         },
       },

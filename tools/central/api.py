@@ -35,12 +35,21 @@ def _rodar(cmd: list[str], env: dict[str, str]) -> int:
     return subprocess.run(cmd, cwd=APP, env=env).returncode
 
 
+def cliente_velho(app: Path = APP) -> bool:
+    """O cliente do Prisma falta ou é mais velho que o esquema (ex.: depois de um git pull com migração nova)."""
+    cliente = app / "gerado" / "prisma" / "client.ts"
+    esquema = app.parent / "central-db" / "prisma" / "schema.prisma"
+    if not cliente.is_file():
+        return True
+    return esquema.is_file() and esquema.stat().st_mtime > cliente.stat().st_mtime
+
+
 def passos(acao: str, app: Path = APP) -> list[list[str]]:
     """Os comandos de cada ação, na ordem. Só instala o que falta (node_modules e cliente do Prisma)."""
     antes: list[list[str]] = []
     if not (app / "node_modules").is_dir():
         antes.append(["npm", "ci", "--no-audit", "--no-fund"])
-    if acao == "instalar" or not (app / "gerado" / "prisma" / "client.ts").is_file():
+    if acao == "instalar" or cliente_velho(app):
         antes.append(["npm", "run", "--silent", "gerar"])
     if acao == "instalar":
         return antes
