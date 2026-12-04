@@ -177,6 +177,7 @@ Cada pasta de `tools/` e cada `data/*.json` que o protótipo não lê direto apa
 | `tools/editora` | Criar | livros |
 | `tools/empresas` | Negócios | empresas |
 | `tools/fabrica` | Criar | aulas |
+| `tools/faxina` | Setup | hoje |
 | `tools/ferramentas` | Setup | ferramentas |
 | `tools/financeiro` | — (fora) | Finanças pessoais ficam em ~/financas, fora do repositório e do protótipo publicado. Mostrar na Central do notebook é decisão do Alan. |
 | `tools/fontes` | Busca e perguntar |  |

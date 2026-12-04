@@ -1526,6 +1526,10 @@
       "tela": "criar",
       "aba": "aulas"
     },
+    "tools/faxina": {
+      "tela": "setup",
+      "aba": "hoje"
+    },
     "tools/ferramentas": {
       "tela": "setup",
       "aba": "ferramentas"
