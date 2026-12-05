@@ -25,12 +25,14 @@ class Passos(unittest.TestCase):
             (app / "node_modules").mkdir()
             (app / "gerado" / "prisma").mkdir(parents=True)
             (app / "gerado" / "prisma" / "client.ts").write_text("")
-            self.assertEqual(api.passos("testar", app), [["npm", "run", "--silent", "tipos"], ["npm", "test", "--silent"]])
+            self.assertEqual(api.passos("testar", app), [["npm", "run", "--silent", "tipos"], ["npm", "test", "--silent"],
+                                                         ["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "conferir-build"]])
             self.assertEqual(api.passos("instalar", app), [["npm", "run", "--silent", "gerar"]])
 
     def test_iniciar_compila_antes(self):
         with tempfile.TemporaryDirectory() as t:
-            self.assertEqual(api.passos("iniciar", Path(t))[-2:], [["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "iniciar"]])
+            self.assertEqual(api.passos("iniciar", Path(t))[-3:], [["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "conferir-build"],
+                                                                   ["npm", "run", "--silent", "iniciar"]])
 
 
 class Ambiente(unittest.TestCase):
