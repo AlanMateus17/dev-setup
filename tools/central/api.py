@@ -44,10 +44,11 @@ def passos(acao: str, app: Path = APP) -> list[list[str]]:
         antes.append(["npm", "run", "--silent", "gerar"])
     if acao == "instalar":
         return antes
-    if acao == "testar":
-        return antes + [["npm", "run", "--silent", "tipos"], ["npm", "test", "--silent"]]
+    compilar = [["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "conferir-build"]]
+    if acao == "testar":  # os testes rodam o src/; a conferência do build pega o que só quebra no dist/ (v2.87.1)
+        return antes + [["npm", "run", "--silent", "tipos"], ["npm", "test", "--silent"], *compilar]
     if acao == "iniciar":
-        return antes + [["npm", "run", "--silent", "build"], ["npm", "run", "--silent", "iniciar"]]
+        return antes + [*compilar, ["npm", "run", "--silent", "iniciar"]]
     if acao == "usuario":  # o último passo (node dist/src/cli/usuario.js) recebe a senha por stdin, em usuario()
         return antes + [["npm", "run", "--silent", "build"]]
     raise ValueError(f"ação desconhecida: {acao}")

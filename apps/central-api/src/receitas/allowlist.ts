@@ -1,8 +1,9 @@
 // Allowlist da Central (ADR 0023, mantida na ADR 0031, N4): o que pode rodar, com que argumentos e em que nível.
 // Fonte única: data/central.json. Mesmas regras do tools/central/allowlist.py (o teste cruzado compara as duas respostas).
 // A conferência do arquivo inteiro (--check, receita do justfile sem classificação etc.) continua no Python, no just check.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const NIVEIS_EXECUTAVEIS = ["automatico", "avisa", "pede-ok"] as const;
 export type Nivel = (typeof NIVEIS_EXECUTAVEIS)[number];
@@ -36,8 +37,28 @@ export type Pedido = { receita: string; campos?: Record<string, unknown>; opcoes
 
 export class ErroAllowlist extends Error {}
 
+/**
+ * Sobe a partir de `inicio` até a pasta que tem `data/central.json` e `justfile` (a raiz do dev-setup); null se não achar.
+ * Contar níveis ("../../../../") quebrava no build: em src/receitas/ chegava à raiz, mas em dist/src/receitas/ parava em apps/
+ * e o /api/rodar respondia 500 (v2.87.1).
+ */
+export function acharRaiz(inicio: string): string | null {
+  let pasta = inicio;
+  for (;;) {
+    if (existsSync(join(pasta, "data", "central.json")) && existsSync(join(pasta, "justfile"))) return pasta;
+    const acima = dirname(pasta);
+    if (acima === pasta) return null;
+    pasta = acima;
+  }
+}
+
+let raizAchada: string | null = null;
+
 export function raizDoRepositorio(): string {
-  return process.env.AMTECH_RAIZ || join(new URL("../../../../", import.meta.url).pathname);
+  if (process.env.AMTECH_RAIZ) return process.env.AMTECH_RAIZ;
+  raizAchada ??= acharRaiz(dirname(fileURLToPath(import.meta.url)));
+  if (!raizAchada) throw new Error("Não achei a pasta do dev-setup (data/central.json) acima do motor. Defina AMTECH_RAIZ com o caminho dela.");
+  return raizAchada;
 }
 
 export function carregar(raiz = raizDoRepositorio()): Allowlist {

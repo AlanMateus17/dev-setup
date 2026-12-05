@@ -13,6 +13,7 @@
     "tipos": "tsc --noEmit",
     "test": "vitest run",
     "build": "swc src gerado -d dist --ignore '**/*.test.ts'",
+    "conferir-build": "node teste/conferir-build.mjs",
     "iniciar": "node dist/src/main.js"
   },
   "dependencies": {

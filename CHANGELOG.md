@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.87.1] - 2026-12-05
+
+### Corrigido
+- **Motor da Central: `POST /api/rodar` respondia 500 no uso real.** A raiz do dev-setup era achada contando 4 pastas acima do arquivo. Nos testes (`src/receitas/`) isso chegava à raiz, mas o `just central-api iniciar` roda o código compilado (`dist/src/receitas/`), um nível mais fundo, e parava em `apps/`. O motor procurava `apps/data/central.json` e quebrava. O mesmo erro atingia o executor e o cofre, que usam a mesma função.
+  - `raizDoRepositorio()` (`apps/central-api/src/receitas/allowlist.ts`) agora sobe as pastas até achar `data/central.json` e `justfile` (`acharRaiz()`), com `AMTECH_RAIZ` ainda valendo primeiro, e dá um erro claro se não achar.
+  - **Conferência do build** (`apps/central-api/teste/conferir-build.mjs`, `npm run conferir-build`): importa o `dist/` compilado e confere a raiz e a allowlist. Roda no `just central-api testar` (logo, no `just check`) e no `iniciar`, antes de subir. Sem a correção ela falha com "raiz errada no build: …/apps/"; com a correção passa.
+  - Teste novo `src/receitas/raiz.test.ts`: de `src/receitas` e de `dist/src/receitas` chega à mesma raiz; fora do dev-setup não inventa uma.
+
 ## [2.87.0] - 2026-12-02
 
 ### Adicionado
